@@ -1,0 +1,341 @@
+---
+import { nav } from '../content'
+---
+
+<header class="nav" data-nav>
+  <div class="nav-bar">
+    <a href="#top" class="brand" data-scroll aria-label="Maelstrom Robotics, back to the top">
+      <span class="brand-mark"><img src="/logo/logo-nav.webp" alt="" width="114" height="96" /></span>
+      <span class="brand-word">Maelstrom</span>
+    </a>
+    <nav aria-label="Main" class="links">
+      <ul>
+        {
+          nav.links.map((l) => (
+            <li>
+              <a href={l.href} data-scroll data-nav-link={l.href.slice(1)}>
+                {l.label}
+              </a>
+            </li>
+          ))
+        }
+      </ul>
+    </nav>
+    <a href={nav.cta.href} class="btn btn-glow cta" data-scroll data-magnetic>{nav.cta.label}</a>
+    <button type="button" class="menu-btn" aria-expanded="false" aria-controls="mobile-menu" data-menu-open>
+      <span>Menu</span>
+      <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true">
+        <path d="M3 7h18M3 12h18M9 17h12" stroke="currentColor" stroke-width="1.6" fill="none"></path>
+      </svg>
+    </button>
+  </div>
+
+  <div id="mobile-menu" class="menu" role="dialog" aria-modal="true" aria-label="Menu" hidden data-menu>
+    <div class="menu-top">
+      <span class="brand-word">Maelstrom</span>
+      <button type="button" class="menu-btn" data-menu-close>
+        <span>Close</span>
+        <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true">
+          <path d="M5 5l14 14M19 5L5 19" stroke="currentColor" stroke-width="1.6" fill="none"></path>
+        </svg>
+      </button>
+    </div>
+    <ul class="menu-links">
+      {
+        nav.links.map((l) => (
+          <li>
+            <a href={l.href} data-scroll data-menu-link class="display">
+              {l.label}
+            </a>
+          </li>
+        ))
+      }
+    </ul>
+    <a href={nav.cta.href} class="btn btn-glow" data-scroll data-menu-link>{nav.cta.label}</a>
+  </div>
+</header>
+
+<style>
+  .nav {
+    position: fixed;
+    inset: 0 0 auto 0;
+    z-index: 50;
+    transition: transform 0.45s var(--ease-out-expo), background-color 0.35s ease;
+  }
+  .nav[data-state='hidden'] {
+    transform: translateY(-110%);
+  }
+  .nav[data-solid='true'] {
+    background-color: rgb(3 9 12 / 0.82);
+    box-shadow: 0 1px 0 rgb(147 166 168 / 0.12);
+  }
+  .nav-bar {
+    display: flex;
+    align-items: center;
+    gap: 1.5rem;
+    height: 4rem;
+    padding-inline: 1.25rem;
+    max-width: 100rem;
+    margin-inline: auto;
+  }
+  @media (min-width: 1024px) {
+    .nav-bar {
+      padding-inline: 2rem 2.5rem;
+    }
+  }
+  .brand {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.7rem;
+    color: var(--color-bone);
+    text-decoration: none;
+    margin-right: auto;
+    min-height: 44px;
+  }
+  .brand-mark {
+    position: relative;
+    display: grid;
+    place-items: center;
+    width: 2.6rem;
+    height: 2.2rem;
+  }
+  /* Backlight so the violet mark keeps its shape on dark water. */
+  .brand-mark::before {
+    content: '';
+    position: absolute;
+    inset: -30%;
+    border-radius: 50%;
+    background: radial-gradient(closest-side, rgb(120 170 176 / 0.32), transparent 75%);
+  }
+  .brand-mark img {
+    position: relative;
+    width: 100%;
+    height: auto;
+  }
+  .brand-word {
+    font-family: var(--font-display);
+    font-stretch: 125%;
+    font-weight: 300;
+    font-size: 0.85rem;
+    letter-spacing: 0.32em;
+    text-transform: uppercase;
+  }
+  .links {
+    display: none;
+  }
+  .links ul {
+    display: flex;
+    gap: 2rem;
+    list-style: none;
+    margin: 0;
+    padding: 0;
+  }
+  .links a {
+    position: relative;
+    display: inline-block;
+    padding-block: 0.6rem;
+    font-family: var(--font-display);
+    font-weight: 500;
+    font-size: 0.95rem;
+    color: var(--color-silt);
+    text-decoration: none;
+    white-space: nowrap;
+    transition: color 0.2s;
+  }
+  .links a::after {
+    content: '';
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: 0.25rem;
+    height: 1px;
+    background: var(--color-glow);
+    transform: scaleX(0);
+    transform-origin: left;
+    transition: transform 0.35s var(--ease-out-expo);
+  }
+  .links a:hover,
+  .links a[aria-current='true'] {
+    color: var(--color-bone);
+  }
+  .links a:hover::after,
+  .links a[aria-current='true']::after {
+    transform: scaleX(1);
+  }
+  .cta {
+    display: none;
+    flex-shrink: 0;
+    white-space: nowrap;
+  }
+  .menu-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    min-height: 44px;
+    padding: 0 0.25rem 0 0.75rem;
+    background: none;
+    border: 0;
+    color: var(--color-bone);
+    font-family: var(--font-display);
+    font-weight: 500;
+    font-size: 0.95rem;
+    cursor: pointer;
+  }
+  @media (min-width: 1024px) {
+    .links,
+    .cta {
+      display: inline-flex;
+    }
+    .menu-btn {
+      display: none;
+    }
+  }
+  /* Six links and the button only just fit on small laptops: tighter spacing there. */
+  @media (min-width: 1024px) and (max-width: 1179px) {
+    .links ul {
+      gap: 1.25rem;
+    }
+  }
+
+  .menu {
+    position: fixed;
+    inset: 0;
+    z-index: 60;
+    display: flex;
+    flex-direction: column;
+    gap: 2.5rem;
+    padding: 0 1.25rem 2.5rem;
+    background: rgb(3 9 12 / 0.97);
+    overflow-y: auto;
+  }
+  .menu[hidden] {
+    display: none;
+  }
+  .menu-top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    height: 4rem;
+  }
+  .menu-links {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: grid;
+    gap: 0.4rem;
+  }
+  .menu-links a {
+    --wdth: 70;
+    display: block;
+    padding-block: 0.35rem;
+    font-size: clamp(2.8rem, 14vw, 4.5rem);
+    color: var(--color-bone);
+    text-decoration: none;
+  }
+  .menu-links a:hover {
+    color: var(--color-glow);
+  }
+  .menu .btn {
+    align-self: flex-start;
+  }
+</style>
+
+<script>
+  import { getLenis, scrollToTarget } from '../lib/motion'
+
+  const header = document.querySelector<HTMLElement>('[data-nav]')!
+  const menu = document.querySelector<HTMLElement>('[data-menu]')!
+  const openBtn = document.querySelector<HTMLButtonElement>('[data-menu-open]')!
+  const closeBtn = document.querySelector<HTMLButtonElement>('[data-menu-close]')!
+
+  // Anchor links: smooth scroll (Lenis) with focus moved to the target.
+  document.querySelectorAll<HTMLAnchorElement>('a[data-scroll]').forEach((a) => {
+    a.addEventListener('click', (e) => {
+      const href = a.getAttribute('href')
+      if (!href?.startsWith('#')) return
+      e.preventDefault()
+      if (!menu.hidden) closeMenu(false)
+      scrollToTarget(href)
+      history.replaceState(null, '', href === '#top' ? location.pathname : href)
+    })
+  })
+
+  // Mobile menu: dialog with focus trap, Esc to close.
+  function focusables() {
+    return [...menu.querySelectorAll<HTMLElement>('a, button')]
+  }
+  function openMenu() {
+    menu.hidden = false
+    openBtn.setAttribute('aria-expanded', 'true')
+    getLenis()?.stop()
+    document.documentElement.style.overflow = 'hidden'
+    focusables()[1]?.focus()
+  }
+  function closeMenu(returnFocus = true) {
+    menu.hidden = true
+    openBtn.setAttribute('aria-expanded', 'false')
+    getLenis()?.start()
+    document.documentElement.style.overflow = ''
+    if (returnFocus) openBtn.focus()
+  }
+  openBtn.addEventListener('click', openMenu)
+  closeBtn.addEventListener('click', () => closeMenu())
+  menu.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape') closeMenu()
+    if (e.key !== 'Tab') return
+    const f = focusables()
+    const first = f[0]
+    const lastEl = f[f.length - 1]
+    if (e.shiftKey && document.activeElement === first) {
+      e.preventDefault()
+      lastEl.focus()
+    } else if (!e.shiftKey && document.activeElement === lastEl) {
+      e.preventDefault()
+      first.focus()
+    }
+  })
+
+  // Hide on the way down, show on the way up; solid once off the surface.
+  // Scrolls started from a link (nav, gauge, buttons) keep the nav shown.
+  let lastY = window.scrollY
+  let ticking = false
+  let holdUntil = 0
+  document.addEventListener('click', (e) => {
+    const a = (e.target as Element | null)?.closest?.('a[data-scroll], [data-gauge] .label, [data-surface]')
+    if (a) holdUntil = performance.now() + 1800
+  })
+  window.addEventListener(
+    'scroll',
+    () => {
+      if (ticking) return
+      ticking = true
+      requestAnimationFrame(() => {
+        const y = window.scrollY
+        const down = y > lastY + 4
+        const up = y < lastY - 4
+        const held = performance.now() < holdUntil
+        if (down && !held && y > window.innerHeight * 0.6 && !header.contains(document.activeElement)) header.dataset.state = 'hidden'
+        if (up || y < 80) header.dataset.state = 'shown'
+        header.dataset.solid = y > window.innerHeight * 0.35 ? 'true' : 'false'
+        if (down || up) lastY = y
+        ticking = false
+      })
+    },
+    { passive: true },
+  )
+  // Keyboard users tabbing into the nav always get it back.
+  header.addEventListener('focusin', () => (header.dataset.state = 'shown'))
+
+  // Current section in the nav.
+  const links = document.querySelectorAll<HTMLAnchorElement>('[data-nav-link]')
+  const io = new IntersectionObserver(
+    (entries) => {
+      for (const en of entries) {
+        if (!en.isIntersecting) continue
+        links.forEach((l) => l.setAttribute('aria-current', String(l.dataset.navLink === en.target.id)))
+      }
+    },
+    { rootMargin: '-45% 0px -50% 0px' },
+  )
+  document.querySelectorAll('main section[id]').forEach((s) => io.observe(s))
+</script>

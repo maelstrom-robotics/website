@@ -1,0 +1,363 @@
+---
+import HeroStage from '../islands/HeroStage'
+import { hero, sponsors } from '../content'
+---
+
+<section id="top" class="hero" aria-labelledby="hero-title">
+  <!-- Instant water light (CSS) — moving from the first frame, before WebGL arrives. -->
+  <div class="light" aria-hidden="true">
+    <span class="glow"></span>
+    <span class="shaft s1"></span>
+    <span class="shaft s2"></span>
+    <span class="shaft s3"></span>
+    <span class="shaft s4"></span>
+  </div>
+
+  <HeroStage client:only="react" />
+
+  <div class="scrim" aria-hidden="true"></div>
+
+  <div class="wrap copy">
+    <h1 id="hero-title" class="display title" data-hero-title style="--wdth:74">
+      {
+        hero.title.map((line) => (
+          <span class="line">
+            <span class="inner">{line}</span>
+          </span>
+        ))
+      }
+    </h1>
+    <div class="sub" data-hero-sub>
+      <p class="lede">{hero.lead}</p>
+      <p class="body">{hero.body}</p>
+      <div class="cta-row">
+      <div class="actions">
+        <a class="btn btn-glow" href={hero.primary.href} data-scroll data-magnetic>{hero.primary.label}</a>
+        <a class="btn btn-plate" href={hero.secondary.href} data-scroll data-magnetic>{hero.secondary.label}</a>
+      </div>
+      {
+        sponsors.length > 0 && (
+          <p class="sponsored">
+            <span class="sponsored-label">{hero.sponsorLabel}</span>
+            {sponsors.map((s) => (
+              <a class="sponsored-plate" href={s.url} rel="noopener">
+                <img src={s.logo.src} alt={s.name} width={s.logo.width} height={s.logo.height} decoding="async" />
+              </a>
+            ))}
+          </p>
+        )
+      }
+      </div>
+    </div>
+  </div>
+
+  <p class="caption" aria-hidden="true" data-hero-sub><span class="photophore"></span>{hero.caption}</p>
+  <p class="hint" aria-hidden="true" data-hero-sub>
+    <span class="fine">{hero.hint}</span><span class="coarse">{hero.hintTouch}</span>
+  </p>
+</section>
+
+<style>
+  .hero {
+    position: relative;
+    isolation: isolate;
+    z-index: 1;
+    min-height: 100svh;
+    display: grid;
+    align-items: end;
+    overflow: clip;
+    touch-action: pan-y;
+  }
+
+  /* --- CSS water light --- */
+  .light {
+    position: absolute;
+    inset: 0;
+    z-index: -2;
+    overflow: hidden;
+  }
+  .glow {
+    position: absolute;
+    inset: -20% -10% auto -10%;
+    height: 80%;
+    background:
+      radial-gradient(ellipse 60% 55% at 68% 0%, rgb(127 195 203 / 0.32), transparent 70%),
+      radial-gradient(ellipse 40% 40% at 30% 5%, rgb(127 195 203 / 0.12), transparent 70%);
+    animation: breathe 9s ease-in-out infinite alternate;
+  }
+  .shaft {
+    position: absolute;
+    top: -15%;
+    width: 9vw;
+    min-width: 70px;
+    height: 125%;
+    background: linear-gradient(180deg, rgb(190 230 228 / 0.16), rgb(190 230 228 / 0.04) 55%, transparent 85%);
+    filter: blur(10px);
+    transform-origin: 50% 0;
+    mix-blend-mode: screen;
+  }
+  .s1 {
+    left: 52%;
+    rotate: 14deg;
+    animation: sway 11s ease-in-out infinite alternate;
+  }
+  .s2 {
+    left: 64%;
+    width: 5vw;
+    rotate: 9deg;
+    opacity: 0.8;
+    animation: sway 8s ease-in-out -3s infinite alternate;
+  }
+  .s3 {
+    left: 77%;
+    width: 12vw;
+    rotate: 18deg;
+    opacity: 0.7;
+    animation: sway 13s ease-in-out -6s infinite alternate;
+  }
+  .s4 {
+    left: 38%;
+    width: 4vw;
+    rotate: 6deg;
+    opacity: 0.5;
+    animation: sway 9.5s ease-in-out -2s infinite alternate;
+  }
+  @keyframes sway {
+    from {
+      transform: rotate(-3deg) scaleX(0.85);
+      opacity: 0.45;
+    }
+    to {
+      transform: rotate(3deg) scaleX(1.15);
+      opacity: 1;
+    }
+  }
+  @keyframes breathe {
+    from {
+      opacity: 0.7;
+      transform: translateX(-2%);
+    }
+    to {
+      opacity: 1;
+      transform: translateX(2%);
+    }
+  }
+
+  /* WebGL layer from the island */
+  :global(.hero-gl) {
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    animation: fade-in 1.2s ease both;
+  }
+  @keyframes fade-in {
+    from {
+      opacity: 0;
+    }
+  }
+
+  .scrim {
+    position: absolute;
+    inset: 0;
+    z-index: 0;
+    pointer-events: none;
+    background:
+      linear-gradient(to top, rgb(8 24 29 / 0.92) 0%, rgb(8 24 29 / 0.55) 30%, transparent 55%),
+      linear-gradient(to right, rgb(8 24 29 / 0.45), transparent 55%);
+  }
+  /* Landscape: shade only behind the text, never over the float. */
+  @media (min-width: 1024px) and (min-aspect-ratio: 1/1) {
+    .scrim {
+      background:
+        radial-gradient(ellipse 62% 70% at 18% 82%, rgb(8 24 29 / 0.82), transparent 70%),
+        linear-gradient(to right, rgb(8 24 29 / 0.4), transparent 50%);
+    }
+  }
+
+  .copy {
+    position: relative;
+    z-index: 1;
+    padding-top: 7rem;
+    padding-bottom: clamp(3rem, 8vh, 6.5rem);
+    container-type: inline-size;
+  }
+  /* "MAELSTROM" is 5.45em wide at this width (measured): fill the column,
+     never overflow it, and stay clear of the float on wide screens. */
+  .title {
+    font-size: min(10rem, calc(98cqi / 5.6));
+    margin: 0;
+    /* keeps the name legible if it crosses the float */
+    text-shadow: 0 0 2.5rem rgb(3 9 12 / 0.45);
+  }
+  /* Landscape screens: the float stands to the right, so the name stays
+     within ~60% of the width. */
+  @media (min-width: 1024px) and (min-aspect-ratio: 1/1) {
+    .title {
+      font-size: min(10rem, calc(98cqi / 5.6), 10.2vw);
+    }
+  }
+  .line {
+    display: block;
+    overflow: clip;
+    padding-bottom: 0.04em;
+    margin-bottom: -0.04em;
+  }
+  .inner {
+    display: inline-block;
+    white-space: nowrap;
+  }
+  .sub {
+    margin-top: clamp(1.25rem, 3vh, 2.25rem);
+    max-width: 34rem;
+  }
+  .lede {
+    color: var(--color-bone);
+    max-width: 34rem;
+  }
+  /* Buttons and the sponsor credit: stacked, or one line where it fits
+     (wide screens), so the credit doesn't push the name up. */
+  .cta-row {
+    margin-top: 1.75rem;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 1.1rem 2rem;
+  }
+  .body {
+    margin-top: 0.75rem;
+    color: var(--color-silt);
+    max-width: 44ch;
+  }
+  .actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.9rem;
+  }
+  /* Phones: both buttons on one row, which leaves the float more room. */
+  @media (max-width: 479px) {
+    .actions {
+      gap: 0.6rem;
+    }
+    .actions .btn {
+      padding-inline: 1.05rem;
+    }
+  }
+
+  /* Sponsor credit, in the first screen. Logos sit on a small light plate
+     so their own colours read on dark water. */
+  .sponsored {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.5rem 0.85rem;
+  }
+  .sponsored-label {
+    font-family: var(--font-display);
+    font-weight: 500;
+    font-size: 0.85rem;
+    color: var(--color-silt);
+  }
+  .sponsored-plate {
+    display: inline-grid;
+    place-items: center;
+    min-height: 44px;
+    padding: 0.45rem 0.8rem;
+    background: var(--color-bone);
+    clip-path: polygon(0.5rem 0, 100% 0, 100% calc(100% - 0.5rem), calc(100% - 0.5rem) 100%, 0 100%, 0 0.5rem);
+    transition: background-color 0.25s ease;
+  }
+  .sponsored-plate:hover {
+    background: #f3efe7;
+  }
+  .sponsored-plate img {
+    width: auto;
+    height: 1.65rem;
+  }
+  /* From 1280px the credit fits on the buttons' line (measured: 359 + 24
+     + 260 px inside 656), so it doesn't push the name up; below that it
+     stacks (on one line it would run into the float's caption). Kept
+     after the base rules above so it wins. */
+  @media (min-width: 1280px) {
+    .sub {
+      max-width: 41rem;
+    }
+    .cta-row {
+      gap: 1.1rem 1.5rem;
+    }
+    .sponsored-plate img {
+      height: 1.45rem;
+    }
+  }
+
+  .caption {
+    display: none;
+    position: absolute;
+    z-index: 1;
+    right: 7%;
+    bottom: 6.5%;
+    align-items: center;
+    gap: 0.6rem;
+    font-family: var(--font-display);
+    font-weight: 500;
+    font-size: 0.85rem;
+    color: var(--color-silt);
+  }
+  .caption .photophore {
+    --size: 0.45rem;
+  }
+  .hint {
+    display: none;
+    position: absolute;
+    z-index: 1;
+    right: 7%;
+    bottom: calc(6.5% + 1.6rem);
+    font-family: var(--font-display);
+    font-size: 0.8rem;
+    color: rgb(147 166 168 / 0.85);
+  }
+  .coarse {
+    display: none;
+  }
+  @media (pointer: coarse) {
+    .fine {
+      display: none;
+    }
+    .coarse {
+      display: inline;
+    }
+  }
+  @media (min-width: 1024px) {
+    .caption {
+      display: inline-flex;
+    }
+    .hint {
+      display: block;
+    }
+  }
+</style>
+
+<script>
+  import { gsap, ScrollTrigger, prefersReducedMotion } from '../lib/motion'
+
+  const title = document.querySelector<HTMLElement>('[data-hero-title]')
+  if (title && !prefersReducedMotion()) {
+    const inners = title.querySelectorAll<HTMLElement>('.inner')
+    const subs = document.querySelectorAll<HTMLElement>('[data-hero-sub]')
+    // The dive begins: the name drops in wide and light, then compresses.
+    gsap
+      .timeline({ delay: 0.05 })
+      .from(inners, { yPercent: 112, duration: 1.05, ease: 'expo.out', stagger: 0.12 })
+      .fromTo(title, { '--wdth': 112, fontWeight: 300 }, { '--wdth': 74, fontWeight: 860, duration: 1.5, ease: 'expo.out' }, 0.1)
+      .from(subs, { autoAlpha: 0, y: 18, duration: 0.9, ease: 'power3.out', stagger: 0.08 }, 0.55)
+
+    // Leaving the surface: the name keeps compressing as you descend.
+    // (--squeeze is separate from --wdth so it never fights the intro.)
+    gsap.to(title, {
+      '--squeeze': 12,
+      yPercent: -18,
+      ease: 'none',
+      scrollTrigger: { trigger: title.closest('section'), start: 'top top', end: 'bottom top', scrub: 0.4 },
+    })
+    ScrollTrigger.refresh()
+  }
+</script>

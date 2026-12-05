@@ -1,0 +1,188 @@
+---
+import PressTitle from '../components/PressTitle.astro'
+import { crews, sections } from '../content'
+const depth = sections.find((s) => s.id === 'crews')!.depth[0]
+---
+
+<section id="crews" class="section crews" aria-labelledby="crews-title">
+  <div class="wrap">
+    <div class="head">
+      <PressTitle id="crews-title" lines={crews.title} depth={depth} fit={4.6} cap={7} />
+      <p class="lede lead">{crews.lead}</p>
+    </div>
+
+    <ul class="list">
+      {
+        crews.list.map((c) => (
+          <li class="crew">
+            <h3 class="name">{c.name}</h3>
+            <p class="line">{c.line}</p>
+            <ul class="does">
+              {c.does.map((d) => (
+                <li>{d}</li>
+              ))}
+            </ul>
+          </li>
+        ))
+      }
+    </ul>
+
+    <p class="how">{crews.how}</p>
+
+    <div class="join" role="group" aria-labelledby="join-title">
+      <div>
+        <h3 id="join-title" class="join-title">{crews.join.title}</h3>
+        <p class="join-lead">{crews.join.lead}</p>
+      </div>
+      <ol class="steps">
+        {
+          crews.join.steps.map((s) => (
+            <li>
+              <strong>{s.title}</strong> {s.body}
+            </li>
+          ))
+        }
+      </ol>
+    </div>
+  </div>
+</section>
+
+<style>
+  .head {
+    display: grid;
+    gap: 1.5rem;
+    align-items: end;
+  }
+  @media (min-width: 1024px) {
+    .head {
+      grid-template-columns: minmax(0, 1fr) minmax(0, 32rem);
+      justify-content: space-between;
+      column-gap: 4rem;
+    }
+  }
+  .lead {
+    color: var(--color-bone);
+  }
+  .list {
+    list-style: none;
+    margin: clamp(2.5rem, 5vw, 4rem) 0 0;
+    padding: 0;
+    display: grid;
+    border-top: 1px solid rgb(147 166 168 / 0.22);
+  }
+  @media (min-width: 768px) {
+    .list {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      column-gap: clamp(2rem, 4vw, 4rem);
+    }
+  }
+  @media (min-width: 1280px) {
+    .list {
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+    }
+  }
+  .crew {
+    padding-block: 1.75rem 2rem;
+    border-bottom: 1px solid rgb(147 166 168 / 0.22);
+  }
+  .name {
+    font-family: var(--font-display);
+    font-stretch: 72%;
+    font-weight: 800;
+    font-size: clamp(1.5rem, 1.2rem + 1vw, 1.9rem);
+    text-transform: uppercase;
+    line-height: 0.95;
+    margin: 0;
+  }
+  .line {
+    margin-top: 0.75rem;
+  }
+  .does {
+    list-style: none;
+    margin: 1rem 0 0;
+    padding: 0;
+    display: grid;
+    gap: 0.35rem;
+    font-size: 0.95rem;
+    color: var(--color-silt);
+  }
+  .does li {
+    position: relative;
+    padding-left: 1rem;
+  }
+  .does li::before {
+    content: '';
+    position: absolute;
+    left: 0;
+    top: 0.7em;
+    width: 0.4rem;
+    height: 1px;
+    background: var(--color-silt);
+  }
+  .how {
+    margin-top: clamp(2.5rem, 5vw, 3.5rem);
+    max-width: 52ch;
+    font-size: clamp(1.15rem, 1rem + 0.5vw, 1.35rem);
+    line-height: 1.5;
+  }
+  .join {
+    margin-top: clamp(3rem, 6vw, 5rem);
+    display: grid;
+    gap: 2rem;
+  }
+  @media (min-width: 1024px) {
+    .join {
+      grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+      gap: 4rem;
+    }
+  }
+  .join-title {
+    font-family: var(--font-display);
+    font-stretch: 70%;
+    font-weight: 850;
+    font-size: clamp(2rem, 1.4rem + 2.2vw, 3.2rem);
+    text-transform: uppercase;
+    line-height: 0.92;
+    margin: 0;
+  }
+  .join-lead {
+    margin-top: 1rem;
+    max-width: 36ch;
+    color: var(--color-silt);
+  }
+  .steps {
+    list-style: none;
+    counter-reset: step;
+    margin: 0;
+    padding: 0;
+    display: grid;
+    gap: 1.25rem;
+  }
+  .steps li {
+    counter-increment: step;
+    position: relative;
+    padding-left: 3.25rem;
+    max-width: 44ch;
+  }
+  .steps li::before {
+    content: counter(step);
+    position: absolute;
+    left: 0;
+    top: -0.1rem;
+    width: 2.1rem;
+    height: 2.1rem;
+    display: grid;
+    place-items: center;
+    font-family: var(--font-display);
+    font-weight: 700;
+    font-size: 0.95rem;
+    color: var(--color-bone);
+    clip-path: polygon(0.45rem 0, 100% 0, 100% calc(100% - 0.45rem), calc(100% - 0.45rem) 100%, 0 100%, 0 0.45rem);
+    background: rgb(233 227 215 / 0.12);
+  }
+  .steps strong {
+    font-family: var(--font-display);
+    font-weight: 650;
+    color: var(--color-bone);
+  }
+</style>

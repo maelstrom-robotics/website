@@ -1,0 +1,119 @@
+---
+/**
+ * Marine snow: sparse specks drifting in the water column. As you scroll
+ * down they rise past you (parallax by depth layer), so the descent is
+ * felt even between sections. Fades in below the hero (which has its own
+ * 3D particles). Paused in hidden tabs; static under reduced motion.
+ */
+---
+
+<canvas class="snow" aria-hidden="true" data-snow></canvas>
+
+<style>
+  .snow {
+    position: fixed;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    z-index: 0;
+    pointer-events: none;
+    opacity: 0;
+    transition: opacity 1.2s ease;
+  }
+</style>
+
+<script>
+  import { prefersReducedMotion } from '../lib/motion'
+  import { onDepth } from '../scripts/depth'
+
+  const canvas = document.querySelector<HTMLCanvasElement>('[data-snow]')!
+  const ctx = canvas.getContext('2d')!
+  const reduced = prefersReducedMotion()
+  const small = window.matchMedia('(max-width: 767px)').matches
+  const COUNT = small ? 46 : 96
+
+  type Speck = { x: number; y: number; r: number; a: number; layer: number; drift: number; phase: number }
+  let W = 0
+  let H = 0
+  let dpr = 1
+  const specks: Speck[] = []
+
+  function size() {
+    dpr = Math.min(window.devicePixelRatio || 1, 1.75)
+    W = window.innerWidth
+    H = window.innerHeight
+    canvas.width = Math.round(W * dpr)
+    canvas.height = Math.round(H * dpr)
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0)
+  }
+  function seed() {
+    specks.length = 0
+    for (let i = 0; i < COUNT; i++) {
+      const layer = Math.random()
+      specks.push({
+        x: Math.random() * W,
+        y: Math.random() * H,
+        r: 0.7 + layer * 1.7,
+        a: 0.08 + layer * 0.3,
+        layer,
+        drift: (Math.random() - 0.5) * 0.12,
+        phase: Math.random() * Math.PI * 2,
+      })
+    }
+  }
+  size()
+  seed()
+  window.addEventListener('resize', () => {
+    size()
+    seed()
+    if (reduced) draw(0, 0)
+  })
+
+  // One soft sprite, drawn scaled: specks read as drifting matter, not stars.
+  const sprite = document.createElement('canvas')
+  sprite.width = sprite.height = 32
+  const sctx = sprite.getContext('2d')!
+  const grad = sctx.createRadialGradient(16, 16, 0, 16, 16, 16)
+  grad.addColorStop(0, 'rgba(214, 228, 222, 1)')
+  grad.addColorStop(0.35, 'rgba(214, 228, 222, 0.55)')
+  grad.addColorStop(1, 'rgba(214, 228, 222, 0)')
+  sctx.fillStyle = grad
+  sctx.fillRect(0, 0, 32, 32)
+
+  function draw(dy: number, t: number) {
+    ctx.clearRect(0, 0, W, H)
+    for (const s of specks) {
+      // Rise past the viewer as the page descends; nearer layers move more.
+      s.y -= dy * (0.08 + s.layer * 0.35)
+      s.y -= 0.04 + s.layer * 0.05 // slow natural upwelling
+      s.x += s.drift + Math.sin(t * 0.0004 + s.phase) * 0.06
+      if (s.y < -4) s.y += H + 8
+      if (s.y > H + 4) s.y -= H + 8
+      if (s.x < -4) s.x += W + 8
+      if (s.x > W + 4) s.x -= W + 8
+      const d = s.r * 4
+      ctx.globalAlpha = s.a
+      ctx.drawImage(sprite, s.x - d / 2, s.y - d / 2, d, d)
+    }
+    ctx.globalAlpha = 1
+  }
+
+  // Visible below the surface only.
+  onDepth(({ depth }) => {
+    canvas.style.opacity = depth > 0.32 ? '1' : '0'
+  })
+
+  if (reduced) {
+    draw(0, 0)
+  } else {
+    let lastY = window.scrollY
+    const frame = (t: number) => {
+      const y = window.scrollY
+      const dy = Math.max(-60, Math.min(60, y - lastY))
+      lastY = y
+      if (canvas.style.opacity === '1') draw(dy, t)
+      requestAnimationFrame(frame)
+    }
+    requestAnimationFrame(frame)
+  }
+</script>

@@ -1,10 +1,15 @@
 node_modules/
 dist/
-.astro/
-.vercel/
-.impeccable/config.local.json
-.impeccable/review/
-.impeccable/
 .vercel
 .env*
+*.tsbuildinfo
+# local review screenshots (scripts/review.mjs, a11y-check.mjs)
+review-shots/
+# old tooling leftovers
+.impeccable/
 PRODUCT.md
+.astro/
+
+# Raw CAD exports from Onshape (tens of MB) stay local; the site uses the
+# optimized copies in public/models/ made by `npm run model`.
+assets/*.glb

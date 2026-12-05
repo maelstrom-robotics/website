@@ -1,103 +1,309 @@
-@font-face {
-  font-family: 'Vend Sans';
-  src: url('/fonts/vend-sans-latin-400-normal.woff2') format('woff2');
-  font-weight: 400; font-style: normal; font-display: swap;
-}
-@font-face {
-  font-family: 'Vend Sans';
-  src: url('/fonts/vend-sans-latin-500-normal.woff2') format('woff2');
-  font-weight: 500; font-style: normal; font-display: swap;
-}
-@font-face {
-  font-family: 'Vend Sans';
-  src: url('/fonts/vend-sans-latin-600-normal.woff2') format('woff2');
-  font-weight: 600; font-style: normal; font-display: swap;
-}
-@font-face {
-  font-family: 'Saira';
-  src: url('/fonts/saira-latin-wdth-normal.woff2') format('woff2-variations');
-  font-weight: 100 900; font-stretch: 50% 125%; font-style: normal; font-display: swap;
+/* Scan only src/ for classes — the repo root holds a 2.8 MB STEP file
+   (assets/Float.step) that would stall Tailwind's native content scanner. */
+@import 'tailwindcss' source('..');
+
+@theme {
+  --font-display: 'Archivo Variable', 'Arial Narrow', 'Helvetica Neue', sans-serif;
+  --font-body: 'Source Serif 4 Variable', 'Georgia', serif;
+  --font-mono: 'Martian Mono Variable', ui-monospace, 'Consolas', monospace;
+
+  /* The water column: the page darkens as you descend. */
+  --color-surface: #0f2a30; /* sunlit upper water — page top */
+  --color-midwater: #08181d;
+  --color-abyss: #03090c; /* the bottom */
+  /* Text */
+  --color-bone: #e9e3d7; /* ≥ 11.8:1 on every water tone */
+  --color-silt: #93a6a8; /* ≥ 5.9:1 — secondary text, form borders */
+  /* The one accent: the logo's photophore glow. Used as emitted light. */
+  --color-glow: #ff6b4a; /* ≥ 5.3:1 as text; dark text on it is 7.1:1 */
+  --color-glow-core: #ffc6b3; /* hot centre of glows only, never text */
+  /* Decorative hairlines only (not text, not UI boundaries). */
+  --color-hair: #22414a;
+
+  --ease-out-expo: cubic-bezier(0.16, 1, 0.3, 1);
 }
 
-:root {
-  --bg: #0c0811;
-  --bg-2: #150e1d;
-  --bg-3: #20162b;
-  --line: #2f2240;
-  --ink: #f5f1f7;
-  --ink-2: #c3b7cc;
-  --ink-3: #9888a6;
-  --violet: #8a62a8;
-  --tint: #4a2c63;
-  --glow: #ff6b55;
-  --glow-2: #ff9a86;
-  --on-glow: #1c0704;
-  --on-glow-2: #3d120b;
+/* ---------- Base ---------- */
 
-  --font: 'Vend Sans', ui-sans-serif, system-ui, sans-serif;
-  --font-display: 'Saira', 'Vend Sans', sans-serif;
-
-  --wrap: 76rem;
-  --gutter: clamp(1.25rem, 0.5rem + 3vw, 3rem);
-  --space: clamp(4.5rem, 3rem + 6vw, 8.5rem);
-  --ease: cubic-bezier(0.16, 1, 0.3, 1);
-
+html {
+  background: var(--color-abyss);
   color-scheme: dark;
+  -webkit-text-size-adjust: 100%;
 }
 
-*, *::before, *::after { box-sizing: border-box; }
-html { -webkit-text-size-adjust: 100%; scrollbar-color: var(--bg-3) var(--bg); }
+html.lenis,
+html.lenis body {
+  height: auto;
+}
+.lenis.lenis-smooth {
+  scroll-behavior: auto !important;
+}
+.lenis.lenis-smooth [data-lenis-prevent] {
+  overscroll-behavior: contain;
+}
+.lenis.lenis-stopped {
+  overflow: hidden;
+}
+
 body {
-  margin: 0; background: var(--bg); color: var(--ink);
-  font-family: var(--font); font-size: clamp(1rem, 0.96rem + 0.2vw, 1.1rem); line-height: 1.6;
+  margin: 0;
+  font-family: var(--font-body);
+  font-size: 1.0625rem;
+  line-height: 1.65;
+  color: var(--color-bone);
+  background: var(--color-abyss);
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
   text-rendering: optimizeLegibility;
+  font-optical-sizing: auto;
+  overflow-x: clip;
 }
-img, svg { display: block; max-width: 100%; }
-h1, h2, h3, p { margin: 0; }
-ul, ol { margin: 0; padding: 0; list-style: none; }
-p { text-wrap: pretty; }
-a { color: inherit; }
-::selection { background: var(--glow); color: var(--on-glow); }
-:focus-visible { outline: 2px solid var(--glow); outline-offset: 3px; border-radius: 2px; }
-::-webkit-scrollbar { width: 10px; }
-::-webkit-scrollbar-track { background: var(--bg); }
-::-webkit-scrollbar-thumb { background: var(--bg-3); border-radius: 10px; }
+@media (min-width: 768px) {
+  body {
+    font-size: 1.125rem;
+  }
+}
 
-/* Display type: wide caps, the team voice */
+/* The whole page is one water column: sunlit at the top, abyss at the
+   bottom. Sections are transparent so the descent reads continuously. */
+.water {
+  position: relative;
+  background-image: linear-gradient(
+    180deg,
+    var(--color-surface) 0%,
+    #0c2329 14%,
+    var(--color-midwater) 40%,
+    #050f13 66%,
+    var(--color-abyss) 86%
+  );
+}
+
+::selection {
+  background: var(--color-glow);
+  color: var(--color-abyss);
+}
+
+img,
+svg,
+canvas {
+  display: block;
+  max-width: 100%;
+}
+
+/* Visible keyboard focus everywhere */
+:focus-visible {
+  outline: 2px solid var(--color-glow);
+  outline-offset: 3px;
+}
+
+/* Skip link — plain transform (Tailwind v4 translate-* utilities set the
+   `translate` property, which fought the old site's transform). */
+.skip-link {
+  position: fixed;
+  top: 0.75rem;
+  left: 0.75rem;
+  z-index: 100;
+  padding: 0.75rem 1.1rem;
+  background: var(--color-glow);
+  color: var(--color-abyss);
+  font-family: var(--font-display);
+  font-weight: 700;
+  text-decoration: none;
+  transform: translateY(-200%);
+  transition: transform 0.2s var(--ease-out-expo);
+}
+.skip-link:focus,
+.skip-link:focus-visible {
+  transform: none;
+}
+
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+/* ---------- Type ---------- */
+
+/* Display caps. `--wdth` is the pressure: headings deeper on the page
+   end narrower. Archivo's width axis runs 62% (compressed) → 125%. */
 .display {
-  font-family: var(--font-display); font-stretch: 125%; font-weight: 700;
-  text-transform: uppercase; letter-spacing: 0.01em; line-height: 0.98;
-}
-.h2 { font-size: clamp(2rem, 1.2rem + 3.2vw, 3.9rem); }
-.h3 { font-size: clamp(1.25rem, 1rem + 0.9vw, 1.75rem); }
-.lead { font-size: clamp(1.1rem, 1rem + 0.5vw, 1.35rem); color: var(--ink-2); line-height: 1.5; max-width: 40rem; }
-.tag {
-  display: inline-block; font-family: var(--font-display); font-stretch: 112%; font-weight: 600;
-  font-size: 0.78rem; letter-spacing: 0.14em; text-transform: uppercase; color: var(--glow);
+  --wdth: 72;
+  --squeeze: 0;
+  font-family: var(--font-display);
+  font-stretch: calc((var(--wdth) - var(--squeeze)) * 1%);
+  font-weight: 860;
+  text-transform: uppercase;
+  line-height: 0.88;
+  letter-spacing: -0.004em;
+  /* compressed widths shrink the space too; keep words apart */
+  word-spacing: 0.08em;
+  font-kerning: normal;
 }
 
-.wrap { width: 100%; max-width: var(--wrap); margin-inline: auto; padding-inline: var(--gutter); }
-.section { padding-block: var(--space); }
-.alt { background: var(--bg-2); }
+/* Thin, wide caps — Pagani's restraint, the other end of the same axis.
+   Used only for part names on the 3D arc and the wordmark. */
+.wide-caps {
+  font-family: var(--font-display);
+  font-stretch: 125%;
+  font-weight: 300;
+  text-transform: uppercase;
+  letter-spacing: 0.14em;
+}
 
+/* Instrument readings only. */
+.readout {
+  font-family: var(--font-mono);
+  font-weight: 400;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: 0;
+}
+
+.lede {
+  font-size: clamp(1.25rem, 1.05rem + 0.8vw, 1.6rem);
+  line-height: 1.45;
+  font-weight: 400;
+}
+
+.measure {
+  max-width: 62ch;
+}
+
+/* ---------- Buttons ---------- */
+
+/* Primary: coral plate with chamfered corners (the logo's armour cut).
+   The chamfer lives on ::before so the focus outline is never clipped. */
 .btn {
-  display: inline-flex; align-items: center; justify-content: center; gap: 0.5em;
-  min-height: 3rem; padding: 0 1.4rem; border-radius: 6px; border: 2px solid transparent;
-  font-family: var(--font-display); font-stretch: 112%; font-weight: 600; font-size: 0.92rem;
-  letter-spacing: 0.08em; text-transform: uppercase; text-decoration: none; white-space: nowrap;
-  transition: background-color 200ms var(--ease), color 200ms var(--ease), border-color 200ms var(--ease), transform 200ms var(--ease);
+  position: relative;
+  isolation: isolate;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.6rem;
+  min-height: 3rem;
+  padding: 0.8rem 1.55rem;
+  font-family: var(--font-display);
+  font-stretch: 100%;
+  font-weight: 650;
+  font-size: 1rem;
+  line-height: 1.1;
+  letter-spacing: 0.01em;
+  text-decoration: none;
+  color: var(--color-bone);
+  border: 0;
+  background: none;
+  cursor: pointer;
+  transition: color 0.2s ease;
+  touch-action: manipulation;
 }
-.btn:active { transform: translateY(1px); }
-.btn-glow { background: var(--glow); color: var(--on-glow); }
-.btn-glow:hover { background: var(--glow-2); }
-.btn-line { border-color: color-mix(in srgb, var(--ink) 55%, transparent); color: var(--ink); }
-.btn-line:hover { border-color: var(--glow); color: var(--glow); }
-.btn-dark { background: var(--bg); color: var(--ink); }
-.btn-dark:hover { background: var(--bg-3); }
-.arrow { transition: transform 200ms var(--ease); }
-a:hover > .arrow { transform: translateX(3px); }
+.btn::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  clip-path: polygon(0.7rem 0, 100% 0, 100% calc(100% - 0.7rem), calc(100% - 0.7rem) 100%, 0 100%, 0 0.7rem);
+  transition: background-color 0.25s ease, transform 0.25s var(--ease-out-expo);
+}
+.btn:active::before {
+  transform: scale(0.97);
+}
+.btn-glow {
+  color: var(--color-abyss);
+}
+.btn-glow::before {
+  background: var(--color-glow);
+}
+/* The glow is light, not paint: a soft halo that breathes on hover. */
+.btn-glow::after {
+  content: '';
+  position: absolute;
+  inset: -45% -20%;
+  z-index: -2;
+  border-radius: 50%;
+  background: radial-gradient(closest-side, rgb(255 107 74 / 0.38), transparent);
+  opacity: 0.55;
+  transition: opacity 0.35s ease;
+  pointer-events: none;
+}
+.btn-glow:hover::after,
+.btn-glow:focus-visible::after {
+  opacity: 1;
+}
+.btn-glow:hover::before {
+  background: #ff7d5f;
+}
+.btn-plate::before {
+  background: rgb(233 227 215 / 0.09);
+}
+.btn-plate:hover::before {
+  background: rgb(233 227 215 / 0.17);
+}
 
-.text-link { color: var(--glow); text-decoration: none; font-weight: 500; display: inline-flex; align-items: center; gap: 0.4em; }
-.text-link:hover { text-decoration: underline; text-underline-offset: 0.25em; }
+/* ---------- Atmosphere ---------- */
 
-.visually-hidden { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+/* Static film grain over everything (Den of Wolves' texture, kept quiet). */
+.grain {
+  position: fixed;
+  inset: 0;
+  z-index: 70;
+  pointer-events: none;
+  background-image: url('/grain.png');
+  background-size: 160px 160px;
+  opacity: 0.08;
+}
+
+/* Photophore: a point of emitted light. */
+.photophore {
+  --size: 0.6rem;
+  position: relative;
+  display: inline-block;
+  width: var(--size);
+  height: var(--size);
+  border-radius: 999px;
+  background: radial-gradient(circle, var(--color-glow-core) 0 22%, var(--color-glow) 48%, transparent 72%);
+  box-shadow: 0 0 calc(var(--size) * 1.6) calc(var(--size) * 0.2) rgb(255 107 74 / 0.45);
+  flex: none;
+}
+
+/* Section rhythm. Sections sit above the fixed marine-snow layer. */
+.section {
+  position: relative;
+  z-index: 1;
+  padding-block: clamp(4.5rem, 3rem + 6vw, 8.5rem);
+}
+
+/* Content column, offset from the depth gauge on wide screens */
+.wrap {
+  width: 100%;
+  max-width: 82rem;
+  margin-inline: auto;
+  padding-inline: 1.25rem;
+}
+@media (min-width: 640px) {
+  .wrap {
+    padding-inline: 2rem;
+  }
+}
+@media (min-width: 1024px) {
+  .wrap {
+    padding-left: 9.5rem; /* room for the depth gauge */
+    padding-right: 3rem;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}

@@ -1,146 +1,48 @@
 ---
-import '../styles/global.css';
-import Logo from '../components/Logo.astro';
-import { nav, site } from '../data/site';
+// Global shell: fonts, tokens, skip link, film grain. Sections render into <slot />.
+import '@fontsource-variable/archivo/wdth.css' // display: weight 100–900, width 62–125%
+import '@fontsource-variable/source-serif-4' // reading text
+import '@fontsource-variable/martian-mono' // instrument readings only
+import '../styles/global.css'
 
-interface Props { title?: string; description?: string; }
+interface Props {
+  title?: string
+  description?: string
+}
+
 const {
-  title,
+  title = 'Maelstrom Robotics | Underwater robotics at The Quarry Lane School',
   description = 'Maelstrom Robotics is the underwater robotics team at The Quarry Lane School, building an ROV and an autonomous float for the 2027 MATE ROV Competition.',
-} = Astro.props;
-const pageTitle = title ? `${title} | ${site.name}` : `${site.name} | Underwater Robotics at ${site.school}`;
-const path = Astro.url.pathname;
-const year = new Date().getFullYear();
+} = Astro.props
+const ogImage = new URL('/og.jpg', Astro.site).href
 ---
+
 <!doctype html>
 <html lang="en">
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>{pageTitle}</title>
+    <title>{title}</title>
     <meta name="description" content={description} />
-    <meta name="theme-color" content="#0c0811" />
-    <link rel="icon" href="/favicon-32.png" type="image/png" sizes="32x32" />
-    <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
-    <link rel="preload" href="/fonts/saira-latin-wdth-normal.woff2" as="font" type="font/woff2" crossorigin />
-    <link rel="preload" href="/fonts/vend-sans-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin />
-    <meta property="og:title" content={pageTitle} />
+    <meta name="theme-color" content="#0f2a30" />
+    <meta name="color-scheme" content="dark" />
+    <link rel="canonical" href={Astro.site} />
+    <meta property="og:title" content="Maelstrom Robotics" />
     <meta property="og:description" content={description} />
     <meta property="og:type" content="website" />
+    <meta property="og:image" content={ogImage} />
+    <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32.png" />
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
   </head>
   <body>
-    <a class="skip" href="#main">Skip to content</a>
-
-    <header class="nav">
-      <div class="wrap nav-inner">
-        <a href="/" class="brand" aria-label={`${site.name} home`}><Logo /></a>
-        <nav class="desk" aria-label="Main">
-          <ul>
-              {nav.map((n) => <li><a href={n.href} aria-current={path.startsWith(n.href) ? 'page' : undefined}>{n.label}</a></li>)}
-              <li><a class="btn btn-glow join" href="/join/">Join</a></li>
-          </ul>
-        </nav>
-        <details class="menu">
-          <summary aria-label="Open menu"><span></span><span></span></summary>
-          <nav aria-label="Main mobile">
-            <ul>
-              {nav.map((n) => <li><a href={n.href} aria-current={path.startsWith(n.href) ? 'page' : undefined}>{n.label}</a></li>)}
-              <li><a class="btn btn-glow join" href="/join/">Join</a></li>
-            </ul>
-          </nav>
-        </details>
-      </div>
-    </header>
-
-    <main id="main"><slot /></main>
-
-    <footer class="foot">
-      <div class="wrap foot-grid">
-        <div class="foot-brand">
-          <Logo variant="footer" />
-          <p>Underwater robotics at {site.school}.</p>
-        </div>
-        <nav aria-label="Footer" class="foot-links">
-          <ul>
-            <li><a href="/team/">Team</a></li>
-            <li><a href="/robot/">Robot</a></li>
-            <li><a href="/log/">Build Log</a></li>
-          </ul>
-          <ul>
-            <li><a href="/sponsors/">Sponsors</a></li>
-            <li><a href="/join/">Join</a></li>
-            <li><a href={site.mateUrl} rel="noopener">MATE ROV Competition</a></li>
-          </ul>
-          {(site.instagram || site.github || site.contactEmail) && (
-            <ul>
-              {site.contactEmail && <li><a href={`mailto:${site.contactEmail}`}>Email us</a></li>}
-              {site.instagram && <li><a href={site.instagram} rel="noopener">Instagram</a></li>}
-              {site.github && <li><a href={site.github} rel="noopener">GitHub</a></li>}
-            </ul>
-          )}
-        </nav>
-      </div>
-      <div class="wrap foot-base">
-        <p>© {year} {site.name}</p>
-      </div>
-    </footer>
+    <a href="#main" class="skip-link">Skip to content</a>
+    <slot name="chrome" />
+    <div class="water">
+      <main id="main">
+        <slot />
+      </main>
+      <slot name="footer" />
+    </div>
+    <div class="grain" aria-hidden="true"></div>
   </body>
 </html>
-
-<style>
-  .skip { position: absolute; left: -999px; top: 0; z-index: 20; padding: 0.7rem 1rem; background: var(--glow); color: var(--on-glow); border-radius: 6px; }
-  .skip:focus { left: 1rem; top: 1rem; }
-
-  .nav {
-    position: sticky; top: 0; z-index: 10;
-    background: color-mix(in srgb, var(--bg) 88%, transparent);
-    backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px);
-    border-bottom: 1px solid var(--line);
-  }
-  .nav-inner { display: flex; align-items: center; justify-content: space-between; min-height: 4.5rem; gap: 1.5rem; }
-  .brand { text-decoration: none; font-size: 1.05rem; }
-
-  .desk ul { display: flex; align-items: center; gap: 2rem; }
-  nav a:not(.btn) {
-    text-decoration: none; color: var(--ink-2);
-    font-family: var(--font-display); font-stretch: 112%; font-weight: 600; font-size: 0.86rem;
-    letter-spacing: 0.1em; text-transform: uppercase;
-    padding-block: 0.5rem; border-bottom: 2px solid transparent;
-  }
-  nav a:not(.btn):hover { color: var(--ink); }
-  .desk a[aria-current='page'] { color: var(--ink); border-bottom-color: var(--glow); }
-  .join { min-height: 2.6rem; padding-inline: 1.15rem; }
-  .menu { display: none; }
-
-  @media (max-width: 860px) {
-    .desk { display: none; }
-    .menu { display: block; }
-    .menu summary {
-      display: grid; place-content: center; gap: 6px; width: 2.75rem; height: 2.75rem;
-      list-style: none; cursor: pointer; border-radius: 6px;
-    }
-    .menu summary::-webkit-details-marker { display: none; }
-    .menu summary span { display: block; width: 22px; height: 2px; background: var(--ink); transition: transform 200ms var(--ease); }
-    .menu[open] summary span:first-child { transform: translateY(4px) rotate(45deg); }
-    .menu[open] summary span:last-child { transform: translateY(-4px) rotate(-45deg); }
-    .menu nav {
-      position: absolute; left: 0; right: 0; top: 100%;
-      background: var(--bg); border-bottom: 1px solid var(--line);
-      padding: 0.75rem var(--gutter) 1.5rem;
-    }
-    .menu ul { display: flex; flex-direction: column; gap: 0; }
-    .menu a:not(.btn) { display: block; padding-block: 0.9rem; border-bottom: 1px solid var(--line); font-size: 1rem; }
-    .menu a[aria-current='page'] { color: var(--glow); }
-    .menu .join { margin-top: 1rem; width: 100%; }
-  }
-
-  .foot { background: #05070f; border-top: 1px solid var(--line); color: var(--ink-3); }
-  .foot-grid { display: grid; gap: 2.5rem; padding-block: 3.5rem 2.5rem; }
-  @media (min-width: 760px) { .foot-grid { grid-template-columns: 1.3fr 1fr; align-items: start; } }
-  .foot-brand p { margin-top: 1rem; font-size: 0.95rem; line-height: 1.6; }
-  .foot-links { display: grid; grid-template-columns: repeat(auto-fit, minmax(9rem, 1fr)); gap: 1.5rem; }
-  .foot-links ul { display: grid; gap: 0.7rem; }
-  .foot-links a { text-decoration: none; color: var(--ink-2); }
-  .foot-links a:hover { color: var(--glow); }
-  .foot-base { padding-block: 1.25rem 2rem; border-top: 1px solid var(--line); font-size: 0.85rem; }
-</style>

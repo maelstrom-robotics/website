@@ -1,0 +1,56 @@
+---
+/**
+ * A display heading under "pressure": `depth` (metres, 0–4) sets how
+ * compressed its resting width is — deeper sections end narrower.
+ *
+ * Sizing: the heading fills its column but never overflows it. `fit` is
+ * the width of the longest line in em at this depth's width (measured in
+ * Edge with the real font — see README), so font-size = column / fit,
+ * capped at `cap` rem. Container query units make this work in any layout.
+ */
+interface Props {
+  lines: readonly string[]
+  depth: number
+  fit: number
+  cap?: number
+  as?: 'h1' | 'h2' | 'h3'
+  id?: string
+}
+const { lines, depth, fit, cap = 7.5, as: Tag = 'h2', id } = Astro.props
+// 0 m → 96% width, 4 m → 62% (Archivo's narrowest).
+const wdth = Math.round(96 - (Math.min(4, Math.max(0, depth)) / 4) * 34)
+---
+
+<div class="press-box">
+  <Tag id={id} class="display press" data-press data-wdth={wdth} style={`--wdth:${wdth};--fit:${fit};--cap:${cap}rem`}>
+    {
+      lines.map((line) => (
+        <span class="press-line">
+          <span class="press-inner">{line}</span>
+        </span>
+      ))
+    }
+  </Tag>
+</div>
+
+<style>
+  .press-box {
+    container-type: inline-size;
+  }
+  .press {
+    margin: 0;
+    /* 0.98 leaves room for subpixel rounding */
+    font-size: min(var(--cap), calc(98cqi / var(--fit)));
+  }
+  .press-line {
+    display: block;
+    overflow: clip;
+    padding-bottom: 0.04em;
+    margin-bottom: -0.04em;
+  }
+  .press-inner {
+    display: inline-block;
+    white-space: nowrap;
+    will-change: transform;
+  }
+</style>

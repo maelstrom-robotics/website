@@ -1,0 +1,9 @@
+* text=auto
+# Keep CAD source and binary assets byte-exact.
+*.step -text
+*.stp -text
+*.glb binary
+*.wasm binary
+*.png binary
+*.webp binary
+*.woff2 binary

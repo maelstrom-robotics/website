@@ -1,10 +1,36 @@
 ---
-import Base from '../layouts/Base.astro';
-import PageHead from '../components/PageHead.astro';
+import Base from '../layouts/Base.astro'
 ---
-<Base title="Page not found">
-  <PageHead title="Lost at sea" lead="That page isn’t here.">
-    <a class="btn btn-glow home" href="/">Back to home</a>
-  </PageHead>
+
+<Base title="Page not found | Maelstrom Robotics">
+  <section class="section lost">
+    <div class="wrap">
+      <h1 class="display title">
+        <span>Lost</span>
+        <span>at sea</span>
+      </h1>
+      <p class="lede">That page isn’t here.</p>
+      <a class="btn btn-glow" href="/">Back to the surface</a>
+    </div>
+  </section>
 </Base>
-<style>.home { margin-top: 2rem; }</style>
+
+<style>
+  .lost {
+    min-height: 100svh;
+    display: grid;
+    align-items: center;
+  }
+  .title {
+    --wdth: 64;
+    margin: 0;
+    font-size: clamp(3.5rem, 16vw, 10rem);
+  }
+  .title span {
+    display: block;
+  }
+  .lede {
+    margin: 1.5rem 0 2rem;
+    color: var(--color-silt);
+  }
+</style>

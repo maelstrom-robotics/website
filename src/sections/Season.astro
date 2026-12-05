@@ -1,0 +1,140 @@
+---
+import PressTitle from '../components/PressTitle.astro'
+import { season, sections } from '../content'
+const depth = sections.find((s) => s.id === 'season')!.depth[0]
+---
+
+<section id="season" class="section season" aria-labelledby="season-title">
+  <div class="wrap">
+    <PressTitle id="season-title" lines={season.title} depth={depth} fit={3.8} cap={7} />
+    <ol class="road">
+      {
+        season.stops.map((s) => (
+          <li class:list={['stop', { now: s.now }]} aria-current={s.now ? 'step' : undefined}>
+            <span class="pin" aria-hidden="true">
+              {s.now ? <span class="photophore" /> : <span class="dot" />}
+            </span>
+            <p class="name">{s.name}</p>
+            <p class="when">{s.when}</p>
+            {s.where && <p class="where">{s.where}</p>}
+            {s.now && <p class="here">{season.here}</p>}
+          </li>
+        ))
+      }
+    </ol>
+    <a class="mate" href={season.link.href} rel="noopener">{season.link.label}</a>
+  </div>
+</section>
+
+<style>
+  .road {
+    list-style: none;
+    margin: clamp(2.5rem, 5vw, 4rem) 0 0;
+    padding: 0 0 0 2.5rem;
+    display: grid;
+    gap: 2rem;
+    position: relative;
+  }
+  .road::before {
+    content: '';
+    position: absolute;
+    left: 0.6rem;
+    top: 0.5rem;
+    bottom: 0.5rem;
+    width: 1px;
+    background: rgb(147 166 168 / 0.35);
+  }
+  .stop {
+    position: relative;
+  }
+  .pin {
+    position: absolute;
+    left: -2.5rem;
+    top: 0.35rem;
+    width: 1.2rem;
+    display: grid;
+    place-items: center;
+  }
+  .pin .dot {
+    width: 0.55rem;
+    height: 0.55rem;
+    border-radius: 50%;
+    border: 1px solid rgb(147 166 168 / 0.8);
+    background: var(--color-midwater);
+  }
+  .pin .photophore {
+    --size: 0.85rem;
+    animation: pulse 2.6s ease-in-out infinite;
+  }
+  @keyframes pulse {
+    0%,
+    100% {
+      box-shadow: 0 0 0.6rem 0.1rem rgb(255 107 74 / 0.35);
+    }
+    50% {
+      box-shadow: 0 0 1.6rem 0.45rem rgb(255 107 74 / 0.6);
+    }
+  }
+  .name {
+    font-family: var(--font-display);
+    font-stretch: 78%;
+    font-weight: 780;
+    font-size: clamp(1.3rem, 1rem + 1vw, 1.75rem);
+    text-transform: uppercase;
+    line-height: 1;
+  }
+  .when {
+    margin-top: 0.4rem;
+    color: var(--color-bone);
+  }
+  .where {
+    color: var(--color-silt);
+  }
+  .here {
+    margin-top: 0.6rem;
+    font-family: var(--font-display);
+    font-weight: 600;
+    font-size: 0.9rem;
+    color: var(--color-glow);
+  }
+  .now .name {
+    color: var(--color-bone);
+  }
+  .mate {
+    display: inline-block;
+    margin-top: clamp(2.5rem, 4vw, 3.5rem);
+    padding-block: 0.6rem;
+    font-family: var(--font-display);
+    font-weight: 550;
+    color: var(--color-bone);
+    text-decoration: underline;
+    text-decoration-color: var(--color-glow);
+    text-underline-offset: 0.35em;
+    text-decoration-thickness: 1px;
+  }
+  .mate:hover {
+    color: var(--color-glow);
+  }
+
+  /* A horizontal track from tablet up. */
+  @media (min-width: 768px) {
+    .road {
+      padding: 2.75rem 0 0;
+      grid-template-columns: repeat(5, minmax(0, 1fr));
+      gap: 1.5rem;
+    }
+    .road::before {
+      left: 0;
+      right: 0;
+      top: 0.6rem;
+      bottom: auto;
+      width: auto;
+      height: 1px;
+    }
+    .pin {
+      left: 0;
+      top: -2.75rem;
+      height: 1.2rem;
+    }
+  }
+</style>

@@ -1,0 +1,318 @@
+---
+import PressTitle from '../components/PressTitle.astro'
+import ContactForm from '../islands/ContactForm'
+import { sections, site, sponsors, support } from '../content'
+const range = sections.find((s) => s.id === 'support')!.depth
+const depth = range[0]
+// The pitch sits at the bottom of the section, so its heading is under a bit more pressure.
+const pitchDepth = range[1]
+---
+
+<section id="support" class="section support" aria-labelledby="support-title">
+  <div class="wrap">
+    <PressTitle id="support-title" lines={support.title} depth={depth} fit={7.8} cap={6.5} />
+
+    <ul class="sponsors" aria-label="Sponsors">
+      {
+        sponsors.map((s) => (
+          <li class="sponsor">
+            <a class="plate" href={s.url} rel="noopener" data-magnetic>
+              <img src={s.logo.src} alt={s.name} width={s.logo.width} height={s.logo.height} loading="lazy" decoding="async" />
+            </a>
+            <div class="sponsor-copy">
+              <p class="sponsor-support">{s.support}</p>
+              <p class="sponsor-thanks">{support.thanks}</p>
+              <a class="sponsor-link" href={s.url} rel="noopener">{s.domain}</a>
+            </div>
+          </li>
+        ))
+      }
+    </ul>
+
+    <div class="pitch" id="partner">
+      <PressTitle id="pitch-title" as="h3" lines={support.pitch.title} depth={pitchDepth} fit={6.75} cap={5.5} />
+      <p class="lede lead">{support.pitch.lead}</p>
+
+      <div class="lists">
+        <div>
+          <h4 class="list-title">{support.funding.title}</h4>
+          <ul class="list" data-light-list>
+            {
+              support.funding.items.map((item) => (
+                <li>
+                  <span class="photophore" aria-hidden="true" />
+                  {item}
+                </li>
+              ))
+            }
+          </ul>
+        </div>
+        <div>
+          <h4 class="list-title">{support.perks.title}</h4>
+          <ul class="list" data-light-list>
+            {
+              support.perks.items.map((item) => (
+                <li>
+                  <span class="photophore" aria-hidden="true" />
+                  {item}
+                </li>
+              ))
+            }
+          </ul>
+          <p class="welcome">{support.welcome}</p>
+        </div>
+      </div>
+
+      <div class="contact" id="contact">
+        <h4 class="contact-title">{support.contact.title}</h4>
+        {
+          site.contactEmail ? (
+            <ContactForm client:visible email={site.contactEmail} />
+          ) : (
+            <div class="offline">
+              <p class="lede">{support.contact.offline}</p>
+              <a class="btn btn-glow" href={site.github} rel="noopener" data-magnetic>
+                {support.contact.githubLabel}
+              </a>
+            </div>
+          )
+        }
+      </div>
+    </div>
+  </div>
+</section>
+
+<style>
+  .support {
+    padding-bottom: clamp(4.5rem, 3rem + 6vw, 8.5rem);
+  }
+
+  /* Current sponsors: logo on a light plate (their colours, unaltered). */
+  .sponsors {
+    list-style: none;
+    margin: clamp(2rem, 4vw, 3rem) 0 0;
+    padding: 0;
+    display: grid;
+    gap: 2rem;
+  }
+  .sponsor {
+    display: grid;
+    gap: 1.25rem 2.5rem;
+    align-items: center;
+  }
+  @media (min-width: 768px) {
+    .sponsor {
+      grid-template-columns: minmax(0, 26rem) minmax(0, 1fr);
+    }
+  }
+  .plate {
+    position: relative;
+    display: grid;
+    place-items: center;
+    padding: clamp(1.25rem, 3vw, 2rem) clamp(1.5rem, 4vw, 2.5rem);
+    background: var(--color-bone);
+    clip-path: polygon(1rem 0, 100% 0, 100% calc(100% - 1rem), calc(100% - 1rem) 100%, 0 100%, 0 1rem);
+    transition: background-color 0.25s ease;
+  }
+  .plate:hover {
+    background: #f3efe7;
+  }
+  .plate img {
+    width: 100%;
+    max-width: 22rem;
+    height: auto;
+  }
+  .sponsor-copy {
+    display: grid;
+    gap: 0.6rem;
+    justify-items: start;
+  }
+  .sponsor-support {
+    font-size: clamp(1.25rem, 1.05rem + 0.8vw, 1.6rem);
+    line-height: 1.4;
+    max-width: 30ch;
+  }
+  .sponsor-thanks {
+    color: var(--color-silt);
+  }
+  .sponsor-link {
+    display: inline-block;
+    padding-block: 0.5rem;
+    font-family: var(--font-display);
+    font-weight: 550;
+    color: var(--color-bone);
+    text-decoration: underline;
+    text-decoration-color: var(--color-glow);
+    text-underline-offset: 0.35em;
+    text-decoration-thickness: 1px;
+  }
+  .sponsor-link:hover {
+    color: var(--color-glow);
+  }
+
+  .pitch {
+    margin-top: clamp(4rem, 8vw, 7rem);
+  }
+  .lead {
+    margin-top: clamp(1.5rem, 3vw, 2.25rem);
+    max-width: 34ch;
+  }
+  .lists {
+    margin-top: clamp(2.5rem, 5vw, 4rem);
+    display: grid;
+    gap: 2.5rem;
+  }
+  @media (min-width: 900px) {
+    .lists {
+      grid-template-columns: 1fr 1fr;
+      gap: clamp(2.5rem, 5vw, 5rem);
+    }
+  }
+  .list-title {
+    font-family: var(--font-display);
+    font-stretch: 100%;
+    font-weight: 650;
+    font-size: 1.05rem;
+    margin: 0 0 1rem;
+    color: var(--color-silt);
+  }
+  .list {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    border-top: 1px solid rgb(147 166 168 / 0.22);
+  }
+  .list li {
+    display: flex;
+    align-items: baseline;
+    gap: 1rem;
+    padding: 1rem 0;
+    border-bottom: 1px solid rgb(147 166 168 / 0.22);
+    font-size: clamp(1.05rem, 1rem + 0.25vw, 1.2rem);
+  }
+  .list .photophore {
+    --size: 0.5rem;
+    transform: translateY(-0.1em);
+  }
+  .welcome {
+    margin-top: 1.5rem;
+    color: var(--color-silt);
+    max-width: 40ch;
+  }
+  .contact {
+    margin-top: clamp(3.5rem, 7vw, 6rem);
+    display: grid;
+    gap: 1.75rem;
+    max-width: 46rem;
+  }
+  .contact-title {
+    font-family: var(--font-display);
+    font-stretch: 66%;
+    font-weight: 850;
+    font-size: clamp(2rem, 1.4rem + 2.4vw, 3.4rem);
+    text-transform: uppercase;
+    line-height: 0.92;
+    margin: 0;
+  }
+  .offline {
+    display: grid;
+    gap: 1.75rem;
+    justify-items: start;
+  }
+</style>
+
+<style is:global>
+  /* Contact form (React island — not reachable by scoped styles). */
+  .cf {
+    display: grid;
+    gap: 1.25rem;
+  }
+  .cf-intro {
+    color: var(--color-silt);
+    max-width: 52ch;
+  }
+  .cf-row {
+    display: grid;
+    gap: 1.25rem;
+  }
+  @media (min-width: 640px) {
+    .cf-row {
+      grid-template-columns: 1fr 1fr;
+    }
+  }
+  .cf-field {
+    display: grid;
+    gap: 0.45rem;
+  }
+  .cf-field label {
+    font-family: var(--font-display);
+    font-weight: 550;
+    font-size: 0.95rem;
+  }
+  .cf-field input,
+  .cf-field select,
+  .cf-field textarea {
+    width: 100%;
+    min-height: 3rem;
+    padding: 0.75rem 0.9rem;
+    font: inherit;
+    font-size: 1rem;
+    color: var(--color-bone);
+    background: rgb(3 9 12 / 0.6);
+    border: 1px solid var(--color-silt);
+    border-radius: 0;
+  }
+  .cf-field textarea {
+    resize: vertical;
+  }
+  .cf-field select {
+    appearance: none;
+    background-image: linear-gradient(45deg, transparent 50%, var(--color-silt) 50%), linear-gradient(135deg, var(--color-silt) 50%, transparent 50%);
+    background-position: calc(100% - 1.2rem) 55%, calc(100% - 0.85rem) 55%;
+    background-size: 0.35rem 0.35rem;
+    background-repeat: no-repeat;
+  }
+  .cf-field input:focus-visible,
+  .cf-field select:focus-visible,
+  .cf-field textarea:focus-visible {
+    outline: 2px solid var(--color-glow);
+    outline-offset: 1px;
+    border-color: var(--color-glow);
+  }
+  .cf-field [aria-invalid='true'] {
+    border-color: var(--color-glow);
+  }
+  .cf-err {
+    font-family: var(--font-display);
+    font-size: 0.9rem;
+    color: var(--color-glow-core);
+  }
+  .cf-submit {
+    justify-self: start;
+    margin-top: 0.5rem;
+  }
+  .cf-direct {
+    font-size: 0.95rem;
+    color: var(--color-silt);
+  }
+  .cf-direct a,
+  .cf-sent a {
+    color: var(--color-bone);
+    text-decoration-color: var(--color-glow);
+    text-underline-offset: 0.25em;
+  }
+  .cf-sent {
+    display: grid;
+    gap: 1rem;
+    justify-items: start;
+    padding: 2rem;
+    background: rgb(233 227 215 / 0.05);
+  }
+  .cf-sent-title {
+    font-family: var(--font-display);
+    font-stretch: 72%;
+    font-weight: 820;
+    font-size: 1.8rem;
+    text-transform: uppercase;
+  }
+</style>

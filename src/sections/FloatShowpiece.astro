@@ -1,0 +1,407 @@
+---
+import PressTitle from '../components/PressTitle.astro'
+import FloatViewer from '../islands/FloatViewer'
+import { float, sections } from '../content'
+const depth = sections.find((s) => s.id === 'float')!.depth[0]
+---
+
+<section id="float" class="float" aria-labelledby="float-title">
+  <div class="track" data-float-track>
+    <div class="pin">
+      <div class="copy">
+        <PressTitle id="float-title" lines={float.title} depth={depth} fit={4.95} cap={7.25} />
+        <p class="lead">{float.lead}</p>
+        <dl class="specs">
+          {
+            float.specs.map((s) => (
+              <div class="spec">
+                <dt>{s.label}</dt>
+                <dd>
+                  <span class="value">
+                    {'value' in s ? (
+                      <>
+                        <span data-count={s.value}>{s.value}</span>
+                        {s.unit && <span class="unit"> {s.unit}</span>}
+                      </>
+                    ) : (
+                      s.text
+                    )}
+                  </span>
+                  <span class="spec-note">{s.note}</span>
+                </dd>
+              </div>
+            ))
+          }
+        </dl>
+        <p class="note">{float.note}</p>
+      </div>
+
+      <div class="stage" data-stage>
+        <FloatViewer client:only="react" />
+        <svg class="leaders" data-leaders aria-hidden="true"></svg>
+        <ol class="parts" aria-label="Parts of the float, top to bottom">
+          {
+            float.parts.map((p) => (
+              <li class="part" data-part={p.id} data-on="true">
+                <span class="photophore" aria-hidden="true" />
+                <span class="part-text">
+                  <span class="part-name">{p.name}</span>
+                  <span class="part-body">{p.body}</span>
+                </span>
+              </li>
+            ))
+          }
+        </ol>
+        <div class="controls">
+          <button type="button" class="zoom" data-zoom="in" aria-label="Zoom in">
+            <svg viewBox="0 0 20 20" width="18" height="18" aria-hidden="true"><path d="M10 4v12M4 10h12" stroke="currentColor" stroke-width="1.6"></path></svg>
+          </button>
+          <button type="button" class="zoom" data-zoom="out" aria-label="Zoom out">
+            <svg viewBox="0 0 20 20" width="18" height="18" aria-hidden="true"><path d="M4 10h12" stroke="currentColor" stroke-width="1.6"></path></svg>
+          </button>
+          <span class="hint">{float.hint}</span>
+        </div>
+        <!-- Desktop: the part being shown (or hovered) is described here,
+             so descriptions never collide with the labels on the arc. -->
+        <div class="readout-panel" data-part-caption aria-hidden="true">
+          <p class="rp-name"></p>
+          <p class="rp-body"></p>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<style>
+  .float {
+    position: relative;
+    z-index: 1;
+    padding-top: clamp(4rem, 2rem + 6vw, 8rem);
+  }
+  .pin {
+    display: grid;
+    gap: 2rem;
+  }
+  .copy {
+    padding-inline: 1.25rem;
+  }
+  @media (min-width: 640px) {
+    .copy {
+      padding-inline: 2rem;
+    }
+  }
+  .lead {
+    margin-top: 1.25rem;
+    max-width: 40ch;
+    font-size: clamp(1.1rem, 1rem + 0.4vw, 1.3rem);
+    line-height: 1.5;
+  }
+  .specs {
+    margin: 2rem 0 0;
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 1.25rem 1.5rem;
+    max-width: 30rem;
+  }
+  .spec {
+    border-top: 1px solid rgb(147 166 168 / 0.3);
+    padding-top: 0.7rem;
+  }
+  .spec dt {
+    font-family: var(--font-display);
+    font-weight: 550;
+    font-size: 0.85rem;
+    color: var(--color-silt);
+  }
+  .spec dd {
+    margin: 0.2rem 0 0;
+    display: grid;
+  }
+  .value {
+    font-family: var(--font-display);
+    font-stretch: 76%;
+    font-weight: 820;
+    font-size: clamp(1.9rem, 1.5rem + 1.2vw, 2.6rem);
+    line-height: 1;
+    text-transform: uppercase;
+    font-variant-numeric: tabular-nums;
+  }
+  .unit {
+    font-size: 0.55em;
+    font-weight: 650;
+    font-stretch: 90%;
+    text-transform: none;
+  }
+  .spec-note {
+    margin-top: 0.3rem;
+    font-size: 0.88rem;
+    color: var(--color-silt);
+    line-height: 1.35;
+  }
+  .note {
+    margin-top: 1.5rem;
+    font-size: 0.92rem;
+    color: var(--color-silt);
+  }
+
+  .stage {
+    position: relative;
+  }
+  :global(.viewer) {
+    position: relative;
+    height: min(64svh, 36rem);
+  }
+  :global(.viewer-msg) {
+    position: absolute;
+    inset: 0;
+    display: grid;
+    place-items: center;
+    font-family: var(--font-display);
+    font-size: 0.95rem;
+    color: var(--color-silt);
+  }
+  .leaders,
+  .readout-panel {
+    display: none;
+  }
+  .parts {
+    list-style: none;
+    margin: 1rem 0 0;
+    padding: 0 1.25rem;
+    display: grid;
+    gap: 0;
+    border-top: 1px solid rgb(147 166 168 / 0.22);
+  }
+  .part {
+    display: grid;
+    grid-template-columns: auto 1fr;
+    gap: 0.85rem;
+    align-items: baseline;
+    padding: 0.85rem 0;
+    border-bottom: 1px solid rgb(147 166 168 / 0.22);
+    transition: opacity 0.45s ease;
+  }
+  .part .photophore {
+    --size: 0.5rem;
+    transition: opacity 0.4s ease, transform 0.4s var(--ease-out-expo);
+  }
+  .part-text {
+    display: grid;
+    gap: 0.15rem;
+  }
+  .part-name {
+    font-family: var(--font-display);
+    font-weight: 650;
+    font-size: 1.05rem;
+  }
+  .part-body {
+    font-size: 0.95rem;
+    line-height: 1.45;
+    color: var(--color-silt);
+  }
+  /* Once the scene is live, labels wait for their part to separate. */
+  [data-live='true'] .part[data-on='false'] {
+    opacity: 0.35;
+  }
+  [data-live='true'] .part[data-on='false'] .photophore {
+    opacity: 0.25;
+    transform: scale(0.6);
+  }
+  .controls {
+    position: absolute;
+    top: 1rem;
+    right: 1rem;
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+  }
+  .zoom {
+    display: grid;
+    place-items: center;
+    width: 44px;
+    height: 44px;
+    color: var(--color-bone);
+    background: rgb(3 9 12 / 0.55);
+    border: 1px solid rgb(147 166 168 / 0.6);
+    cursor: pointer;
+    transition: border-color 0.2s, color 0.2s;
+  }
+  .zoom:hover {
+    border-color: var(--color-glow);
+    color: var(--color-glow);
+  }
+  .hint {
+    display: none;
+  }
+
+  /* Desktop: pin the stage and fan the labels on an arc. */
+  @media (min-width: 1024px) {
+    .float {
+      padding-top: 0;
+    }
+    .track {
+      height: 300svh;
+    }
+    .pin {
+      position: sticky;
+      top: 0;
+      height: 100svh;
+      grid-template-columns: minmax(0, 34%) minmax(0, 1fr);
+      gap: 0;
+      align-items: center;
+      padding-left: 9.5rem;
+      overflow: clip;
+    }
+    .copy {
+      padding-inline: 0 1rem;
+      align-self: center;
+    }
+    .stage {
+      height: 100svh;
+    }
+    :global(.viewer) {
+      position: absolute;
+      inset: 0 30% 0 0;
+      height: auto;
+    }
+    .leaders {
+      display: block;
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      overflow: visible;
+    }
+    :global(.leader) {
+      stroke: rgb(233 227 215 / 0.35);
+      stroke-width: 1;
+      transition: opacity 0.4s ease;
+    }
+    .parts {
+      position: absolute;
+      inset: 0;
+      margin: 0;
+      padding: 0;
+      border: 0;
+      pointer-events: none;
+    }
+    .part {
+      position: absolute;
+      left: 0;
+      top: 0;
+      width: 15.5rem;
+      margin: -0.62rem 0 0 -0.25rem;
+      padding: 0;
+      border: 0;
+      gap: 0.75rem;
+      pointer-events: auto;
+    }
+    /* Before the scene lays them out (and under reduced motion), the
+       labels sit in a calm column beside the float, descriptions shown. */
+    .stage:not([data-live='true']) .parts {
+      inset: 50% 0 auto 70%;
+      transform: translateY(-50%);
+      display: grid;
+      gap: 0.9rem;
+      padding-right: 1.5rem;
+    }
+    .stage:not([data-live='true']) .part {
+      position: static;
+      width: auto;
+      margin: 0;
+    }
+    .part-name {
+      font-family: var(--font-display);
+      font-stretch: 125%;
+      font-weight: 300;
+      font-size: 0.72rem;
+      letter-spacing: 0.16em;
+      text-transform: uppercase;
+      color: var(--color-bone);
+    }
+    .part[data-current='true'] .part-name {
+      font-weight: 500;
+    }
+    /* On the arc, descriptions live in the readout panel instead. */
+    [data-live='true'] .part-body {
+      display: none;
+    }
+    .stage:not([data-live='true']) .part-body {
+      font-size: 0.85rem;
+    }
+    .readout-panel {
+      display: block;
+      position: absolute;
+      right: 1.5rem;
+      bottom: 2.5rem;
+      width: min(19rem, 28%);
+      min-height: 5.5rem;
+      padding-left: 1rem;
+      border-left: 1px solid var(--color-glow);
+      opacity: 0;
+      transition: opacity 0.35s ease;
+    }
+    [data-live='true'] .readout-panel[data-has='true'] {
+      opacity: 1;
+    }
+    .rp-name {
+      font-family: var(--font-display);
+      font-weight: 650;
+      font-size: 1rem;
+    }
+    .rp-body {
+      margin-top: 0.3rem;
+      font-size: 0.9rem;
+      line-height: 1.45;
+      color: var(--color-silt);
+    }
+    .controls {
+      top: auto;
+      bottom: 2.5rem;
+      right: auto;
+      left: 0;
+    }
+    .hint {
+      display: inline;
+      margin-left: 0.5rem;
+      font-family: var(--font-display);
+      font-size: 0.8rem;
+      color: var(--color-silt);
+    }
+  }
+  /* Narrower desktops: slimmer labels so the arc fits. */
+  @media (min-width: 1024px) and (max-width: 1279px) {
+    .part {
+      width: 12.5rem;
+    }
+    .part-name {
+      letter-spacing: 0.1em;
+    }
+  }
+</style>
+
+<script>
+  import { gsap, ScrollTrigger, prefersReducedMotion } from '../lib/motion'
+
+  // Spec numbers count up once, when they come into view.
+  if (!prefersReducedMotion()) {
+    document.querySelectorAll<HTMLElement>('#float [data-count]').forEach((el) => {
+      const target = Number(el.dataset.count)
+      const state = { n: 0 }
+      el.textContent = '0'
+      ScrollTrigger.create({
+        trigger: el,
+        start: 'top 88%',
+        once: true,
+        onEnter: () =>
+          gsap.to(state, {
+            n: target,
+            duration: 1.4,
+            ease: 'power2.out',
+            onUpdate: () => (el.textContent = String(Math.round(state.n))),
+          }),
+      })
+    })
+  }
+</script>

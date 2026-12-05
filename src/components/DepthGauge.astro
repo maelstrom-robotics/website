@@ -1,0 +1,177 @@
+---
+/**
+ * The signature thread: a depth gauge on the left edge (Pagani's chapter
+ * rail, re-cut as an instrument). 0.0 m at the top of the page, 4.0 m at
+ * the bottom, ticks every 0.5 m and the 1.67–2.33 m hold band — MATE's
+ * real float-mission numbers. It shows page depth, not live float data.
+ * Purely visual (aria-hidden); the main nav carries the same links.
+ */
+import { depths, sections } from '../content'
+const ticks = Array.from({ length: Math.round(depths.max / depths.step) + 1 }, (_, i) => i * depths.step)
+const pct = (d: number) => `${((d / depths.max) * 100).toFixed(3)}%`
+---
+
+<div class="gauge" aria-hidden="true" data-gauge>
+  <div class="scale" data-scale>
+    <span class="line"></span>
+    <span class="hold" style={`top:${pct(depths.holdBand[0])};height:${pct(depths.holdBand[1] - depths.holdBand[0])}`}></span>
+    {ticks.map((t) => <span class:list={['tick', { major: Number.isInteger(t) }]} style={`top:${pct(t)}`} />)}
+    {
+      sections.map((s) => (
+        <button type="button" tabindex="-1" class="label" data-target={s.id} style={`top:${pct(s.depth[0])}`}>
+          {s.label}
+        </button>
+      ))
+    }
+    <span class="marker" data-marker>
+      <span class="photophore"></span>
+      <span class="readout reading" data-readout>0.00 m</span>
+    </span>
+  </div>
+</div>
+
+<style>
+  .gauge {
+    position: fixed;
+    z-index: 40;
+    top: 18vh;
+    bottom: 14vh;
+    right: 0.5rem;
+    width: 0.75rem;
+    pointer-events: none;
+  }
+  .scale {
+    position: absolute;
+    inset: 0;
+  }
+  .line {
+    position: absolute;
+    left: 50%;
+    top: 0;
+    bottom: 0;
+    width: 1px;
+    background: linear-gradient(rgb(147 166 168 / 0.5), rgb(147 166 168 / 0.25));
+  }
+  .hold,
+  .tick,
+  .label {
+    display: none;
+  }
+  .marker {
+    position: absolute;
+    left: 50%;
+    top: 0;
+    display: flex;
+    align-items: center;
+    gap: 0.55rem;
+    transform: translate3d(0, 0, 0);
+    will-change: transform;
+  }
+  .marker .photophore {
+    --size: 0.55rem;
+    margin-left: calc(var(--size) / -2);
+    margin-top: calc(var(--size) / -2);
+  }
+  .reading {
+    display: none;
+  }
+
+  /* Full instrument from 1024px up. */
+  /* Full instrument from 1024px up: readout left of the line, ticks on
+     it, section labels to the right. Content starts at 9.5rem. */
+  @media (min-width: 1024px) {
+    .gauge {
+      top: 14vh;
+      bottom: 10vh;
+      left: 1.75rem;
+      right: auto;
+      width: 6rem;
+    }
+    .line {
+      left: 2.6rem;
+    }
+    .hold {
+      display: block;
+      position: absolute;
+      left: calc(2.6rem - 1px);
+      width: 3px;
+      background: rgb(147 166 168 / 0.55);
+    }
+    .tick {
+      display: block;
+      position: absolute;
+      left: calc(2.6rem - 0.3rem);
+      width: 0.3rem;
+      height: 1px;
+      background: rgb(147 166 168 / 0.5);
+    }
+    .tick.major {
+      left: calc(2.6rem - 0.6rem);
+      width: 0.6rem;
+      background: rgb(147 166 168 / 0.85);
+    }
+    .label {
+      display: block;
+      position: absolute;
+      left: 3.3rem;
+      transform: translateY(-50%);
+      padding: 0.2rem 0;
+      background: none;
+      border: 0;
+      font-family: var(--font-display);
+      font-weight: 500;
+      font-size: 0.7rem;
+      white-space: nowrap;
+      color: rgb(147 166 168 / 0.75);
+      cursor: pointer;
+      pointer-events: auto;
+      transition: color 0.3s;
+    }
+    .label:hover,
+    .label[data-active='true'] {
+      color: var(--color-bone);
+    }
+    .label[data-active='true'] {
+      font-weight: 650;
+    }
+    .marker {
+      left: 2.6rem;
+    }
+    .reading {
+      display: block;
+      position: absolute;
+      right: 0.85rem;
+      top: 50%;
+      transform: translateY(-50%);
+      font-size: 0.64rem;
+      color: var(--color-glow);
+      white-space: nowrap;
+    }
+  }
+</style>
+
+<script>
+  import { onDepth } from '../scripts/depth'
+  import { scrollToTarget } from '../lib/motion'
+  import { depths } from '../content'
+
+  const scale = document.querySelector<HTMLElement>('[data-scale]')!
+  const marker = document.querySelector<HTMLElement>('[data-marker]')!
+  const readout = document.querySelector<HTMLElement>('[data-readout]')!
+  const labels = [...document.querySelectorAll<HTMLButtonElement>('[data-gauge] .label')]
+
+  let h = scale.clientHeight
+  new ResizeObserver(() => (h = scale.clientHeight)).observe(scale)
+
+  let lastActive = ''
+  onDepth(({ depth, id }) => {
+    marker.style.transform = `translate3d(0, ${((depth / depths.max) * h).toFixed(1)}px, 0)`
+    readout.textContent = `${depth.toFixed(2)} m`
+    if (id !== lastActive) {
+      lastActive = id
+      labels.forEach((l) => (l.dataset.active = String(l.dataset.target === id)))
+    }
+  })
+
+  labels.forEach((l) => l.addEventListener('click', () => scrollToTarget(`#${l.dataset.target}`)))
+</script>
