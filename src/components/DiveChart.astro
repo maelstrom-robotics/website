@@ -1,0 +1,206 @@
+---
+/**
+ * One dive, drawn from MATE's 2027 Floats! rules [rules]. Depth is to scale.
+ * Time isn't, so each step gets an equal column (`col` units wide). The page
+ * has two: a wide one whose steps are named right under it, and a narrow,
+ * numbered one for phones. scripts/dive.ts makes them follow the scroll or a
+ * finger.
+ */
+import { depths, mission } from '../content'
+interface Props {
+  col: number
+  class?: string
+  numbered?: boolean
+}
+const { col: COL, class: cls, numbered = false } = Astro.props
+const narrow = COL < 100
+const X0 = narrow ? 34 : 56
+const END = narrow ? 8 : 14
+const W = X0 + COL * 6 + END
+const TOP = narrow ? 62 : 74
+const M = narrow ? 70 : 86 // one metre
+const H = TOP + depths.max * M + (numbered ? 44 : 28)
+const Y = (d: number) => TOP + d * M
+const col = (i: number) => X0 + COL * i
+const at = (i: number, k: number) => +(col(i) + COL * k).toFixed(1)
+
+const path =
+  `M${X0},${Y(0)} H${at(1, 0)} ` +
+  `C${at(1, 0.42)},${Y(0)} ${at(1, 0.5)},${Y(2)} ${col(2)},${Y(2)} H${col(3)} ` +
+  `C${at(3, 0.44)},${Y(2)} ${at(3, 0.52)},${Y(4)} ${col(4)},${Y(4)} ` +
+  `C${at(4, 0.4)},${Y(4)} ${at(4, 0.56)},${Y(0)} ${col(5)},${Y(0)} H${col(6)}`
+
+/* A reading every half metre on the way up: find where the line crosses each depth. */
+const rise = (t: number) => {
+  const k = 1 - t
+  const mix = (a: number, b: number, c: number, e: number) => k ** 3 * a + 3 * k * k * t * b + 3 * k * t * t * c + t ** 3 * e
+  return { x: mix(col(4), at(4, 0.4), at(4, 0.56), col(5)), y: mix(Y(4), Y(4), Y(0), Y(0)) }
+}
+const steps = Array.from({ length: 401 }, (_, i) => rise(i / 400))
+const readings = Array.from({ length: Math.round(depths.max / depths.step) + 1 }, (_, i) => Y(depths.max - i * depths.step)).map((y) =>
+  steps.reduce((best, p) => (Math.abs(p.y - y) < Math.abs(best.y - y) ? p : best)),
+)
+const inset = COL * 0.12
+const packets = Array.from({ length: 7 }, (_, i) => col(2) + inset + (i * (COL - inset * 2)) / 6)
+const signal = at(0, 0.42)
+const s = narrow ? 0.72 : 1
+const id = `dive-desc-${COL}`
+---
+
+<svg class:list={['chart', cls]} data-narrow={narrow ? '' : undefined} viewBox={`0 0 ${W} ${H}`} role="img" aria-labelledby={id} data-chart>
+  <desc id={id}>
+    {`${mission.dive.title}: ${mission.dive.phases.map((p, i) => `${i + 1}. ${p.label} (${p.note})`).join('. ')}.`}
+  </desc>
+  <g aria-hidden="true">
+    {
+      [0, 1, 2, 3, 4].map((d) => (
+        <>
+          <line x1={X0} x2={W} y1={Y(d)} y2={Y(d)} class:list={['depth', { surface: d === 0 }]} />
+          <text x={X0 - (narrow ? 10 : 16)} y={Y(d) + 5} class="axis" text-anchor="end">
+            {d === 0 ? '0 m' : d}
+          </text>
+        </>
+      ))
+    }
+    <rect x={col(2)} width={COL} y={Y(depths.holdBand[0])} height={Y(depths.holdBand[1]) - Y(depths.holdBand[0])} rx="6" class="band"></rect>
+    {
+      !narrow && (
+        <text x={at(2, 0.5)} y={Y(depths.holdBand[0]) - 12} class="axis" text-anchor="middle">
+          {`${depths.holdBand[0]}–${depths.holdBand[1]} m`}
+        </text>
+      )
+    }
+    {
+      [13, 24, 35].map((r, i) => (
+        <path
+          d={`M${signal - r * s},${Y(0) - 9 - r * s * 0.5} A${r * s * 1.35},${r * s * 1.35} 0 0 1 ${signal + r * s},${Y(0) - 9 - r * s * 0.5}`}
+          class="signal"
+          style={`--i:${i}`}
+        />
+      ))
+    }
+    <path d={path} class="line ghost"></path>
+    <path d={path} class="line lit" data-line></path>
+    {packets.map((x) => <line x1={x} x2={x} y1={Y(2) - 9 * s} y2={Y(2) + 9 * s} class="packet" data-at={x.toFixed(1)} />)}
+    {readings.map((r) => <circle cx={r.x.toFixed(1)} cy={r.y.toFixed(1)} r={narrow ? 4 : 5} class="reading" data-at={r.x.toFixed(1)} />)}
+    {
+      numbered &&
+        mission.dive.phases.map((p, i) => (
+          <text x={at(i, 0.5)} y={H - 8} class="number" text-anchor="middle" data-number={p.id}>
+            {i + 1}
+          </text>
+        ))
+    }
+    <!-- The float itself, riding the line. -->
+    <g data-float-mark class="mark" transform={`translate(${col(6)} ${Y(0)})`}>
+      <g transform={`scale(${narrow ? 0.85 : 1})`}>
+        <rect x="-7" y="-27" width="14" height="54" rx="3.5" class="hull"></rect>
+        <rect x="-3.5" y="-16" width="7" height="12" rx="1.5" class="gut"></rect>
+        <rect x="-7" y="17" width="14" height="10" rx="3" class="gut"></rect>
+      </g>
+      <text y={narrow ? -32 : 5} class="gauge" data-gauge-text></text>
+    </g>
+  </g>
+</svg>
+
+<style>
+  .chart {
+    width: 100%;
+    height: auto;
+    overflow: visible;
+    touch-action: pan-y; /* sideways drags along it, up and down scrolls the page */
+    cursor: ew-resize;
+    -webkit-user-select: none;
+    user-select: none;
+  }
+  .depth {
+    stroke: rgb(var(--fg-rgb) / 0.13);
+  }
+  .depth.surface {
+    stroke: rgb(var(--fg-rgb) / 0.45);
+  }
+  .axis,
+  .number {
+    font-size: 14px;
+    font-weight: 600;
+    fill: var(--muted);
+    font-variant-numeric: tabular-nums;
+  }
+  .number {
+    font-weight: 700;
+    transition: fill 0.25s ease;
+  }
+  .number[data-on] {
+    fill: var(--fg);
+  }
+  .band {
+    fill: rgb(var(--fg-rgb) / 0.12);
+  }
+  .signal {
+    fill: none;
+    stroke: var(--fg);
+    stroke-width: 2;
+    stroke-linecap: round;
+    opacity: 0.28;
+    transition: opacity 0.3s ease calc(var(--i) * 90ms);
+  }
+  .chart[data-now='packet'] .signal {
+    opacity: 1;
+  }
+  .line {
+    fill: none;
+    stroke-width: 3;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+  .ghost {
+    stroke: rgb(var(--fg-rgb) / 0.26);
+  }
+  .lit {
+    stroke: var(--fg);
+  }
+  .packet {
+    stroke: var(--fg);
+    stroke-width: 2;
+    stroke-linecap: round;
+  }
+  .reading {
+    fill: var(--fg);
+    stroke: var(--bg);
+    stroke-width: 2.5;
+  }
+  .chart[data-now] :is(.packet, .reading) {
+    opacity: 0.3;
+    transition: opacity 0.2s ease;
+  }
+  .chart[data-now] :is(.packet, .reading)[data-on] {
+    opacity: 1;
+  }
+  .hull {
+    fill: var(--bg);
+    stroke: var(--fg);
+    stroke-width: 2;
+  }
+  .gut {
+    fill: var(--fg);
+  }
+  .chart[data-narrow] .axis {
+    font-size: 13px;
+  }
+  /* Tablets: the drawing is shrunk to fit, so its lettering starts bigger. */
+  @media (max-width: 1023px) {
+    .chart:not([data-narrow]) .axis {
+      font-size: 20px;
+    }
+  }
+  .gauge {
+    font-size: 15px;
+    font-weight: 680;
+    fill: var(--fg);
+    font-variant-numeric: tabular-nums;
+    paint-order: stroke;
+    stroke: var(--bg);
+    stroke-width: 6px;
+    stroke-linejoin: round;
+  }
+</style>

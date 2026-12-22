@@ -18,6 +18,10 @@
  *   [sponsor] StepperOnline's sponsorship email and the team, 2026-12-01:
  *           StepperOnline gives the team a 10% discount on its products
  *           (a discount, not donated parts). Kept general for now.
+ *   [nepi]  the team, 2026-12-22: NEPI by Numurus is a sponsor and is
+ *           providing a Jetson Orin. What those two things are comes from
+ *           nepi.com and nvidia.com (read the same day). What the Jetson
+ *           will do on the robots hasn't been said, so neither does the site.
  *   [team]  team email address, given by the team 2026-12-01
  *
  * Decisions from the 2026-11-30 interview: no simulator data, no member
@@ -25,7 +29,9 @@
  * (hero + right after "Who we are"), not at the bottom. 2026-12-04: the
  * ROV gets its own section again (with a nav link), right after Sponsors.
  * 2026-12-22: the main buttons say "Contact us" (were "Become a sponsor")
- * and go straight to the form.
+ * and go straight to the form. Later that day: design refresh. The words
+ * are the same facts; the strongest line of each section now stands on its
+ * own (`statement`) with the rest under it. NEPI by Numurus added.
  * If a fact changes, change it here — the page has no other copy.
  */
 
@@ -83,21 +89,38 @@ export const hero = {
   body: 'This season we’re building our first ROV and a float that dives on its own, for the 2027 MATE ROV Competition.', // [org] [old]
   primary: { label: 'Contact us', href: '#contact' },
   secondary: { label: 'Join the team', href: '#crews' },
-  caption: 'Our float and ROV, straight from the CAD', // [cad] [rov]
-  hint: 'Move your cursor to stir the water',
-  hintTouch: 'Drag sideways to stir the water',
+  caption: 'Our ROV and float, straight from the CAD. Shown to scale.', // [cad] [rov]: both drawn in millimetres
   sponsorLabel: 'Sponsored by',
 }
 
+type Sponsor = {
+  name: string
+  url: string
+  domain: string
+  /** `ground`: the logo's own background colour, for logos that only work on dark. */
+  logo: { src: string; width: number; height: number; ground?: string }
+  /** What they give us. */
+  support: string
+  /** What it's for, if that needs explaining. */
+  use?: string
+}
 /** Sponsors: shown in the hero and at the top of the Sponsors section.
  *  Logos: drop the file in assets/sponsors/, run npm run sponsors. */
-export const sponsors = [
+export const sponsors: Sponsor[] = [
   {
     name: 'StepperOnline',
     url: 'https://www.omc-stepperonline.com/',
     domain: 'omc-stepperonline.com',
     logo: { src: '/sponsors/stepperonline.webp', width: 1152, height: 199 },
     support: 'StepperOnline gives our team a 10% discount on its products.', // [sponsor]
+  },
+  {
+    name: 'NEPI by Numurus',
+    url: 'https://nepi.com/',
+    domain: 'nepi.com',
+    logo: { src: '/sponsors/nepi-by-numurus.webp', width: 1010, height: 378, ground: '#0e120b' },
+    support: 'NEPI by Numurus is providing our team with a Jetson Orin.', // [nepi]
+    use: 'That’s NVIDIA’s small AI computer for robots. NEPI is software that runs on it: it connects a robot’s sensors, runs AI on what they pick up, and lets the robot act on it.', // [nepi]
   },
 ]
 
@@ -110,16 +133,32 @@ export const origin = {
 
 export const rov = {
   title: ['The ROV'], // [old] robot page
-  lead: 'Our main robot, flown from the pool deck through a tether. It has to see, grab, turn, plug in and carry, all underwater. We’re aiming small and light, because MATE rewards it.', // [old] robot page
+  statement: 'It has to see, grab, turn, plug in and carry, all underwater.', // [old] robot page
+  lead: 'Our main robot, flown from the pool deck through a tether. We’re aiming small and light, because MATE rewards it.', // [old] robot page
   jobsLabel: 'This season', // [old] home page
   jobs: 'Our ROV has to replant seagrass, catch a tool before it hits the bottom, and dock cargo in the pool.', // [old] home page
   note: 'Straight from our CAD. Still in design.', // [rov]; [old] roadmap: Design is the current stage
-  hint: 'Drag to turn',
+  viewer: {
+    label: 'The ROV in 3D. Use the arrow keys to turn it, plus and minus to zoom.',
+    hint: 'Drag to turn',
+    failed: 'The 3D view couldn’t load.',
+    /** Ids match VIEWS in src/islands/RovViewer.tsx. Directions only: the parts aren’t named yet. */
+    views: {
+      label: 'View',
+      options: [
+        { value: 'corner', label: 'Corner' },
+        { value: 'side', label: 'Side' },
+        { value: 'top', label: 'Top' },
+        { value: 'below', label: 'Below' },
+      ],
+    },
+  },
 }
 
 export const float = {
   title: ['The float'],
-  lead: 'A second robot with no tether and no propellers. It changes its own buoyancy to dive, holds depth, and sends its readings back when it surfaces.', // [old]
+  statement: 'No tether. No propellers.', // [old]
+  lead: 'Our second robot changes its own buoyancy to dive, holds depth, and sends its readings back when it surfaces.', // [old]
   note: 'From our CAD, December 2026. Still in design.', // [cad]
   specs: [
     { label: 'Height', value: 559, unit: 'mm', note: 'MATE allows under 600' }, // [cad] [rules p.9–14]
@@ -147,7 +186,7 @@ export const float = {
     {
       id: 'battery',
       name: 'Battery pack',
-      body: 'Onboard power only. MATE caps it at 12 V and 5 A, NiMH or AGM.', // team-confirmed [rules p.11]
+      body: 'Onboard power only. MATE caps it at 12\u00a0V and 5\u00a0A, NiMH or AGM.', // team-confirmed [rules p.11]
     },
     {
       id: 'motor',
@@ -175,21 +214,27 @@ export const float = {
       body: 'The weight at the very bottom of the float.', // [cad] named and placed there in the CAD
     },
   ],
-  hint: 'Drag to turn',
+  partsLabel: 'Parts of the float, top to bottom',
+  indexLabel: 'Jump to a part',
+  viewer: {
+    label: 'The float in 3D. Use the left and right arrow keys to turn it.',
+    hint: 'Drag to turn',
+    failed: 'The 3D view couldn’t load. The parts are listed here.',
+  },
 }
 
 export const mission = {
   title: ['The mission'],
-  lead: 'This season MATE is sending teams from the deep sea to outer space.', // [old]
+  statement: 'This season MATE is sending teams from the deep sea to outer space.', // [old]
   dive: {
     title: 'What our float has to do, twice', // [rules p.4]
     caption: 'Drawn from MATE’s 2027 Floats! rules for RANGER teams. Depth to scale, time not.', // [rules]
     phases: [
       { id: 'packet', label: 'Send a packet first', note: 'From the water, before diving' }, // [rules p.4]
       { id: 'sink', label: 'Sink', note: 'No thrusters allowed' }, // [rules p.9–14]
-      { id: 'hold', label: 'Hold 2.0 m for 30 s', note: '7 packets, 5 s apart, between 1.67 and 2.33 m' }, // [rules p.5]
-      { id: 'deep', label: 'Down to 4.0 m', note: 'Touching the floor costs points' }, // [rules p.5]
-      { id: 'rise', label: 'Rise, reading every 0.5 m', note: 'Depth, temperature and light' }, // [rules p.5–6]
+      { id: 'hold', label: 'Hold 2.0\u00a0m for 30\u00a0s', note: '7 packets, 5\u00a0s apart, between 1.67 and 2.33\u00a0m' }, // [rules p.5]
+      { id: 'deep', label: 'Down to 4.0\u00a0m', note: 'Touching the floor costs points' }, // [rules p.5]
+      { id: 'rise', label: 'Rise, reading every 0.5\u00a0m', note: 'Depth, temperature and light' }, // [rules p.5–6]
       { id: 'surface', label: 'Break the surface', note: 'Then do it all again' }, // [rules p.4–5]
     ],
     packetLabel: 'MATE’s example data packet',
@@ -232,7 +277,8 @@ export const season = {
 
 export const crews = {
   title: ['The crews'], // [old]
-  lead: `Students at ${site.school} who decided to build an underwater robot. Four crews, one goal.`, // [old]
+  statement: 'Four crews, one goal.', // [old]
+  lead: `Students at ${site.school} who decided to build an underwater robot.`, // [old]
   list: [
     {
       name: 'Software',
@@ -264,6 +310,8 @@ export const crews = {
       { title: 'Come to a meeting.', body: 'We’ll get you into the team chat and the next session.' },
       { title: 'Pick a crew.', body: 'Try a couple, then stick with the one you like. Crossing over is normal.' },
     ], // [old]
+    /** Goes to the contact form with "Joining" already chosen. */
+    cta: { label: 'Ask about joining', href: '#contact', topic: 'join' },
   },
 }
 
@@ -298,7 +346,12 @@ export const support = {
       email: 'Your email',
       org: 'Company or organization (optional)',
       topic: 'I’m interested in',
-      topics: ['Sponsoring the team', 'Joining the team', 'Something else'],
+      /** `label` is on the button, `subject` starts the email's subject line. */
+      topics: [
+        { value: 'sponsor', label: 'Sponsoring', subject: 'Sponsoring the team' },
+        { value: 'join', label: 'Joining', subject: 'Joining the team' },
+        { value: 'other', label: 'Something else', subject: 'Something else' },
+      ],
       message: 'Message',
       submit: 'Open it in my email app',
       sentTitle: 'Your email is ready.',

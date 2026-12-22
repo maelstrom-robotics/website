@@ -1,24 +1,27 @@
 /**
- * Magnetic buttons: [data-magnetic] elements lean toward the cursor with a
- * spring, and settle back when it leaves. Fine pointers only; nothing
- * under reduced motion.
+ * [data-magnetic] buttons lean a little toward the cursor, like iPad's
+ * pointer settling onto a button. Critically damped springs: they come back
+ * without wobbling. Fine pointers only; nothing under reduced motion.
  */
-import { gsap, prefersReducedMotion } from '../lib/motion'
+import { prefersReducedMotion } from '../lib/motion'
+import { runSprings, Spring } from '../lib/spring'
 
 export function initMagnetic() {
-  if (prefersReducedMotion() || !window.matchMedia('(pointer: fine)').matches) return
+  if (prefersReducedMotion() || !window.matchMedia('(hover: hover) and (pointer: fine)').matches) return
   document.querySelectorAll<HTMLElement>('[data-magnetic]').forEach((el) => {
-    if (el.dataset.magneticReady) return
-    el.dataset.magneticReady = '1'
-    const x = gsap.quickTo(el, 'x', { duration: 0.45, ease: 'power3.out' })
-    const y = gsap.quickTo(el, 'y', { duration: 0.45, ease: 'power3.out' })
+    const x = new Spring(0, 0.35)
+    const y = new Spring(0, 0.35)
+    // `translate`, not `transform`: the press effect owns that one.
+    const wake = runSprings([x, y], () => (el.style.translate = x.value || y.value ? `${x.value.toFixed(2)}px ${y.value.toFixed(2)}px` : ''))
     el.addEventListener('pointermove', (e) => {
       const r = el.getBoundingClientRect()
-      x((e.clientX - (r.left + r.width / 2)) * 0.3)
-      y((e.clientY - (r.top + r.height / 2)) * 0.35)
+      x.target = (e.clientX - (r.left + r.width / 2 - x.value)) * 0.14
+      y.target = (e.clientY - (r.top + r.height / 2 - y.value)) * 0.2
+      wake()
     })
     el.addEventListener('pointerleave', () => {
-      gsap.to(el, { x: 0, y: 0, duration: 0.7, ease: 'elastic.out(1, 0.42)' })
+      x.target = y.target = 0
+      wake()
     })
   })
 }

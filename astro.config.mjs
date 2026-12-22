@@ -45,8 +45,6 @@ export default defineConfig({
       include: [
         'three',
         '@react-three/fiber',
-        'gsap',
-        'gsap/ScrollTrigger',
         'lenis',
       ],
       // This site doesn't use @react-three/drei (three's own loaders and

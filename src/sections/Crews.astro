@@ -1,21 +1,23 @@
 ---
 import PressTitle from '../components/PressTitle.astro'
-import { crews, sections } from '../content'
-const depth = sections.find((s) => s.id === 'crews')!.depth[0]
+import { crews } from '../content'
 ---
 
 <section id="crews" class="section crews" aria-labelledby="crews-title">
   <div class="wrap">
     <div class="head">
-      <PressTitle id="crews-title" lines={crews.title} depth={depth} fit={7.5} cap={5} />
-      <p class="lede lead">{crews.lead}</p>
+      <PressTitle id="crews-title" lines={crews.title} fit={7.92} />
+      <div data-reveal>
+        <p class="statement">{crews.statement}</p>
+        <p class="lead">{crews.lead}</p>
+      </div>
     </div>
 
     <ul class="list">
       {
         crews.list.map((c) => (
-          <li class="crew">
-            <h3 class="name">{c.name}</h3>
+          <li class="crew" data-reveal>
+            <h3 class="name crew-name">{c.name}</h3>
             <p class="line">{c.line}</p>
             <ul class="does">
               {c.does.map((d) => (
@@ -27,18 +29,20 @@ const depth = sections.find((s) => s.id === 'crews')!.depth[0]
       }
     </ul>
 
-    <p class="how">{crews.how}</p>
+    <p class="statement how" data-reveal>{crews.how}</p>
 
-    <div class="join" role="group" aria-labelledby="join-title">
-      <div>
-        <h3 id="join-title" class="join-title">{crews.join.title}</h3>
-        <p class="join-lead">{crews.join.lead}</p>
+    <div class="panel join" role="group" aria-labelledby="join-title" data-reveal>
+      <div class="join-copy">
+        <h3 id="join-title" class="name join-title">{crews.join.title}</h3>
+        <p class="lead">{crews.join.lead}</p>
+        <a class="btn btn-solid" href={crews.join.cta.href} data-scroll data-magnetic data-topic={crews.join.cta.topic}>{crews.join.cta.label}</a>
       </div>
       <ol class="steps">
         {
           crews.join.steps.map((s) => (
             <li>
-              <strong>{s.title}</strong> {s.body}
+              <h4 class="label">{s.title}</h4>
+              <p>{s.body}</p>
             </li>
           ))
         }
@@ -50,107 +54,89 @@ const depth = sections.find((s) => s.id === 'crews')!.depth[0]
 <style>
   .head {
     display: grid;
-    gap: 1.5rem;
-    align-items: end;
+    gap: 1.25rem;
+  }
+  .head .lead {
+    margin-top: 0.5rem;
+    max-width: 30rem;
   }
   @media (min-width: 1024px) {
     .head {
-      grid-template-columns: minmax(0, 1fr) minmax(0, 32rem);
-      justify-content: space-between;
-      column-gap: 4rem;
+      grid-template-columns: minmax(0, 6fr) minmax(0, 5fr);
+      column-gap: clamp(3rem, 6vw, 6.5rem);
+      align-items: end;
     }
   }
-  .lead {
-    color: var(--fg);
-  }
+
+  /* One row per crew, read straight across: who, what, and exactly what. */
   .list {
     list-style: none;
-    margin: clamp(2.5rem, 5vw, 4rem) 0 0;
+    margin: clamp(2.5rem, 5vw, 4.5rem) 0 0;
     padding: 0;
-    display: grid;
-    border-top: 1px solid var(--hair);
-  }
-  @media (min-width: 768px) {
-    .list {
-      grid-template-columns: repeat(2, minmax(0, 1fr));
-      column-gap: clamp(2rem, 4vw, 4rem);
-    }
-  }
-  @media (min-width: 1280px) {
-    .list {
-      grid-template-columns: repeat(4, minmax(0, 1fr));
-    }
   }
   .crew {
-    padding-block: 1.75rem 2rem;
+    display: grid;
+    gap: 0.75rem;
+    padding-block: clamp(1.6rem, 2.4vw, 2.15rem);
+    border-top: 1px solid var(--hair);
+  }
+  .crew:last-child {
     border-bottom: 1px solid var(--hair);
   }
-  .name {
-    font-family: var(--font-display);
-    font-stretch: 114%;
-    font-weight: 700;
-    font-size: clamp(1.2rem, 1.1rem + 0.3vw, 1.4rem);
-    letter-spacing: 0.05em;
-    text-transform: uppercase;
-    line-height: 1.15;
-    margin: 0;
+  .crew-name {
+    font-size: clamp(1.2rem, 1rem + 0.8vw, 1.7rem);
   }
   .line {
-    margin-top: 0.75rem;
+    font-size: var(--size-lead);
+    line-height: 1.5;
+    max-width: 28rem;
   }
   .does {
     list-style: none;
-    margin: 1rem 0 0;
+    margin: 0;
     padding: 0;
     display: grid;
+    align-content: start;
     gap: 0.35rem;
-    font-size: 0.95rem;
+    font-size: 0.9375rem;
     color: var(--muted);
   }
-  .does li {
-    position: relative;
-    padding-left: 1rem;
+  @media (min-width: 900px) {
+    .crew {
+      grid-template-columns: minmax(0, 4.2fr) minmax(0, 4.2fr) minmax(0, 3.6fr);
+      gap: clamp(1.5rem, 3vw, 3.5rem);
+      align-items: baseline;
+    }
   }
-  .does li::before {
-    content: '';
-    position: absolute;
-    left: 0;
-    top: 0.7em;
-    width: 0.4rem;
-    height: 1px;
-    background: var(--muted);
-  }
+
   .how {
-    margin-top: clamp(2.5rem, 5vw, 3.5rem);
-    max-width: 52ch;
-    font-size: clamp(1.15rem, 1rem + 0.5vw, 1.35rem);
-    line-height: 1.5;
+    margin-top: clamp(3.5rem, 7vw, 6.5rem);
+    max-width: 30em;
   }
+
   .join {
-    margin-top: clamp(3rem, 6vw, 5rem);
+    margin-top: clamp(3.5rem, 7vw, 6.5rem);
     display: grid;
-    gap: 2rem;
+    gap: 2.5rem;
+    padding: clamp(1.75rem, 4.6vw, 4.25rem);
   }
-  @media (min-width: 1024px) {
+  @media (min-width: 900px) {
     .join {
-      grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
-      gap: 4rem;
+      grid-template-columns: minmax(0, 5fr) minmax(0, 6fr);
+      gap: clamp(3rem, 6vw, 6rem);
+      align-items: center;
     }
   }
   .join-title {
-    font-family: var(--font-display);
-    font-stretch: 112%;
-    font-weight: 700;
-    font-size: clamp(1.6rem, 1.3rem + 1.2vw, 2.3rem);
-    letter-spacing: 0.06em;
-    text-transform: uppercase;
-    line-height: 1.1;
-    margin: 0;
+    font-size: clamp(1.4rem, 1.1rem + 1.45vw, 2.2rem);
+    font-weight: 660;
   }
-  .join-lead {
-    margin-top: 1rem;
-    max-width: 36ch;
-    color: var(--muted);
+  .join .lead {
+    margin-top: 0.9rem;
+    max-width: 27rem;
+  }
+  .join .btn {
+    margin-top: 1.75rem;
   }
   .steps {
     list-style: none;
@@ -158,32 +144,29 @@ const depth = sections.find((s) => s.id === 'crews')!.depth[0]
     margin: 0;
     padding: 0;
     display: grid;
-    gap: 1.25rem;
+    gap: 1.6rem;
   }
   .steps li {
     counter-increment: step;
     position: relative;
-    padding-left: 3.25rem;
-    max-width: 44ch;
+    padding-left: 3.5rem;
   }
   .steps li::before {
     content: counter(step);
     position: absolute;
     left: 0;
-    top: -0.1rem;
-    width: 2.1rem;
-    height: 2.1rem;
+    top: 0.05rem;
+    width: 2.25rem;
+    height: 2.25rem;
     display: grid;
     place-items: center;
-    font-family: var(--font-display);
-    font-weight: 700;
-    font-size: 0.95rem;
-    color: var(--fg);
-    border: 1px solid var(--fg);
+    border-radius: 50%;
+    font-weight: 720;
+    line-height: 1;
+    background: rgb(var(--fg-rgb) / 0.12);
   }
-  .steps strong {
-    font-family: var(--font-display);
-    font-weight: 650;
-    color: var(--fg);
+  .steps p {
+    margin-top: 0.1rem;
+    color: var(--muted);
   }
 </style>

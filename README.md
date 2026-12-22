@@ -6,15 +6,30 @@ Astro 7 (static HTML) with React islands for the 3D scenes and the contact form.
 
 **The idea: the page is a dive.** It starts white at the surface, like the logo.
 Below the ROV you cross a waterline into black, where the float works. Black,
-white and grey are the only colours; the one exception is the sponsor's logo,
-which keeps its own. The flowing lines come from the team's logo. The gauge on the left reads 0.0 m at the top
-and 4.0 m at the bottom, ticked every 0.5 m with the 1.67–2.33 m hold band,
-the real numbers from MATE's float mission. Headings get narrower the deeper
-they sit, like they're under pressure.
+white and grey are the only colours; the one exception is the sponsors' logos,
+which keep their own. The flowing lines, and the drawings for the three tasks,
+are made the way the team's logo is. The gauge on the left edge reads 0.0 m at
+the top and 4.0 m at the bottom, ticked every 0.5 m with the 1.67–2.33 m hold
+band, the real numbers from MATE's float mission. Take hold of it and drag to
+dive.
 
-**The type matches the logo.** The whole site is set in one free font, Nunito Sans,
-which was the closest match to the logo's lettering out of about 1,000 Google Fonts
-(compared letter by letter). Headings use its widest setting, spaced out like the logo.
+**The robots are the pictures.** Both are the team's own CAD, lit like products
+in a photo studio: the pair at their real relative sizes on the first screen,
+the ROV on a turntable, and the float taken apart by a camera that goes down it
+part by part as you scroll.
+
+**All the type is the logo's.** Every word is set in one font, Maelstrom Sans. It's
+the widest cut of Nunito Sans (the closest match to the logo's lettering out of
+about 1,200 Google Fonts, compared letter by letter) with its M, A, E, L and T
+redrawn to the logo's. Headings, the menu, buttons and labels are in capitals, like
+the logo; whole sentences keep small letters, because they're hard to read in
+capitals.
+
+**Motion behaves like things with weight.** Whatever you can touch follows your
+finger exactly, keeps the speed you gave it when you let go, gives a little at
+its limits, and can be caught at any moment. The springs are in
+`src/lib/spring.ts`. With "reduce motion" switched on, nothing moves by itself
+and the float is shown apart with every part listed.
 
 ## Run it
 
@@ -42,8 +57,11 @@ inline scripts. Change both if you add anything served from another domain.
 |---|---|
 | Every word on the page | `src/content.ts`, with each claim tagged by its source |
 | Team email (contact form + footer) | `contactEmail` in `src/content.ts`. Emptying it switches the form off; the Sponsors section then points to GitHub |
-| Add a sponsor | Put their logo file (PNG, JPG, WebP or SVG) in `assets/sponsors/`, run `npm run sponsors`, then add them to `sponsors` in `src/content.ts`. They appear in the hero (the "Sponsored by" frame, which makes room for more logos) and at the top of the Sponsors section |
-| Colours, type, buttons | `src/styles/global.css` (tokens at the top: `paper` is the white half, `ink` the black half) |
+| Add a sponsor | Put their logo file (PNG, JPG, WebP or SVG) in `assets/sponsors/`, run `npm run sponsors`, then add them to `sponsors` in `src/content.ts`. They appear on the first screen (one tile each, side by side) and at the top of the Sponsors section. A logo that only works on dark needs its background colour too: see `ground` |
+| Colours, type, buttons | `src/styles/global.css` (at the top: `paper` is the white half, `ink` the black half) |
+| How shiny each part of a robot is | `FINISHES` in `src/three/studio.ts` (ROV), `LOOKS` in `src/three/floatRig.ts` (float) |
+| The studio lights | `ROOMS` in `src/three/studio.ts` |
+| Where the camera stops on the float | `SHOTS` in `src/three/FloatScene.tsx` |
 | Where white turns to black | the two `.half` wrappers in `src/pages/index.astro`; the waterline between them is `src/components/Waterline.astro` |
 | Sections | `src/sections/*.astro`, in page order in `src/pages/index.astro` |
 | Section depths on the gauge | `sections` in `src/content.ts` |
@@ -56,26 +74,29 @@ Both models are made from the team's CAD by one command:
 npm run model
 ```
 
-- **Float:** `assets/Float.obj` (Onshape OBJ) → `public/models/float.glb` (176 KB).
+- **Float:** `assets/Float.obj` (Onshape OBJ) → `src/assets/models/float.glb` (176 KB).
   The script names each part by role (motor, battery, frame, syringes…) so the
   exploded view's labels follow the real parts, and lists what it found: check
   that list after a CAD change. It drops the light sensor's chips, which sit about 13 cm
   outside the float in the export.
-- **ROV:** `assets/Main Assembly*.glb` (Onshape glTF, 44 MB) → `public/models/rov.glb`
-  (~500 KB, for the drag-to-turn viewer) and `public/models/rov-lite.glb`
+- **ROV:** `assets/Main Assembly*.glb` (Onshape glTF, 44 MB) → `src/assets/models/rov.glb`
+  (~500 KB, for the drag-to-turn viewer) and `src/assets/models/rov-lite.glb`
   (~190 KB, for the hero, where it's shown small; it also skips parts under
   25 mm like screws and connectors). It drops three servos that float outside
   the frame, merges parts by material, stands it upright, simplifies and
   compresses. The raw export is **not** in git (`.gitignore`): it's too big.
   Re-export from Onshape when needed.
 
-In the hero, the float's tube is drawn as clear acrylic so the parts inside
-show, and the ROV hovers in whatever open water the text leaves (it hides on
-screens too small to fit it). Both are tuned in `src/three/HeroScene.tsx` and
-`src/three/HeroRov.tsx`.
+- **Shading:** the last step works out how much light reaches every point of both
+  robots and saves it, which is what gives them their depth without making
+  phones work for it (about 1½ minutes; `scripts/bake-light.mjs`). For the ROV
+  that's `rov-light.webp`, a small 3D grid of light, and `rov-shadow.webp`, its
+  shadow on the floor. The float's is stored in `float.glb`.
 
-Both robots are shown in black, white and grey. The float's greys follow the
-CAD's own black, white and clear parts.
+Both robots are shown in black, white and grey. The float's follow the CAD's own
+black, white and clear parts. The ROV's CAD uses plain mid-greys; on the site its
+side panels are darker and its rails and gears are metal, so it stands out on
+the white page. Those are finishes only: the shapes are untouched.
 
 When the CAD changes, re-export it into `assets/` under the same name and
 rerun `npm run model`. If the float's size changed, update its height and width
@@ -89,6 +110,10 @@ size (`public/logo/logo.svg`), and makes the favicon and touch icon from it. The
 small icons use only the logo's M in its square frame, because the fine lines
 blur together at that size. To change the logo, replace `assets/logo.png` (black on
 white, square, 1000 px or more) and rerun.
+
+`python3 scripts/make-font.py` makes the site's font from Nunito Sans (needs
+`pip install fonttools brotli`). Run it only to change the lettering itself. The
+font is under the SIL Open Font License; keep `src/assets/fonts/OFL.txt` beside it.
 
 `node scripts/make-og.mjs` (with `npm run preview` running) recaptures the
 social preview image `public/og.jpg` from the live hero.

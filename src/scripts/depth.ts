@@ -43,6 +43,18 @@ export function depthAt(scrollY: number): DepthState {
   return { depth: r.d0 + (r.d1 - r.d0) * p, id: r.id, progress: t }
 }
 
+/** The other way round: the scroll position where the gauge reads this depth. */
+export function scrollFor(depth: number) {
+  let lo = 0
+  let hi = maxScroll
+  for (let i = 0; i < 24; i++) {
+    const mid = (lo + hi) / 2
+    if (depthAt(mid).depth < depth) lo = mid
+    else hi = mid
+  }
+  return (lo + hi) / 2
+}
+
 function tick() {
   raf = 0
   last = depthAt(window.scrollY)

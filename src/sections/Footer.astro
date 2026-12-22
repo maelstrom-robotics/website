@@ -9,51 +9,58 @@ import Logo from '../components/Logo.astro'
       <Logo boost={1.2} class="mark" />
       <div>
         <p class="name">{site.name}</p>
-        <p class="school">{site.school}</p>
+        <p class="note">{site.school}</p>
+        <p class="note">{footer.copyright}</p>
       </div>
     </div>
     <ul class="links">
       {
         site.contactEmail && (
           <li>
-            <a href={`mailto:${site.contactEmail}`}>{site.contactEmail}</a>
+            <a class="link" href={`mailto:${site.contactEmail}`}>
+              {site.contactEmail}
+            </a>
           </li>
         )
       }
       {
         footer.links.map((l) => (
           <li>
-            <a href={l.href} rel="noopener">
+            <a class="link" href={l.href} rel="noopener">
               {l.label}
             </a>
           </li>
         ))
       }
     </ul>
-    <button type="button" class="surface" data-surface>
-      <svg viewBox="0 0 20 20" width="18" height="18" aria-hidden="true"><path d="M10 16V4M4.5 9.5 10 4l5.5 5.5" stroke="currentColor" stroke-width="1.6" fill="none"></path></svg>
+    <button type="button" class="btn btn-quiet surface" data-surface>
+      <svg viewBox="0 0 20 20" width="18" height="18" aria-hidden="true">
+        <path d="M10 15.5v-11M5 9.5l5-5 5 5" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" fill="none"></path>
+      </svg>
       {footer.surface}
     </button>
   </div>
-  <p class="wrap copy">{footer.copyright}</p>
 </footer>
 
 <style>
   .footer {
     position: relative;
-    z-index: 1;
-    padding-block: 3rem 2.5rem;
-    border-top: 1px solid var(--hair);
+    padding-block: calc(var(--rest) / 2) clamp(2.5rem, 5vw, 4rem);
   }
   .row {
     display: grid;
-    gap: 2rem;
+    gap: 2.25rem;
     align-items: center;
   }
-  @media (min-width: 900px) {
+  @media (min-width: 640px) {
     .row {
-      grid-template-columns: auto 1fr auto;
-      gap: 2.5rem;
+      grid-template-columns: minmax(0, 1fr) auto;
+    }
+  }
+  @media (min-width: 1200px) {
+    .row {
+      grid-template-columns: auto minmax(0, 1fr) auto;
+      gap: 3rem;
     }
   }
   .brand {
@@ -67,68 +74,28 @@ import Logo from '../components/Logo.astro'
     flex: none;
   }
   .name {
-    font-family: var(--font-display);
-    font-stretch: 125%;
-    font-weight: 650;
-    letter-spacing: 0.12em;
-    text-transform: uppercase;
-    font-size: 0.85rem;
-  }
-  .school {
-    color: var(--muted);
-    font-size: 0.95rem;
+    margin-bottom: 0.25rem;
+    font-size: 1rem;
   }
   .links {
     list-style: none;
     margin: 0;
     padding: 0;
-    display: flex;
-    flex-wrap: wrap;
-    gap: 0.5rem 1.5rem;
   }
-  @media (min-width: 900px) {
+  @media (min-width: 1200px) {
     .links {
-      justify-content: flex-end;
+      justify-self: center;
     }
   }
-  .links a {
-    display: inline-block;
-    padding-block: 0.6rem;
-    font-family: var(--font-display);
-    font-weight: 500;
-    font-size: 1rem;
-    color: var(--fg);
-    text-decoration: none;
-  }
-  .links a:hover {
-    text-decoration: underline;
-    text-decoration-thickness: 2px;
-    text-underline-offset: 0.35em;
+  .links .link {
+    padding-block: 0.65rem;
+    font-size: 0.9375rem;
+    font-weight: 600;
   }
   .surface {
     justify-self: start;
-    display: inline-flex;
-    align-items: center;
     gap: 0.55rem;
-    min-height: 44px;
-    padding: 0 0.25rem;
-    background: none;
-    border: 0;
-    font-family: var(--font-display);
-    font-weight: 550;
-    font-size: 0.95rem;
-    color: var(--fg);
-    cursor: pointer;
-  }
-  .surface:hover {
-    text-decoration: underline;
-    text-decoration-thickness: 2px;
-    text-underline-offset: 0.35em;
-  }
-  .copy {
-    margin-top: 2rem;
-    font-size: 0.85rem;
-    color: var(--muted);
+    padding-left: 1.25rem;
   }
 </style>
 
@@ -136,6 +103,6 @@ import Logo from '../components/Logo.astro'
   import { scrollToTarget } from '../lib/motion'
   document.querySelector('[data-surface]')?.addEventListener('click', () => {
     scrollToTarget(0)
-    document.querySelector<HTMLElement>('.brand')?.focus()
+    document.querySelector<HTMLElement>('.brand')?.focus({ preventScroll: true })
   })
 </script>

@@ -8,10 +8,10 @@ import * as THREE from 'three'
  * canvas is transparent (the page shows behind it) and
  * transmission would turn the empty parts of the tube milky white.
  * The tube is nearly invisible face-on, thickens toward its edges like
- * real acrylic, and carries two tall studio highlights. Output is
- * On the white half the edges darken instead of brighten, which is what
- * clear plastic does against white. Output is
- * premultiplied, so highlights stay bright on a see-through body.
+ * real acrylic, and carries two tall studio highlights. On the white half
+ * the edges darken instead of brighten, which is what clear plastic does
+ * against white. Output is premultiplied, so highlights stay bright on a
+ * see-through body.
  */
 const vertex = /* glsl */ `
   attribute float aOuter;
@@ -84,7 +84,7 @@ export function makeGlass(mesh: THREE.Mesh, tone: 'paper' | 'ink') {
       uTint: { value: new THREE.Vector3().setScalar(paper ? 0.8 : 0.75) },
       uRim: { value: new THREE.Vector3().setScalar(paper ? 0.12 : 1) },
       uBody: { value: paper ? 0.1 : 0.04 },
-      uEdge: { value: paper ? 0.8 : 0.5 },
+      uEdge: { value: paper ? 0.92 : 0.5 },
       uSpec: { value: paper ? 0.55 : 0.7 },
       uFade: { value: 1 },
     },
@@ -92,6 +92,10 @@ export function makeGlass(mesh: THREE.Mesh, tone: 'paper' | 'ink') {
     transparent: true,
     depthWrite: false,
     premultipliedAlpha: true,
+    // The tube's end rests exactly on the cap; let the cap win there.
+    polygonOffset: true,
+    polygonOffsetFactor: 1,
+    polygonOffsetUnits: 2,
   })
   mesh.material = material
   // After the parts inside and the water specks, so it lies over them.
@@ -115,6 +119,9 @@ export function makeGlass(mesh: THREE.Mesh, tone: 'paper' | 'ink') {
         side: THREE.BackSide,
         transparent: true,
         depthWrite: false,
+        polygonOffset: true,
+        polygonOffsetFactor: 1,
+        polygonOffsetUnits: 2,
       }),
     )
     back.renderOrder = -1

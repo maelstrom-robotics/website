@@ -3,8 +3,8 @@
  *
  * Reads the Onshape glTF export in assets/ (44 MB, ~600k triangles, 15k+
  * primitives) and writes two small copies:
- *  - public/models/rov.glb       detailed, for the drag-to-turn viewer
- *  - public/models/rov-lite.glb  lighter, for the hero (shown small)
+ *  - src/assets/models/rov.glb       detailed, for the drag-to-turn viewer
+ *  - src/assets/models/rov-lite.glb  lighter, for the hero (shown small)
  * Each one:
  *  - drops parts that sit outside the frame (three servos float ~20 cm
  *    away in the export, like the float's stray chips),
@@ -25,7 +25,7 @@ import { dedup, draco, flatten, join, prune, simplify, transformMesh, weld } fro
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..')
 const ASSETS = path.join(root, 'assets')
-const MODELS = path.join(root, 'public', 'models')
+const MODELS = path.join(root, 'src', 'assets', 'models')
 
 // Simplification error, as a fraction of each mesh's size.
 const BUILDS = [
