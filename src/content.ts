@@ -9,8 +9,9 @@
  *           (src/data/site.ts and its pages, Nov 2026)
  *   [rules] ../float/docs/rules.md — the team's summary of MATE's
  *           2027 Floats! Preview Mission (RANGER), with page numbers
- *   [cad]   assets/Float.step (Onshape export, 2026-11-23); unnamed parts
- *           identified by the team on 2026-11-30
+ *   [cad]   assets/Float.obj (Onshape export, sent by the team 2026-12-22;
+ *           559 mm tall, 76 mm wide); unnamed parts identified by the team
+ *           on 2026-11-30
  *   [rov]   assets/Main Assembly (2).glb — the team's ROV CAD (added
  *           2026-11-30); shown as-is, no part labels (parts not yet
  *           identified by the team)
@@ -117,14 +118,14 @@ export const rov = {
 export const float = {
   title: ['The float'],
   lead: 'A second robot with no tether and no propellers. It changes its own buoyancy to dive, holds depth, and sends its readings back when it surfaces.', // [old]
-  note: 'From our CAD, November 2026. Still in design.', // [cad]
+  note: 'From our CAD, December 2026. Still in design.', // [cad]
   specs: [
-    { label: 'Height', value: 589, unit: 'mm', note: 'MATE allows under 600' }, // [cad] [rules p.9–14]
+    { label: 'Height', value: 559, unit: 'mm', note: 'MATE allows under 600' }, // [cad] [rules p.9–14]
     { label: 'Width', value: 76, unit: 'mm', note: 'MATE allows under 180' }, // [cad] [rules]
     { label: 'Syringes', value: 2, unit: '', note: 'the buoyancy engine' }, // [cad]
     { label: 'Tether', text: 'None', note: 'no thrusters or cameras either' }, // [rules]
   ],
-  /** Hotspots, top of the float to the bottom. Ids match src/three/floatParts.ts. */
+  /** Hotspots, top of the float to the bottom. Ids match src/three/floatRig.ts. */
   parts: [
     {
       id: 'sensor',
