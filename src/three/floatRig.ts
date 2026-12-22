@@ -66,6 +66,7 @@ export const HOTSPOT_PARTS: Record<string, string[]> = {
   syringes: ['syringe_a', 'syringe_b', 'plunger_a', 'plunger_b', 'syringe_tip_a', 'syringe_tip_b'],
   frame: ['frame_bottom', 'frame_top'],
   caps: ['cap_bottom', 'cap_top'],
+  ballast: ['ballast'],
 }
 
 export type FloatRig = {

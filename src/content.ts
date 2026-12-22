@@ -167,6 +167,11 @@ export const float = {
       name: 'End caps',
       body: 'Seal both ends of the 76 mm tube.', // [cad]
     },
+    {
+      id: 'ballast',
+      name: 'Ballast',
+      body: 'The weight at the very bottom of the float.', // [cad] named and placed there in the CAD
+    },
   ],
   hint: 'Drag to turn',
 }

@@ -370,6 +370,16 @@ const depth = sections.find((s) => s.id === 'float')!.depth[0]
       color: var(--muted);
     }
   }
+  /* Reduced motion: every description shows at once, so the list gets nearly
+     half the stage and all of it fits on short laptop screens. */
+  @media (min-width: 1024px) and (prefers-reduced-motion: reduce) {
+    :global(.viewer) {
+      right: 46%;
+    }
+    .stage:not([data-live='true']) .parts {
+      left: 54%;
+    }
+  }
   /* Narrower desktops: slimmer labels so the arc fits. */
   @media (min-width: 1024px) and (max-width: 1279px) {
     .part {
