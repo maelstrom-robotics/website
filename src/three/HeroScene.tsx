@@ -26,18 +26,29 @@ export type HeroSceneProps = {
 const ROV_AT = [-0.115, -0.102, 0] as const
 const FLOAT_AT = [0.236, 0, 0] as const
 const GROUP = { x: -0.058, y: -0.04, width: 0.78, height: 0.7 } // y, height: with room below for the shadow
+const REACH = { top: 0.3, bottom: -0.293 } // the robots themselves, bobbing included
 const FOV = 24
 const TILT = 0.17 // the camera looks down on them a little
 
-/** Frames the pair in whatever space the page gives them. */
+/** Frames the pair in whatever space the page gives them, standing clear of the caption. */
 function Framing() {
-  const { camera, size } = useThree()
+  const { camera, size, gl, invalidate } = useThree()
+  /** From the caption's top to the picture's foot, in pixels (0 where there's no caption). */
+  const foot = useRef(0)
+  useEffect(() => {
+    const caption = gl.domElement.closest('[data-hero-stage]')?.querySelector('.caption')?.getBoundingClientRect()
+    foot.current = caption?.height ? gl.domElement.getBoundingClientRect().bottom - caption.top : 0
+    invalidate()
+  }, [gl, size, invalidate])
   useFrame(() => {
     const cam = camera as THREE.PerspectiveCamera
     const half = Math.tan(THREE.MathUtils.degToRad(FOV / 2))
-    const d = Math.max(GROUP.height / (2 * half), GROUP.width / (2 * half * (size.width / size.height)))
-    cam.position.set(GROUP.x, GROUP.y + Math.sin(TILT) * d, Math.cos(TILT) * d)
-    cam.lookAt(GROUP.x, GROUP.y, 0)
+    // Pixels per metre: as big as fits across, down, and above the caption.
+    const scale = Math.min(size.width / GROUP.width, size.height / GROUP.height, (size.height - foot.current) / (REACH.top - REACH.bottom))
+    const d = size.height / (2 * half * scale)
+    const y = Math.min(GROUP.y, REACH.bottom + (size.height / 2 - foot.current) / scale)
+    cam.position.set(GROUP.x, y + Math.sin(TILT) * d, Math.cos(TILT) * d)
+    cam.lookAt(GROUP.x, y, 0)
   })
   return null
 }

@@ -18,7 +18,7 @@ const APART: Shot = { at: [0, 0.06, 0], back: 2.7, yaw: 0.42, tilt: 0.05 }
 const SHOTS: Record<string, Shot> = {
   sensor: { at: [0, 0.588, 0], back: 0.34, yaw: 0.34, tilt: 0.3 },
   penetrator: { at: [0, 0.59, 0], back: 0.3, yaw: 3.3, tilt: 0.16 },
-  light: { at: [0.03, 0.362, 0], back: 0.42, yaw: -0.36, tilt: 0.12 },
+  light: { at: [0.016, 0.361, 0.03], back: 0.27, yaw: 3.3, tilt: 0.13 }, // from behind: the side it's mounted on
   battery: { at: [0, 0.236, 0], back: 0.5, yaw: 0.62, tilt: 0.14 },
   motor: { at: [0, 0.147, 0], back: 0.44, yaw: 0.66, tilt: 0.3 },
   syringes: { at: [0, -0.142, 0], back: 0.82, yaw: 0.5, tilt: 0.12 },

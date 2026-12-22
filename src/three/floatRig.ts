@@ -44,7 +44,7 @@ const EXPLODE: Record<string, [number, number, number]> = {
   motor: [0, 0.105, 0],
   battery: [0, 0.128, 0], // clear of the upper frame it slots into
   frame_top: [0, 0.2, 0],
-  light_board: [0.075, 0.2, 0.02],
+  light_board: [-0.008, 0.2, -0.085], // straight out of its mount, on the back of the frame's plate
   module: [-0.07, 0.225, 0],
   cap_top: [0, 0.27, 0],
   depth_sensor: [-0.012, 0.335, 0],
@@ -72,8 +72,8 @@ export type FloatRig = {
   mats: Map<string, THREE.MeshPhysicalMaterial>
   /** the clear parts (tube, top cap) */
   glass: Map<string, THREE.ShaderMaterial>
-  /** how brightly each part is lit: 1, or less while another has the spotlight */
-  lit: Map<string, { spring: Spring; uniform: { value: number } }>
+  /** how brightly each part is lit: 1 normally, `full` in the spotlight, very little while another part has it */
+  lit: Map<string, { spring: Spring; uniform: { value: number }; full: number }>
   /** 0 = shaded as one assembly, 1 = each part shaded on its own */
   apart: { value: number }
 }
@@ -96,7 +96,8 @@ export function buildRig(scene: THREE.Object3D, tone: Tone): FloatRig {
     rig.parts.set(name, mesh)
     rig.homes.set(name, mesh.position.clone())
     const uniform = { value: 1 }
-    rig.lit.set(name, { spring: new Spring(1, 0.5), uniform })
+    const light = { spring: new Spring(1, 0.5), uniform, full: 1 }
+    rig.lit.set(name, light)
     if (CLEAR.includes(name)) {
       rig.glass.set(name, makeGlass(mesh, tone))
       continue
@@ -106,6 +107,7 @@ export function buildRig(scene: THREE.Object3D, tone: Tone): FloatRig {
     // Pure black swallows all shading; a very dark grey still reads as black
     // but shows its form.
     const grey = look.grey ?? Math.max(cad.color.r, tone === 'ink' ? 0.045 : 0.014)
+    light.full = 1.5 - grey / 2 // dark parts need more light than white ones to look lit
     const mat = new THREE.MeshPhysicalMaterial({
       roughness: look.rough,
       metalness: look.metal ?? 0,
@@ -150,10 +152,12 @@ export function applyExplode(rig: FloatRig, t: number) {
   }
 }
 
+/** How much light the other parts keep: enough to see where you are, not enough to compete. */
+const DIM = 0.12
 /** Put the light on one hotspot's parts and turn the rest down (null = all lit). Eased by `stepLight`. */
 export function spotlight(rig: FloatRig, id: string | null) {
   const on = id ? new Set(HOTSPOT_PARTS[id] ?? []) : null
-  for (const [name, l] of rig.lit) l.spring.target = !on || on.has(name) ? 1 : 0.42
+  for (const [name, l] of rig.lit) l.spring.target = !on ? 1 : on.has(name) ? l.full : DIM
 }
 /** Ease the lights along. True while any are still changing. */
 export function stepLight(rig: FloatRig, dt: number) {

@@ -151,6 +151,17 @@ import Logo from './Logo.astro'
       height: 7.1rem;
     }
   }
+  /* Short laptops: a little smaller, so it doesn't crowd the team name. */
+  @media (min-width: 1024px) and (max-height: 780px) {
+    .brand-full {
+      top: 1rem;
+      width: 5.5rem;
+    }
+    .nav[data-solid='false'] .brand {
+      width: 5.5rem;
+      height: 6rem;
+    }
+  }
   .brand-word {
     top: 50%;
     width: 100%;
