@@ -5,7 +5,7 @@
  *
  * Sizing: the heading fills its column but never overflows it. `fit` is
  * the width of the longest line in em at this depth's width (measured in
- * Edge with the real font — see README), so font-size = column / fit,
+ * a browser with the real font), so font-size = column / fit,
  * capped at `cap` rem. Container query units make this work in any layout.
  */
 interface Props {
@@ -16,13 +16,14 @@ interface Props {
   as?: 'h1' | 'h2' | 'h3'
   id?: string
 }
-const { lines, depth, fit, cap = 7.5, as: Tag = 'h2', id } = Astro.props
-// 0 m → 96% width, 4 m → 62% (Archivo's narrowest).
-const wdth = Math.round(96 - (Math.min(4, Math.max(0, depth)) / 4) * 34)
+const { lines, depth, fit, cap = 5, as: Tag = 'h2', id } = Astro.props
+// 0 m → 125% width (the logo's proportions), 4 m → 114%. Any narrower and
+// it stops looking like the logo.
+const wdth = Math.round(125 - (Math.min(4, Math.max(0, depth)) / 4) * 11)
 ---
 
 <div class="press-box">
-  <Tag id={id} class="display press" data-press data-wdth={wdth} style={`--wdth:${wdth};--fit:${fit};--cap:${cap}rem`}>
+  <Tag id={id} class="display press" data-press style={`--wdth:${wdth};--fit:${fit};--cap:${cap}rem`}>
     {
       lines.map((line) => (
         <span class="press-line">

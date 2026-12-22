@@ -6,7 +6,7 @@ const depth = sections.find((s) => s.id === 'season')!.depth[0]
 
 <section id="season" class="section season" aria-labelledby="season-title">
   <div class="wrap">
-    <PressTitle id="season-title" lines={season.title} depth={depth} fit={3.8} cap={7} />
+    <PressTitle id="season-title" lines={season.title} depth={depth} fit={5.85} cap={5} />
     <ol class="road">
       {
         season.stops.map((s) => (
@@ -88,11 +88,12 @@ const depth = sections.find((s) => s.id === 'season')!.depth[0]
   }
   .name {
     font-family: var(--font-display);
-    font-stretch: 78%;
-    font-weight: 780;
-    font-size: clamp(1.3rem, 1rem + 1vw, 1.75rem);
+    font-stretch: 116%;
+    font-weight: 700;
+    font-size: clamp(1.1rem, 0.9rem + 0.6vw, 1.4rem);
+    letter-spacing: 0.05em;
     text-transform: uppercase;
-    line-height: 1;
+    line-height: 1.15;
   }
   .when {
     margin-top: 0.4rem;
