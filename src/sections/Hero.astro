@@ -300,6 +300,13 @@ import { hero, sponsors } from '../content'
       font-size: 0.875rem;
       color: rgb(var(--fg-rgb) / 0.76); /* darker than --muted: the robots' shadow falls behind it */
       text-align: right;
+      /* Comes in after the robots have; without them there's nothing to caption. */
+      opacity: 0;
+      transition: opacity 0.6s ease;
+    }
+    .stage[data-ready='true'] .caption {
+      opacity: 1;
+      transition-delay: 1.2s;
     }
   }
   /* Short laptops: a little smaller, so the sponsors still make the first screen. */

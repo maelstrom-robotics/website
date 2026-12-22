@@ -46,7 +46,10 @@ export default function HeroStage() {
     }
   }, [host])
 
-  const onReady = useCallback(() => setReady(true), [])
+  const onReady = useCallback(() => {
+    setReady(true)
+    host.current?.closest<HTMLElement>('[data-hero-stage]')?.setAttribute('data-ready', 'true') // the caption waits for this
+  }, [host])
   return (
     <div ref={host} className="hero-gl" data-ready={ready}>
       <SceneBoundary fallback={null}>
