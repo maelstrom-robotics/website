@@ -19,7 +19,7 @@ const VIEWS: Record<string, [yaw: number, tilt: number]> = {
 /**
  * The ROV's CAD on a turntable. Drag it and it follows your finger, let go
  * and it coasts; or jump to a view. Loads when you scroll near, draws only
- * while it's on screen, and turns slowly by itself when left alone (not
+ * while it's on screen, and turns slowly by itself until you touch it (not
  * under reduced motion).
  */
 export default function RovViewer() {
@@ -32,8 +32,9 @@ export default function RovViewer() {
   const [view, setView] = useState<string | null>('corner')
 
   useEffect(() => {
-    table.drift = reduced ? 0 : 0.13
+    table.drift = reduced ? 0 : -0.11 // toward the open front and the gripper
     table.onTouched = () => setTouched(true)
+    table.onWander = () => setView(null) // no longer the corner view, so don't say it is
   }, [table, reduced])
 
   const go = (v: string) => {

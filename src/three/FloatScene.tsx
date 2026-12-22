@@ -56,6 +56,7 @@ function Float({ stop, parts, table, still }: Omit<FloatProps, 'frameloop' | 'sh
   const turn = useRef<THREE.Group>(null)
   const compiled = useCompiled(rig.root)
   const shown = useRef({ apart: -1, current: -1 })
+  const clock = useRef(0)
   // The camera is on springs, so a wheel's jumps come out as one move.
   const rail = useMemo(() => {
     const s = still ? APART : WHOLE
@@ -96,12 +97,15 @@ function Float({ stop, parts, table, still }: Omit<FloatProps, 'frameloop' | 'sh
       // Moving on: turn back to the angle this shot was planned at.
       if (shown.current.current >= 0 && table.touched) table.goTo(0, 0)
       shown.current.current = t.current
-      spotlight(rig, t.current && !still ? parts[t.current - 1] : null)
     }
+    spotlight(rig, t.current && !still ? parts[t.current - 1] : null, Math.sin(t.go * Math.PI))
     const lights = stepLight(rig, dt)
     const moving = table.update(dt)
 
-    g.rotation.y = rail.yaw.value + table.yaw
+    // Hanging in the water: a few degrees either way, every 15 s. It holds
+    // still in your hand, and never strays from the angle the shot needs.
+    if (!still && !table.dragging) clock.current += dt
+    g.rotation.y = rail.yaw.value + table.yaw + Math.sin(clock.current * 0.42) * 0.06
     const d = rail.back.value * table.zoom.value
     const p = rail.tilt.value + table.pitch.value
     camera.position.set(rail.x.value, rail.y.value + Math.sin(p) * d, rail.z.value + Math.cos(p) * d)

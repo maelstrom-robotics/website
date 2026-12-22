@@ -34,12 +34,11 @@ export default function FloatViewer() {
   const frameloop = useFrameloop(visible)
   const stop = useRef(0)
   const [touched, setTouched] = useState(false)
-  const table = useMemo(() => new Turntable({ yaw: 0, pitch: 0, minPitch: -0.5, maxPitch: 0.6, minZoom: 0.7, maxZoom: 1.5, drift: 0.05 }), [])
+  const table = useMemo(() => new Turntable({ yaw: 0, pitch: 0, minPitch: -0.5, maxPitch: 0.6, minZoom: 0.7, maxZoom: 1.5 }), [])
 
   useEffect(() => {
-    table.drift = tour ? 0.05 : 0
     table.onTouched = () => setTouched(true)
-  }, [table, tour])
+  }, [table])
 
   // Scroll → where the tour is → which words are showing.
   useEffect(() => {

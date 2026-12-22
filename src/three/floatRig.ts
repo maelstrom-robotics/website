@@ -154,10 +154,17 @@ export function applyExplode(rig: FloatRig, t: number) {
 
 /** How much light the other parts keep: enough to see where you are, not enough to compete. */
 const DIM = 0.12
-/** Put the light on one hotspot's parts and turn the rest down (null = all lit). Eased by `stepLight`. */
-export function spotlight(rig: FloatRig, id: string | null) {
-  const on = id ? new Set(HOTSPOT_PARTS[id] ?? []) : null
-  for (const [name, l] of rig.lit) l.spring.target = !on ? 1 : on.has(name) ? l.full : DIM
+/** …and on the way from one part to the next, when there's nothing to compete with. */
+const PASSING = 0.42
+/**
+ * Put the light on one hotspot's parts and turn the rest down (null = all
+ * lit). `between`: 0 stopped at a part, 1 halfway to the next. Eased by
+ * `stepLight`.
+ */
+export function spotlight(rig: FloatRig, id: string | null, between = 0) {
+  const on = id ? HOTSPOT_PARTS[id] : null
+  const rest = DIM + (PASSING - DIM) * between
+  for (const [name, l] of rig.lit) l.spring.target = !on ? 1 : on.includes(name) ? l.full : rest
 }
 /** Ease the lights along. True while any are still changing. */
 export function stepLight(rig: FloatRig, dt: number) {

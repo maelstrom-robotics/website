@@ -66,7 +66,7 @@ function Rov({ table, animate, onReady }: Omit<RovProps, 'frameloop'>) {
     const dt = Math.min(dtRaw, 0.05)
     const moving = table.update(dt)
     const a = arrive.step(dt)
-    g.rotation.y = table.yaw - a * 0.7
+    g.rotation.y = table.yaw + a * 0.7 // comes round the same way it then keeps turning
     g.position.y = a * 0.1
 
     // Whole robot in view whatever the stage's shape, turned to any corner.

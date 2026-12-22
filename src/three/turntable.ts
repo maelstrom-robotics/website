@@ -4,7 +4,8 @@ import { project, soften, Spring, Tracker } from '../lib/spring'
  * A turntable you can put your hands on. Drag and the surface stays under
  * your finger; let go and it keeps turning at the speed you gave it; catch
  * it at any point. Tilt and zoom give softly at their limits and spring
- * back. Left alone, it turns slowly by itself.
+ * back. It can turn slowly by itself until someone touches it; after that it
+ * stays where they put it.
  *
  * The object turns and the camera only tilts, so the studio lighting always
  * falls from the same side.
@@ -16,7 +17,7 @@ type Options = {
   maxPitch: number
   minZoom?: number
   maxZoom?: number
-  /** idle turning speed, radians per second (0 = stays put) */
+  /** turning speed until it's first touched, radians per second (0 = stays put) */
   drift?: number
 }
 
@@ -31,10 +32,12 @@ export class Turntable {
   dragging = false
   onChange?: () => void
   onTouched?: () => void
+  /** Its own slow turning has taken it well away from the angle it started at. */
+  onWander?: () => void
 
   private spin = 0
   private yawTo: Spring | null = null
-  private idle = 10
+  private wandered = false
   private o: Required<Options>
   private rawPitch = 0
   private rawZoom = 1
@@ -70,7 +73,6 @@ export class Turntable {
       this.rawZoom = this.zoom.value
       this.pinch = 0
       this.dragging = true
-      this.idle = 0
       this.track.clear()
       this.track.add(e.clientX, e.clientY)
       el.style.cursor = 'grabbing'
@@ -98,7 +100,6 @@ export class Turntable {
       this.rawPitch += dy * this.grip * 0.8
       this.pitch.jump(soften(this.rawPitch, this.o.minPitch, this.o.maxPitch))
       if (Math.abs(dx) + Math.abs(dy) > 2) this.touch()
-      this.idle = 0
       this.onChange?.()
     }
     const up = (e: PointerEvent) => {
@@ -107,7 +108,6 @@ export class Turntable {
       if (this.pointers.size) return
       this.dragging = false
       el.style.cursor = 'grab'
-      this.idle = 0
       const v = e.type === 'pointercancel' ? { x: 0, y: 0 } : this.track.velocity()
       this.spin = v.x * this.grip
       // Tilt: carry on to where that speed would take it, inside the limits.
@@ -157,7 +157,6 @@ export class Turntable {
     this.spin = 0
     this.pitch.damping = 1
     this.pitch.target = this.clampPitch(pitch)
-    this.idle = -4 // hold the view a while before drifting on
     this.touch()
     this.onChange?.()
   }
@@ -168,7 +167,6 @@ export class Turntable {
   zoomBy(k: number, response = 0.45) {
     this.zoom.response = response
     this.zoom.target = Math.min(this.o.maxZoom, Math.max(this.o.minZoom, this.zoom.target * k))
-    this.idle = Math.min(this.idle, 0)
     this.touch()
     this.onChange?.()
   }
@@ -182,11 +180,13 @@ export class Turntable {
         this.yaw = this.yawTo.step(dt)
         if (this.yawTo.resting(0.0005)) this.yawTo = null
       } else {
-        this.idle += dt
-        // Momentum runs down, then blends into the slow idle turn: never a restart.
-        const cruise = this.idle > 2.4 ? this.o.drift : 0
+        const cruise = this.touched ? 0 : this.o.drift
         this.spin += (cruise - this.spin) * (1 - Math.exp(-dt / (cruise ? 1.4 : 0.42)))
         this.yaw += this.spin * dt
+        if (cruise && !this.wandered && Math.abs(this.yaw - this.o.yaw) > 0.4) {
+          this.wandered = true
+          this.onWander?.()
+        }
       }
     }
     return this.dragging || !!this.yawTo || Math.abs(this.spin) > 0.0005 || !this.pitch.resting(0.0005) || !this.zoom.resting(0.0005)
