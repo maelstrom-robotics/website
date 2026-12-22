@@ -18,10 +18,9 @@
  *   [sponsor] StepperOnline's sponsorship email and the team, 2026-12-01:
  *           StepperOnline gives the team a 10% discount on its products
  *           (a discount, not donated parts). Kept general for now.
- *   [nepi]  the team, 2026-12-22: NEPI by Numurus is a sponsor and is
- *           providing a Jetson Orin. What those two things are comes from
- *           nepi.com and nvidia.com (read the same day). What the Jetson
- *           will do on the robots hasn't been said, so neither does the site.
+ *   [nepi]  the team, 2026-12-22: NEPI by Numurus is a sponsor. What they
+ *           are giving isn't confirmed yet, so the site doesn't say; it only
+ *           says what the company does, from nepi.com (read the same day).
  *   [team]  team email address, given by the team 2026-12-01
  *
  * Decisions from the 2026-11-30 interview: no simulator data, no member
@@ -99,10 +98,10 @@ type Sponsor = {
   domain: string
   /** `ground`: the logo's own background colour, for logos that only work on dark. */
   logo: { src: string; width: number; height: number; ground?: string }
-  /** What they give us. */
+  /** What they give us or, until that's confirmed, what they do. */
   support: string
-  /** What it's for, if that needs explaining. */
-  use?: string
+  /** More about it, if it needs explaining. */
+  more?: string
 }
 /** Sponsors: shown in the hero and at the top of the Sponsors section.
  *  Logos: drop the file in assets/sponsors/, run npm run sponsors. */
@@ -119,8 +118,8 @@ export const sponsors: Sponsor[] = [
     url: 'https://nepi.com/',
     domain: 'nepi.com',
     logo: { src: '/sponsors/nepi-by-numurus.webp', width: 1010, height: 378, ground: '#0e120b' },
-    support: 'NEPI by Numurus is providing our team with a Jetson Orin.', // [nepi]
-    use: 'That’s NVIDIA’s small AI computer for robots. NEPI is software that runs on it: it connects a robot’s sensors, runs AI on what they pick up, and lets the robot act on it.', // [nepi]
+    support: 'Numurus makes NEPI, a software platform for robots, drones and other smart machines.', // [nepi]
+    more: 'It connects their sensors, runs AI on the data and triggers what they do next. It’s already at work underwater, at sea and on working vessels.', // [nepi]
   },
 ]
 

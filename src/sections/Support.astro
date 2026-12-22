@@ -20,7 +20,7 @@ import { site, sponsors, support } from '../content'
             </a>
             <div class="sponsor-copy">
               <p class="gives">{s.support}</p>
-              {s.use && <p class="use">{s.use}</p>}
+              {s.more && <p class="more">{s.more}</p>}
               <a class="link" href={s.url} rel="noopener">
                 {s.domain}
               </a>
@@ -85,8 +85,8 @@ import { site, sponsors, support } from '../content'
   }
 
   /* One panel per sponsor, side by side where there's room: their logo in its
-     own colours (and on its own background, if it needs a dark one), then
-     what they do for us. */
+     own colours (and on its own background, if it needs a dark one), then a
+     few words about them. */
   .sponsors {
     list-style: none;
     margin: clamp(1.75rem, 3.5vw, 3rem) 0 0;
@@ -130,7 +130,7 @@ import { site, sponsors, support } from '../content'
     line-height: 1.36;
     text-wrap: balance;
   }
-  .use {
+  .more {
     margin-top: 0.7rem;
     font-size: 0.9375rem;
     color: var(--muted);
