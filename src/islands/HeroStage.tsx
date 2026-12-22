@@ -48,9 +48,9 @@ export default function HeroStage() {
         titleTop,
         titleBottom: titleTop + title.offsetHeight,
       }
-      // Right edge of the name: "MAELSTROM" is 5.45em wide at rest (worked out,
+      // Right edge of the name: "MAELSTROM" is 8.4em wide at rest (worked out,
       // not measured, because the name is still changing width as it arrives).
-      setNameRight(layout.current.copyLeft + parseFloat(getComputedStyle(title).fontSize) * 5.45)
+      setNameRight(layout.current.copyLeft + parseFloat(getComputedStyle(title).fontSize) * 8.4)
     }
     measure()
     const ro = new ResizeObserver(measure)

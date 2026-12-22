@@ -3,9 +3,10 @@
 @import 'tailwindcss' source('..');
 
 @theme {
-  --font-display: 'Archivo Variable', 'Arial Narrow', 'Helvetica Neue', sans-serif;
-  --font-body: 'Source Serif 4 Variable', 'Georgia', serif;
-  --font-mono: 'Martian Mono Variable', ui-monospace, 'Consolas', monospace;
+  /* One family, like the logo: wide for headings and labels (font-stretch
+     110–125%), normal width for reading text. */
+  --font-display: 'Nunito Sans Variable', 'Avenir Next', 'Segoe UI', sans-serif;
+  --font-body: var(--font-display);
 
   --ease-out-expo: cubic-bezier(0.16, 1, 0.3, 1);
 }
@@ -134,36 +135,27 @@ canvas {
 
 /* ---------- Type ---------- */
 
-/* Display caps. `--wdth` is the pressure: headings deeper on the page
-   end narrower. Archivo's width axis runs 62% (compressed) → 125%. */
+/* Display caps, set like the logo's lettering: wide, evenly spaced, medium
+   weight (its strokes measure ~620–650 on this font's scale). `--wdth` is
+   the pressure: headings deeper on the page end narrower. The font's width
+   axis stops at 125%. `--track` is the letter spacing. */
 .display {
-  --wdth: 72;
+  --wdth: 125;
   --squeeze: 0;
+  --track: 0.08em;
   font-family: var(--font-display);
   font-stretch: calc((var(--wdth) - var(--squeeze)) * 1%);
-  font-weight: 860;
+  font-weight: 650;
   text-transform: uppercase;
-  line-height: 0.88;
-  letter-spacing: -0.004em;
-  /* compressed widths shrink the space too; keep words apart */
-  word-spacing: 0.08em;
+  line-height: 1.06;
+  letter-spacing: var(--track);
   font-kerning: normal;
 }
 
-/* Thin, wide caps — Pagani's restraint, the other end of the same axis.
-   Used only for part names on the 3D arc and the wordmark. */
-.wide-caps {
-  font-family: var(--font-display);
-  font-stretch: 125%;
-  font-weight: 300;
-  text-transform: uppercase;
-  letter-spacing: 0.14em;
-}
-
-/* Instrument readings only. */
+/* Instrument readings: every digit the same width, so they don't jitter. */
 .readout {
-  font-family: var(--font-mono);
-  font-weight: 400;
+  font-family: var(--font-display);
+  font-weight: 500;
   font-variant-numeric: tabular-nums;
   letter-spacing: 0;
 }
@@ -190,11 +182,11 @@ canvas {
   min-height: 3rem;
   padding: 0.8rem 1.55rem;
   font-family: var(--font-display);
-  font-stretch: 100%;
-  font-weight: 650;
-  font-size: 1rem;
+  font-stretch: 115%;
+  font-weight: 700;
+  font-size: 0.95rem;
   line-height: 1.1;
-  letter-spacing: 0.01em;
+  letter-spacing: 0.02em;
   text-decoration: none;
   border: 0;
   border-radius: 0;

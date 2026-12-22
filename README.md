@@ -12,6 +12,10 @@ and 4.0 m at the bottom, ticked every 0.5 m with the 1.67–2.33 m hold band,
 the real numbers from MATE's float mission. Headings get narrower the deeper
 they sit, like they're under pressure.
 
+**The type matches the logo.** The whole site is set in one free font, Nunito Sans,
+which was the closest match to the logo's lettering out of about 1,000 Google Fonts
+(compared letter by letter). Headings use its widest setting, spaced out like the logo.
+
 ## Run it
 
 ```
@@ -38,7 +42,7 @@ inline scripts. Change both if you add anything served from another domain.
 |---|---|
 | Every word on the page | `src/content.ts`, with each claim tagged by its source |
 | Team email (contact form + footer) | `contactEmail` in `src/content.ts`. Emptying it switches the form off; the Sponsors section then points to GitHub |
-| Add a sponsor | Put their logo file (PNG, JPG, WebP or SVG) in `assets/sponsors/`, run `npm run sponsors`, then add them to `sponsors` in `src/content.ts`. They appear in the hero ("Sponsored by") and at the top of the Sponsors section |
+| Add a sponsor | Put their logo file (PNG, JPG, WebP or SVG) in `assets/sponsors/`, run `npm run sponsors`, then add them to `sponsors` in `src/content.ts`. They appear in the hero (the "Sponsored by" frame, which makes room for more logos) and at the top of the Sponsors section |
 | Colours, type, buttons | `src/styles/global.css` (tokens at the top: `paper` is the white half, `ink` the black half) |
 | Where white turns to black | the two `.half` wrappers in `src/pages/index.astro`; the waterline between them is `src/components/Waterline.astro` |
 | Sections | `src/sections/*.astro`, in page order in `src/pages/index.astro` |

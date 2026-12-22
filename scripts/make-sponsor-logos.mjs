@@ -3,7 +3,7 @@
  *
  * Every image in assets/sponsors/ (png, jpg, webp or svg, as the sponsor
  * supplies it) becomes public/sponsors/<name>.webp: transparent margins
- * trimmed, at most 720 px wide, never upscaled, colours untouched.
+ * trimmed, at most 1200 px wide (sharp on retina screens), never upscaled, colours untouched.
  * "<name>" is the file name minus any "-logo" suffix, e.g.
  * assets/sponsors/stepperonline-logo.png → public/sponsors/stepperonline.webp.
  * Then list the sponsor in `sponsors` in src/content.ts.
@@ -24,7 +24,7 @@ for (const file of fs.readdirSync(SRC).filter((f) => /\.(png|jpe?g|webp|svg)$/i.
   const img = sharp(path.join(SRC, file), { density: 300 }).trim({ threshold: 4 })
   const { width } = await img.clone().toBuffer({ resolveWithObject: true }).then((r) => r.info)
   await img
-    .resize({ width: Math.min(720, width), withoutEnlargement: true })
+    .resize({ width: Math.min(1200, width), withoutEnlargement: true })
     .webp({ quality: 92, alphaQuality: 100, effort: 6 })
     .toFile(out)
   const meta = await sharp(out).metadata()

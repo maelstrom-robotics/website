@@ -7,7 +7,7 @@ const depth = sections.find((s) => s.id === 'crews')!.depth[0]
 <section id="crews" class="section crews" aria-labelledby="crews-title">
   <div class="wrap">
     <div class="head">
-      <PressTitle id="crews-title" lines={crews.title} depth={depth} fit={4.6} cap={7} />
+      <PressTitle id="crews-title" lines={crews.title} depth={depth} fit={7.5} cap={5} />
       <p class="lede lead">{crews.lead}</p>
     </div>
 
@@ -87,11 +87,12 @@ const depth = sections.find((s) => s.id === 'crews')!.depth[0]
   }
   .name {
     font-family: var(--font-display);
-    font-stretch: 72%;
-    font-weight: 800;
-    font-size: clamp(1.5rem, 1.2rem + 1vw, 1.9rem);
+    font-stretch: 114%;
+    font-weight: 700;
+    font-size: clamp(1.2rem, 1.1rem + 0.3vw, 1.4rem);
+    letter-spacing: 0.05em;
     text-transform: uppercase;
-    line-height: 0.95;
+    line-height: 1.15;
     margin: 0;
   }
   .line {
@@ -138,11 +139,12 @@ const depth = sections.find((s) => s.id === 'crews')!.depth[0]
   }
   .join-title {
     font-family: var(--font-display);
-    font-stretch: 70%;
-    font-weight: 850;
-    font-size: clamp(2rem, 1.4rem + 2.2vw, 3.2rem);
+    font-stretch: 112%;
+    font-weight: 700;
+    font-size: clamp(1.6rem, 1.3rem + 1.2vw, 2.3rem);
+    letter-spacing: 0.06em;
     text-transform: uppercase;
-    line-height: 0.92;
+    line-height: 1.1;
     margin: 0;
   }
   .join-lead {

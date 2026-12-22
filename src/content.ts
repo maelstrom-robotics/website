@@ -24,6 +24,8 @@
  * names, sponsors first. 2026-12-01: sponsors shown high on the page
  * (hero + right after "Who we are"), not at the bottom. 2026-12-04: the
  * ROV gets its own section again (with a nav link), right after Sponsors.
+ * 2026-12-22: the main buttons say "Contact us" (were "Become a sponsor")
+ * and go straight to the form.
  * If a fact changes, change it here — the page has no other copy.
  */
 
@@ -49,7 +51,7 @@ export const nav = {
     { label: 'Season', href: '#season' },
     { label: 'Crews', href: '#crews' },
   ],
-  cta: { label: 'Become a sponsor', href: '#partner' },
+  cta: { label: 'Contact us', href: '#contact' },
 }
 
 /**
@@ -79,7 +81,7 @@ export const hero = {
   title: ['Maelstrom', 'Robotics'],
   lead: 'A rookie underwater robotics team at The Quarry Lane School in the Bay Area.', // [org] [brief]
   body: 'This season we’re building our first ROV and a float that dives on its own, for the 2027 MATE ROV Competition.', // [org] [old]
-  primary: { label: 'Become a sponsor', href: '#partner' },
+  primary: { label: 'Contact us', href: '#contact' },
   secondary: { label: 'Join the team', href: '#crews' },
   caption: 'Our float and ROV, straight from the CAD', // [cad] [rov]
   hint: 'Move your cursor to stir the water',
@@ -94,7 +96,7 @@ export const sponsors = [
     name: 'StepperOnline',
     url: 'https://www.omc-stepperonline.com/',
     domain: 'omc-stepperonline.com',
-    logo: { src: '/sponsors/stepperonline.webp', width: 720, height: 124 },
+    logo: { src: '/sponsors/stepperonline.webp', width: 1152, height: 199 },
     support: 'StepperOnline gives our team a 10% discount on its products.', // [sponsor]
   },
 ]
@@ -287,7 +289,7 @@ export const support = {
   }, // [old]; "build log updates" dropped — this site has no build log
   welcome: 'Companies, families and local businesses are all welcome, and every amount helps.', // [old]
   contact: {
-    title: 'Be our next partner', // [old] said "first"; StepperOnline came on board 2026-12-01
+    title: 'Contact us', // where every "Contact us" button lands
     offline: `Talk to any Maelstrom member at ${site.school} and we’ll get back to you fast.`, // [old]
     githubLabel: 'See our code on GitHub',
     form: {

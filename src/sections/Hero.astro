@@ -11,7 +11,7 @@ import { hero, sponsors } from '../content'
   <HeroStage client:only="react" />
 
   <div class="wrap copy">
-    <h1 id="hero-title" class="display title" data-hero-title style="--wdth:74">
+    <h1 id="hero-title" class="display title" data-hero-title>
       {
         hero.title.map((line) => (
           <span class="line">
@@ -23,24 +23,26 @@ import { hero, sponsors } from '../content'
     <div class="sub" data-hero-sub>
       <p class="lede">{hero.lead}</p>
       <p class="body">{hero.body}</p>
-      <div class="cta-row">
       <div class="actions">
         <a class="btn btn-solid" href={hero.primary.href} data-scroll data-magnetic>{hero.primary.label}</a>
         <a class="btn btn-line" href={hero.secondary.href} data-scroll data-magnetic>{hero.secondary.label}</a>
       </div>
       {
         sponsors.length > 0 && (
-          <p class="sponsored">
-            <span class="sponsored-label">{hero.sponsorLabel}</span>
-            {sponsors.map((s) => (
-              <a class="sponsored-plate" href={s.url} rel="noopener">
-                <img src={s.logo.src} alt={s.name} width={s.logo.width} height={s.logo.height} decoding="async" />
-              </a>
-            ))}
-          </p>
+          <div class="sponsored">
+            <p class="sponsored-label" id="sponsored-label">{hero.sponsorLabel}</p>
+            <ul class="sponsored-list" aria-labelledby="sponsored-label">
+              {sponsors.map((s) => (
+                <li>
+                  <a class="sponsored-logo" href={s.url} rel="noopener">
+                    <img src={s.logo.src} alt={s.name} width={s.logo.width} height={s.logo.height} decoding="async" />
+                  </a>
+                </li>
+              ))}
+            </ul>
+          </div>
         )
       }
-      </div>
     </div>
   </div>
 
@@ -108,17 +110,17 @@ import { hero, sponsors } from '../content'
     padding-bottom: clamp(3rem, 8vh, 6.5rem);
     container-type: inline-size;
   }
-  /* "MAELSTROM" is 5.45em wide at this width (measured): fill the column,
+  /* "MAELSTROM" is 8.5em wide as set here (measured): fill the column,
      never overflow it, and stay clear of the float on wide screens. */
   .title {
-    font-size: min(10rem, calc(98cqi / 5.6));
+    font-size: min(7.5rem, calc(98cqi / 8.5));
     margin: 0;
   }
   /* Landscape screens: the float stands to the right, so the name stays
      within ~60% of the width. */
-  @media (min-width: 1024px) and (min-aspect-ratio: 1/1) {
+  @media (min-width: 768px) and (min-aspect-ratio: 1/1) {
     .title {
-      font-size: min(10rem, calc(98cqi / 5.6), 10.2vw);
+      font-size: min(7.5rem, calc(98cqi / 8.5), 6.6vw);
     }
   }
   .line {
@@ -139,21 +141,13 @@ import { hero, sponsors } from '../content'
     color: var(--fg);
     max-width: 34rem;
   }
-  /* Buttons and the sponsor credit: stacked, or one line where it fits
-     (wide screens), so the credit doesn't push the name up. */
-  .cta-row {
-    margin-top: 1.75rem;
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    gap: 1.1rem 2rem;
-  }
   .body {
     margin-top: 0.75rem;
     color: var(--muted);
     max-width: 44ch;
   }
   .actions {
+    margin-top: 1.75rem;
     display: flex;
     flex-wrap: wrap;
     gap: 0.9rem;
@@ -180,48 +174,70 @@ import { hero, sponsors } from '../content'
     }
   }
 
-  /* Sponsor credit, in the first screen, in the sponsor's own colours. */
+  /* Sponsors, in the first screen, in their own colours. Framed the way our
+     logo is: a square frame with the words cutting through its line. More
+     sponsors share the frame and wrap onto new rows. */
   .sponsored {
+    position: relative;
+    margin-top: 2.25rem;
+    max-width: 34rem;
+    padding: 1.6rem 1.25rem 1.35rem;
+    background: var(--bg);
+    box-shadow: inset 0 0 0 2px var(--fg);
+  }
+  .sponsored-label {
+    position: absolute;
+    left: 1rem;
+    top: 1px; /* centred on the 2px line */
+    transform: translateY(-50%);
+    padding-inline: 0.6rem;
+    background: var(--bg);
+    font-family: var(--font-display);
+    font-stretch: 115%;
+    font-weight: 700;
+    font-size: 0.95rem;
+    line-height: 1.2;
+  }
+  .sponsored-list {
+    list-style: none;
+    margin: 0;
+    padding: 0;
     display: flex;
     flex-wrap: wrap;
     align-items: center;
-    gap: 0.5rem 0.85rem;
+    justify-content: center;
+    gap: 1rem 2rem;
   }
-  .sponsored-label {
-    font-family: var(--font-display);
-    font-weight: 500;
-    font-size: 0.85rem;
-    color: var(--muted);
+  .sponsored-list li {
+    flex: 1 1 13rem;
+    max-width: 28rem;
   }
-  .sponsored-plate {
-    display: inline-grid;
-    place-items: center;
+  .sponsored-logo {
+    display: grid;
+    align-items: center;
     min-height: 44px;
-    padding: 0.45rem 0.75rem;
-    background: var(--bg);
-    box-shadow: inset 0 0 0 1px rgb(var(--fg-rgb) / 0.3);
-    transition: box-shadow 0.2s ease;
   }
-  .sponsored-plate:hover {
-    box-shadow: inset 0 0 0 2px var(--fg);
+  .sponsored-logo img {
+    width: 100%;
+    height: auto;
   }
-  .sponsored-plate img {
-    width: auto;
-    height: 1.65rem;
+  .sponsored:has(a:hover) {
+    box-shadow: inset 0 0 0 4px var(--fg);
   }
-  /* From 1280px the credit fits on the buttons' line (measured: 359 + 24
-     + 260 px inside 656), so it doesn't push the name up; below that it
-     stacks (on one line it would run into the float's caption). Kept
-     after the base rules above so it wins. */
+  /* Small laptops: narrower, so the frame stays clear of the float's caption. */
+  @media (min-width: 1024px) and (max-width: 1279px) {
+    .sponsored {
+      max-width: 29.5rem;
+    }
+  }
+  /* Wide screens: longer text lines, so the name keeps its height. */
   @media (min-width: 1280px) {
     .sub {
       max-width: 41rem;
     }
-    .cta-row {
-      gap: 1.1rem 1.5rem;
-    }
-    .sponsored-plate img {
-      height: 1.45rem;
+    .lede,
+    .body {
+      max-width: none;
     }
   }
 
@@ -289,15 +305,16 @@ import { hero, sponsors } from '../content'
   if (title && !prefersReducedMotion()) {
     const inners = title.querySelectorAll<HTMLElement>('.inner')
     const subs = document.querySelectorAll<HTMLElement>('[data-hero-sub]')
-    // The dive begins: the name drops in wide and light, then compresses.
+    // The dive begins: the name drops in spread out and light, then its
+    // letters press together to the logo's spacing.
     gsap
       .timeline({ delay: 0.05 })
       .from(inners, { yPercent: 112, duration: 1.05, ease: 'expo.out', stagger: 0.12 })
-      .fromTo(title, { '--wdth': 112, fontWeight: 300 }, { '--wdth': 74, fontWeight: 860, duration: 1.5, ease: 'expo.out' }, 0.1)
+      .fromTo(title, { '--track': '0.3em', fontWeight: 300 }, { '--track': '0.08em', fontWeight: 650, duration: 1.5, ease: 'expo.out' }, 0.1)
       .from(subs, { autoAlpha: 0, y: 18, duration: 0.9, ease: 'power3.out', stagger: 0.08 }, 0.55)
 
     // Leaving the surface: the name keeps compressing as you descend.
-    // (--squeeze is separate from --wdth so it never fights the intro.)
+    // (--squeeze is separate from --track so it never fights the intro.)
     gsap.to(title, {
       '--squeeze': 12,
       yPercent: -18,

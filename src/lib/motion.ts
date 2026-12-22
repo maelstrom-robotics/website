@@ -36,7 +36,7 @@ export function scrollToTarget(target: string | number) {
   const el = document.querySelector<HTMLElement>(target)
   if (!el) return
   if (lenis) lenis.scrollTo(el, { offset: -64 })
-  else el.scrollIntoView({ behavior: reduced ? 'auto' : 'smooth' })
+  else window.scrollTo({ top: el.getBoundingClientRect().top + window.scrollY - 64, behavior: reduced ? 'auto' : 'smooth' })
   // Move focus for keyboard and screen-reader users without a second jump.
   if (!el.hasAttribute('tabindex')) el.setAttribute('tabindex', '-1')
   el.focus({ preventScroll: true })

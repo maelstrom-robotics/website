@@ -9,7 +9,7 @@ const depth = sections.find((s) => s.id === 'float')!.depth[0]
   <div class="track" data-float-track>
     <div class="pin">
       <div class="copy">
-        <PressTitle id="float-title" lines={float.title} depth={depth} fit={4.95} cap={7.25} />
+        <PressTitle id="float-title" lines={float.title} depth={depth} fit={7.1} cap={5} />
         <p class="lead">{float.lead}</p>
         <dl class="specs">
           {
@@ -119,17 +119,16 @@ const depth = sections.find((s) => s.id === 'float')!.depth[0]
   }
   .value {
     font-family: var(--font-display);
-    font-stretch: 76%;
-    font-weight: 820;
-    font-size: clamp(1.9rem, 1.5rem + 1.2vw, 2.6rem);
-    line-height: 1;
+    font-stretch: 116%;
+    font-weight: 700;
+    font-size: clamp(1.6rem, 1.3rem + 0.9vw, 2.1rem);
+    line-height: 1.1;
     text-transform: uppercase;
     font-variant-numeric: tabular-nums;
   }
   .unit {
     font-size: 0.55em;
     font-weight: 650;
-    font-stretch: 90%;
     text-transform: none;
   }
   .spec-note {
@@ -314,14 +313,14 @@ const depth = sections.find((s) => s.id === 'float')!.depth[0]
     .part-name {
       font-family: var(--font-display);
       font-stretch: 125%;
-      font-weight: 300;
+      font-weight: 500;
       font-size: 0.72rem;
-      letter-spacing: 0.16em;
+      letter-spacing: 0.12em;
       text-transform: uppercase;
       color: var(--fg);
     }
     .part[data-current='true'] .part-name {
-      font-weight: 500;
+      font-weight: 800;
     }
     /* On the arc, descriptions live in the readout panel instead. */
     [data-live='true'] .part-body {
@@ -386,7 +385,7 @@ const depth = sections.find((s) => s.id === 'float')!.depth[0]
       width: 12.5rem;
     }
     .part-name {
-      letter-spacing: 0.1em;
+      letter-spacing: 0.06em;
     }
   }
 </style>
