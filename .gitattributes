@@ -2,6 +2,7 @@
 # Keep CAD source and binary assets byte-exact.
 *.step -text
 *.stp -text
+*.obj -text
 *.glb binary
 *.wasm binary
 *.png binary
