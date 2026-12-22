@@ -2,45 +2,75 @@
    (assets/Float.obj) that would stall Tailwind's native content scanner. */
 @import 'tailwindcss' source('..');
 
-@theme {
-  /* One family, like the logo: wide for headings and labels (font-stretch
-     110–125%), normal width for reading text. */
-  --font-display: 'Nunito Sans Variable', 'Avenir Next', 'Segoe UI', sans-serif;
-  --font-body: var(--font-display);
-
-  --ease-out-expo: cubic-bezier(0.16, 1, 0.3, 1);
-}
-
 /* ---------- Colour: black and white, like the logo ----------
    Two tones. The top half of the page (the surface) is `paper`: black on
    white. Below the waterline everything is `ink`: white on black. Every
    colour on the page comes from these variables, so a component works in
-   either half. The two greys are exact opposites of each other, which lets
-   the depth gauge flip itself as it crosses the waterline (it's drawn with
-   a "difference" blend). Contrast: black/white 21:1, #595959 on white
-   7.0:1, #a6a6a6 on black 8.6:1. */
+   either half. `--surface` is the one step away from the page that panels
+   sit on. Contrast: black/white 21:1; muted grey on the page 7.0:1 and
+   8.6:1, on a surface 6.4:1 and 7.6:1. */
 :root,
 [data-tone='paper'] {
   --fg: #000000;
   --bg: #ffffff;
   --muted: #595959;
+  --surface: #f4f4f4;
+  --raised: #ffffff;
   --fg-rgb: 0 0 0;
   --bg-rgb: 255 255 255;
-  --hair: rgb(0 0 0 / 0.22); /* decorative lines only */
+  --hair: rgb(0 0 0 / 0.14); /* decorative lines only */
+  --edge: #8a8a8a; /* lines that mark a control: 3.4:1 */
   color-scheme: light;
 }
 [data-tone='ink'] {
   --fg: #ffffff;
   --bg: #000000;
   --muted: #a6a6a6;
+  --surface: #121212;
+  --raised: #1d1d1d;
   --fg-rgb: 255 255 255;
   --bg-rgb: 0 0 0;
-  --hair: rgb(255 255 255 / 0.28);
+  --hair: rgb(255 255 255 / 0.18);
+  --edge: #7c7c7c;
   color-scheme: dark;
+}
+@media (prefers-contrast: more) {
+  :root,
+  [data-tone='paper'] {
+    --muted: #333333;
+    --hair: rgb(0 0 0 / 0.6);
+    --edge: #000000;
+  }
+  [data-tone='ink'] {
+    --muted: #d9d9d9;
+    --hair: rgb(255 255 255 / 0.6);
+    --edge: #ffffff;
+  }
 }
 .half {
   color: var(--fg);
   background: var(--bg);
+}
+
+/* ---------- Type, space, motion ---------- */
+:root {
+  /* One family, like the logo. Wide for the logo's voice (headings, small
+     labels), normal width for anything you read. */
+  --font: 'Nunito Sans Variable', 'Avenir Next', 'Segoe UI', sans-serif;
+
+  /* The big sizes. Letters look further apart as they grow, so spacing
+     tightens with size: +0.1em on the smallest caps, below 0 on statements. */
+  --size-statement: clamp(1.625rem, 1.2rem + 1.75vw, 2.75rem);
+  --size-lead: clamp(1.125rem, 1.06rem + 0.3vw, 1.3125rem);
+
+  --gutter: clamp(1.25rem, 0.6rem + 2.8vw, 3rem);
+  --page: 78rem;
+  --rest: clamp(5.5rem, 3.75rem + 6vw, 9.5rem); /* space between sections: half below one, half above the next */
+  --round: clamp(1.25rem, 1rem + 0.9vw, 1.875rem); /* corners of the big panels */
+
+  /* Springs, sampled for CSS. --spring settles without overshoot (what
+     nearly everything uses); --toss overshoots a touch. */
+  --spring: linear(0, 0.064, 0.1978, 0.3474, 0.4871, 0.6068, 0.7042, 0.7808, 0.8396, 0.8839, 0.9168, 0.941, 0.9586, 0.9713, 0.9805, 0.987, 0.9916, 0.9949, 0.9972, 0.9989, 1);
 }
 
 /* ---------- Base ---------- */
@@ -49,7 +79,6 @@ html {
   background: var(--bg); /* follows the half you're in (Nav.astro sets data-tone) */
   -webkit-text-size-adjust: 100%;
 }
-
 html.lenis,
 html.lenis body {
   height: auto;
@@ -66,32 +95,40 @@ html.lenis body {
 
 body {
   margin: 0;
-  font-family: var(--font-body);
+  font-family: var(--font);
   font-size: 1.0625rem;
-  line-height: 1.65;
+  line-height: 1.55;
   color: var(--fg);
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
   text-rendering: optimizeLegibility;
-  font-optical-sizing: auto;
   overflow-x: clip;
+  -webkit-tap-highlight-color: transparent;
 }
-@media (min-width: 768px) {
-  body {
-    font-size: 1.125rem;
-  }
-}
-
 ::selection {
   background: var(--fg);
   color: var(--bg);
 }
-
 img,
 svg,
 canvas {
   display: block;
   max-width: 100%;
+}
+p,
+h1,
+h2,
+h3,
+h4 {
+  margin: 0;
+}
+h2,
+h3,
+.statement {
+  text-wrap: balance;
+}
+p {
+  text-wrap: pretty;
 }
 
 /* Visible keyboard focus everywhere */
@@ -99,28 +136,32 @@ canvas {
   outline: 2px solid var(--fg);
   outline-offset: 3px;
 }
+/* Sections take focus when a link leads to them, so the next Tab carries on
+   from there. They aren't controls, so they don't get a ring. */
+[tabindex='-1']:focus {
+  outline: none;
+}
 
-/* Skip link — plain transform (Tailwind v4 translate-* utilities set the
-   `translate` property, which fought the old site's transform). */
+/* Plain transform: Tailwind v4's translate-* utilities set the `translate`
+   property, which fought this one. */
 .skip-link {
   position: fixed;
   top: 0.75rem;
   left: 0.75rem;
   z-index: 100;
-  padding: 0.75rem 1.1rem;
+  padding: 0.75rem 1.25rem;
+  border-radius: 999px;
   background: var(--fg);
   color: var(--bg);
-  font-family: var(--font-display);
   font-weight: 700;
   text-decoration: none;
   transform: translateY(-200%);
-  transition: transform 0.2s var(--ease-out-expo);
+  transition: transform 0.3s var(--spring);
 }
 .skip-link:focus,
 .skip-link:focus-visible {
   transform: none;
 }
-
 .sr-only {
   position: absolute;
   width: 1px;
@@ -135,112 +176,258 @@ canvas {
 
 /* ---------- Type ---------- */
 
-/* Display caps, set like the logo's lettering: wide, evenly spaced, medium
-   weight (its strokes measure ~620–650 on this font's scale). `--wdth` is
-   the pressure: headings deeper on the page end narrower. The font's width
-   axis stops at 125%. `--track` is the letter spacing. */
+/* The logo's lettering: wide caps, even spacing, its own stroke weight
+   (~620–650 on this font's scale). `--wdth` is the pressure: headings
+   deeper on the page sit a little narrower (PressTitle.astro). */
 .display {
   --wdth: 125;
-  --squeeze: 0;
-  --track: 0.08em;
-  font-family: var(--font-display);
-  font-stretch: calc((var(--wdth) - var(--squeeze)) * 1%);
-  font-weight: 650;
+  font-stretch: calc(var(--wdth) * 1%);
+  font-weight: 660;
   text-transform: uppercase;
-  line-height: 1.06;
-  letter-spacing: var(--track);
-  font-kerning: normal;
+  line-height: 1.04;
+  letter-spacing: 0.03em;
+}
+/* What a section has to say, in one line you can't miss. */
+.statement {
+  font-size: var(--size-statement);
+  font-weight: 640;
+  line-height: 1.16;
+  letter-spacing: -0.014em;
+}
+/* The sentence or two under it. */
+.lead {
+  font-size: var(--size-lead);
+  line-height: 1.5;
+  color: var(--muted);
+}
+/* Names of things: tasks, crews, stops. The logo's voice, smaller. */
+.name {
+  font-stretch: 120%;
+  font-weight: 720;
+  text-transform: uppercase;
+  line-height: 1.15;
+  letter-spacing: 0.045em;
+}
+/* Small headings over lists and figures. */
+.label {
+  font-size: 1rem;
+  font-weight: 720;
+  line-height: 1.3;
+}
+.note {
+  font-size: 0.9375rem;
+  color: var(--muted);
 }
 
-/* Instrument readings: every digit the same width, so they don't jitter. */
-.readout {
-  font-family: var(--font-display);
-  font-weight: 500;
-  font-variant-numeric: tabular-nums;
-  letter-spacing: 0;
+/* ---------- Layout ---------- */
+
+.wrap {
+  width: 100%;
+  max-width: calc(var(--page) + var(--gutter) * 2);
+  margin-inline: auto;
+  padding-inline: var(--gutter);
+}
+.section {
+  position: relative;
+  padding-block: calc(var(--rest) / 2);
+  scroll-margin-top: 3.5rem; /* links land with the heading clear of the menu bar */
+}
+/* A panel: the one step off the page. Corners are continuous (squircles)
+   where the browser can draw them. */
+.panel {
+  background: var(--surface);
+  border-radius: var(--round);
+  corner-shape: squircle;
+}
+@supports (corner-shape: squircle) {
+  .panel {
+    border-radius: calc(var(--round) * 1.5);
+  }
 }
 
-.lede {
-  font-size: clamp(1.25rem, 1.05rem + 0.8vw, 1.6rem);
-  line-height: 1.45;
-  font-weight: 400;
-}
+/* ---------- Things you press ----------
+   They answer on the way down, not on release. */
 
-.measure {
-  max-width: 62ch;
-}
-
-/* ---------- Buttons ---------- */
-
-/* Square corners, like the logo's frame. Primary is a solid block,
-   secondary the same block in outline; on hover each becomes the other. */
 .btn {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  gap: 0.6rem;
-  min-height: 3rem;
-  padding: 0.8rem 1.55rem;
-  font-family: var(--font-display);
-  font-stretch: 115%;
+  min-height: 3.125rem;
+  padding: 0.75rem 1.65rem;
+  font-family: inherit;
+  font-stretch: 108%;
   font-weight: 700;
-  font-size: 0.95rem;
+  font-size: 1rem;
   line-height: 1.1;
-  letter-spacing: 0.02em;
   text-decoration: none;
+  white-space: nowrap;
   border: 0;
-  border-radius: 0;
-  box-shadow: inset 0 0 0 2px var(--fg);
+  border-radius: 999px;
   cursor: pointer;
-  transition: color 0.2s ease, background-color 0.2s ease;
   touch-action: manipulation;
+  transition: transform 0.45s var(--spring), background-color 0.2s ease, color 0.2s ease;
 }
-.btn-solid,
-.btn-line:hover {
+.btn:active {
+  transform: scale(0.96);
+  transition-duration: 0.09s, 0.09s, 0.09s;
+}
+.btn-solid {
   color: var(--bg);
   background: var(--fg);
 }
-.btn-line,
-.btn-solid:hover {
+.btn-quiet {
   color: var(--fg);
-  background: var(--bg);
+  background: rgb(var(--fg-rgb) / 0.075);
+}
+@media (hover: hover) {
+  .btn-solid:hover {
+    background: rgb(var(--fg-rgb) / 0.8);
+  }
+  .btn-quiet:hover {
+    background: rgb(var(--fg-rgb) / 0.13);
+  }
 }
 
-/* A point on a chart, list or gauge. */
-.point {
-  --size: 0.6rem;
+/* A text link that stands on its own line. */
+.link {
   display: inline-block;
-  width: var(--size);
-  height: var(--size);
-  border-radius: 50%;
-  background: currentColor;
-  flex: none;
+  padding-block: 0.6rem;
+  font-weight: 700;
+  color: var(--fg);
+  text-decoration: underline;
+  text-decoration-thickness: 1.5px;
+  text-decoration-color: rgb(var(--fg-rgb) / 0.35);
+  text-underline-offset: 0.35em;
+  transition: text-decoration-color 0.2s ease, opacity 0.12s ease;
+}
+.link:hover {
+  text-decoration-color: var(--fg);
+}
+.link:active {
+  opacity: 0.55;
 }
 
-/* Section rhythm. Sections sit above the fixed marine-snow layer. */
-.section {
+/* Segmented control (components/Segmented.tsx) */
+.seg {
   position: relative;
-  z-index: 1;
-  padding-block: clamp(4.5rem, 3rem + 6vw, 8.5rem);
+  display: inline-flex;
+  padding: 3px;
+  border-radius: 999px;
+  background: rgb(var(--fg-rgb) / 0.075);
+}
+.seg-item {
+  position: relative;
+  display: grid;
+  place-items: center;
+  min-height: 2.75rem;
+  padding-inline: 1.15rem;
+  border-radius: 999px;
+  font-size: 0.9375rem;
+  font-weight: 700;
+  line-height: 1.1;
+  white-space: nowrap;
+  cursor: pointer;
+  touch-action: manipulation;
+  user-select: none;
+  transition: transform 0.4s var(--spring), opacity 0.15s ease;
+}
+.seg label.seg-item:active {
+  opacity: 0.55;
+  transition-duration: 0.09s, 0.05s;
+}
+.seg input {
+  position: absolute;
+  inset: 0;
+  margin: 0;
+  opacity: 0;
+  cursor: inherit;
+}
+.seg-item:has(:focus-visible) {
+  outline: 2px solid var(--fg);
+  outline-offset: 3px;
+}
+.seg-on {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  padding: 3px;
+  border-radius: 999px;
+  background: var(--fg);
+  color: var(--bg);
+  pointer-events: none;
+  transition: clip-path 0.5s var(--spring), opacity 0.25s ease;
 }
 
-/* Content column, offset from the depth gauge on wide screens */
-.wrap {
-  width: 100%;
-  max-width: 82rem;
-  margin-inline: auto;
-  padding-inline: 1.25rem;
+/* ---------- 3D views ---------- */
+
+.viewer {
+  position: absolute;
+  inset: 0;
 }
-@media (min-width: 640px) {
-  .wrap {
-    padding-inline: 2rem;
+.viewer-gl {
+  position: absolute;
+  inset: 0;
+  border-radius: var(--round);
+}
+.viewer-gl:focus-visible {
+  outline-offset: -6px;
+}
+.viewer-msg {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  color: var(--muted);
+}
+.viewer-hint {
+  font-size: 0.9375rem;
+  color: var(--muted);
+  transition: opacity 0.4s ease;
+}
+.viewer-hint[data-off='true'] {
+  opacity: 0;
+}
+.zoom {
+  display: inline-flex;
+  padding: 3px;
+  border-radius: 999px;
+  background: rgb(var(--fg-rgb) / 0.075);
+}
+.zoom button {
+  display: grid;
+  place-items: center;
+  width: 2.75rem;
+  height: 2.75rem;
+  color: var(--fg);
+  background: none;
+  border: 0;
+  border-radius: 999px;
+  cursor: pointer;
+  touch-action: manipulation;
+  transition: transform 0.4s var(--spring), background-color 0.2s ease;
+}
+.zoom button:active {
+  transform: scale(0.88);
+  background: rgb(var(--fg-rgb) / 0.12);
+  transition-duration: 0.09s;
+}
+@media (hover: hover) {
+  .zoom button:hover {
+    background: rgb(var(--fg-rgb) / 0.09);
   }
 }
-@media (min-width: 1024px) {
-  .wrap {
-    padding-left: 9.5rem; /* room for the depth gauge */
-    padding-right: 3rem;
-  }
+
+/* ---------- Arriving ----------
+   The page is written finished. scripts/reveal.ts marks what's still below
+   the screen as waiting, and lets it in as you get there. Only transform and
+   opacity change, so it stays smooth while the 3D is loading. */
+[data-reveal='wait'] {
+  opacity: 0;
+  transform: translateY(1.75rem);
+}
+[data-reveal='in'] {
+  transition: opacity 0.7s ease, transform 1s var(--spring);
+  transition-delay: calc(var(--i, 0) * 70ms);
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -250,6 +437,13 @@ canvas {
     animation-duration: 0.01ms !important;
     animation-iteration-count: 1 !important;
     transition-duration: 0.01ms !important;
+    transition-delay: 0s !important;
     scroll-behavior: auto !important;
+  }
+  /* Presses still answer, without moving. */
+  .btn:active,
+  .zoom button:active {
+    transform: none;
+    opacity: 0.6;
   }
 }

@@ -4,17 +4,22 @@
 // when set wide. Weight 200–1000, width 75–125%.
 import '@fontsource-variable/nunito-sans/wdth.css'
 import '../styles/global.css'
+// The one font file nearly everyone needs, asked for early so the name doesn't change typeface as you look at it.
+import font from '@fontsource-variable/nunito-sans/files/nunito-sans-latin-wdth-normal.woff2?url'
 
 interface Props {
   title?: string
   description?: string
   /** which half of the page this starts in: white (paper) or black (ink) */
   tone?: 'paper' | 'ink'
+  /** large files this page will want soon (3D models) */
+  soon?: string[]
 }
 
 const {
   title = 'Maelstrom Robotics | Underwater robotics at The Quarry Lane School',
   tone = 'paper',
+  soon = [],
   description = 'Maelstrom Robotics is the underwater robotics team at The Quarry Lane School, building an ROV and an autonomous float for the 2027 MATE ROV Competition.',
 } = Astro.props
 const ogImage = new URL('/og.jpg', Astro.site).href
@@ -28,6 +33,8 @@ const ogImage = new URL('/og.jpg', Astro.site).href
     <title>{title}</title>
     <meta name="description" content={description} />
     <meta name="theme-color" content={tone === 'ink' ? '#000000' : '#ffffff'} />
+    <link rel="preload" href={font} as="font" type="font/woff2" crossorigin />
+    {soon.map((href) => <link rel="preload" href={href} as="fetch" crossorigin="anonymous" fetchpriority="low" />)}
     <link rel="canonical" href={Astro.site} />
     <meta property="og:title" content="Maelstrom Robotics" />
     <meta property="og:description" content={description} />

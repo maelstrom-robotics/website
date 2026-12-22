@@ -1,0 +1,28 @@
+---
+/**
+ * Drawings for the three tasks, made only of fine lines like the logo:
+ *  - bed:   a seagrass bed leaning in the current
+ *  - orbit: rings turning about an open eye (a hurricane, or an orbit)
+ *  - dive:  the float's dive, traced over and over
+ * Drawn in scripts/lineart.ts. Decoration only.
+ */
+interface Props {
+  kind: 'bed' | 'orbit' | 'dive'
+}
+const { kind } = Astro.props
+---
+
+<canvas class="art" aria-hidden="true" data-lineart={kind}></canvas>
+
+<style>
+  .art {
+    display: block;
+    width: 100%;
+    aspect-ratio: 4 / 3;
+  }
+</style>
+
+<script>
+  import { initLineArt } from '../scripts/lineart'
+  document.querySelectorAll<HTMLCanvasElement>('[data-lineart]').forEach(initLineArt)
+</script>

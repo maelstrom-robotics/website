@@ -25,7 +25,9 @@
  * (hero + right after "Who we are"), not at the bottom. 2026-12-04: the
  * ROV gets its own section again (with a nav link), right after Sponsors.
  * 2026-12-22: the main buttons say "Contact us" (were "Become a sponsor")
- * and go straight to the form.
+ * and go straight to the form. Later that day: design refresh. The words
+ * are the same facts; the strongest line of each section now stands on its
+ * own (`statement`) with the rest under it.
  * If a fact changes, change it here — the page has no other copy.
  */
 
@@ -83,9 +85,7 @@ export const hero = {
   body: 'This season we’re building our first ROV and a float that dives on its own, for the 2027 MATE ROV Competition.', // [org] [old]
   primary: { label: 'Contact us', href: '#contact' },
   secondary: { label: 'Join the team', href: '#crews' },
-  caption: 'Our float and ROV, straight from the CAD', // [cad] [rov]
-  hint: 'Move your cursor to stir the water',
-  hintTouch: 'Drag sideways to stir the water',
+  caption: 'Our ROV and float, straight from the CAD. Shown to scale.', // [cad] [rov]: both drawn in millimetres
   sponsorLabel: 'Sponsored by',
 }
 
@@ -110,16 +110,32 @@ export const origin = {
 
 export const rov = {
   title: ['The ROV'], // [old] robot page
-  lead: 'Our main robot, flown from the pool deck through a tether. It has to see, grab, turn, plug in and carry, all underwater. We’re aiming small and light, because MATE rewards it.', // [old] robot page
+  statement: 'It has to see, grab, turn, plug in and carry, all underwater.', // [old] robot page
+  lead: 'Our main robot, flown from the pool deck through a tether. We’re aiming small and light, because MATE rewards it.', // [old] robot page
   jobsLabel: 'This season', // [old] home page
   jobs: 'Our ROV has to replant seagrass, catch a tool before it hits the bottom, and dock cargo in the pool.', // [old] home page
   note: 'Straight from our CAD. Still in design.', // [rov]; [old] roadmap: Design is the current stage
-  hint: 'Drag to turn',
+  viewer: {
+    label: 'The ROV in 3D. Use the arrow keys to turn it, plus and minus to zoom.',
+    hint: 'Drag to turn',
+    failed: 'The 3D view couldn’t load.',
+    /** Ids match VIEWS in src/islands/RovViewer.tsx. Directions only: the parts aren’t named yet. */
+    views: {
+      label: 'View',
+      options: [
+        { value: 'corner', label: 'Corner' },
+        { value: 'side', label: 'Side' },
+        { value: 'top', label: 'Top' },
+        { value: 'below', label: 'Below' },
+      ],
+    },
+  },
 }
 
 export const float = {
   title: ['The float'],
-  lead: 'A second robot with no tether and no propellers. It changes its own buoyancy to dive, holds depth, and sends its readings back when it surfaces.', // [old]
+  statement: 'No tether. No propellers.', // [old]
+  lead: 'Our second robot changes its own buoyancy to dive, holds depth, and sends its readings back when it surfaces.', // [old]
   note: 'From our CAD, December 2026. Still in design.', // [cad]
   specs: [
     { label: 'Height', value: 559, unit: 'mm', note: 'MATE allows under 600' }, // [cad] [rules p.9–14]
@@ -147,7 +163,7 @@ export const float = {
     {
       id: 'battery',
       name: 'Battery pack',
-      body: 'Onboard power only. MATE caps it at 12 V and 5 A, NiMH or AGM.', // team-confirmed [rules p.11]
+      body: 'Onboard power only. MATE caps it at 12\u00a0V and 5\u00a0A, NiMH or AGM.', // team-confirmed [rules p.11]
     },
     {
       id: 'motor',
@@ -175,12 +191,18 @@ export const float = {
       body: 'The weight at the very bottom of the float.', // [cad] named and placed there in the CAD
     },
   ],
-  hint: 'Drag to turn',
+  partsLabel: 'Parts of the float, top to bottom',
+  indexLabel: 'Jump to a part',
+  viewer: {
+    label: 'The float in 3D. Use the left and right arrow keys to turn it.',
+    hint: 'Drag to turn',
+    failed: 'The 3D view couldn’t load. The parts are listed here.',
+  },
 }
 
 export const mission = {
   title: ['The mission'],
-  lead: 'This season MATE is sending teams from the deep sea to outer space.', // [old]
+  statement: 'This season MATE is sending teams from the deep sea to outer space.', // [old]
   dive: {
     title: 'What our float has to do, twice', // [rules p.4]
     caption: 'Drawn from MATE’s 2027 Floats! rules for RANGER teams. Depth to scale, time not.', // [rules]
@@ -232,7 +254,8 @@ export const season = {
 
 export const crews = {
   title: ['The crews'], // [old]
-  lead: `Students at ${site.school} who decided to build an underwater robot. Four crews, one goal.`, // [old]
+  statement: 'Four crews, one goal.', // [old]
+  lead: `Students at ${site.school} who decided to build an underwater robot.`, // [old]
   list: [
     {
       name: 'Software',
@@ -264,6 +287,8 @@ export const crews = {
       { title: 'Come to a meeting.', body: 'We’ll get you into the team chat and the next session.' },
       { title: 'Pick a crew.', body: 'Try a couple, then stick with the one you like. Crossing over is normal.' },
     ], // [old]
+    /** Goes to the contact form with "Joining" already chosen. */
+    cta: { label: 'Ask about joining', href: '#contact', topic: 'join' },
   },
 }
 
@@ -298,7 +323,12 @@ export const support = {
       email: 'Your email',
       org: 'Company or organization (optional)',
       topic: 'I’m interested in',
-      topics: ['Sponsoring the team', 'Joining the team', 'Something else'],
+      /** `label` is on the button, `subject` starts the email's subject line. */
+      topics: [
+        { value: 'sponsor', label: 'Sponsoring', subject: 'Sponsoring the team' },
+        { value: 'join', label: 'Joining', subject: 'Joining the team' },
+        { value: 'other', label: 'Something else', subject: 'Something else' },
+      ],
       message: 'Message',
       submit: 'Open it in my email app',
       sentTitle: 'Your email is ready.',

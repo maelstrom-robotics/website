@@ -16,14 +16,14 @@ const browser = await chromium.launch(
     : { headless: false, channel: process.env.PW_CHANNEL || 'msedge' },
 )
 // bypassCSP: the site's CSP (rightly) blocks the style tag injected below.
-// Captured at 1440×756 (same shape as 1200×630) so the hero has room for
-// both robots, then scaled down.
-const ctx = await browser.newContext({ viewport: { width: 1440, height: 756 }, deviceScaleFactor: 1, bypassCSP: true })
+// Captured at 1440×756 (same shape as 1200×630), twice as sharp, then scaled
+// down. Reduced motion, so everything is already in place.
+const ctx = await browser.newContext({ viewport: { width: 1440, height: 756 }, deviceScaleFactor: 2, reducedMotion: 'reduce', bypassCSP: true })
 const page = await ctx.newPage()
-await page.goto(url, { waitUntil: 'networkidle' })
-await page.addStyleTag({ content: '[data-nav], [data-gauge], .hint, .caption, .actions { display: none !important; } html { scrollbar-width: none; }' })
-await page.mouse.move(1440 * 0.75, 756 * 0.45, { steps: 12 })
-await page.waitForTimeout(path ? 14000 : 6500) // software rendering is slow
+await page.goto(url, { waitUntil: 'load' })
+await page.addStyleTag({ content: '[data-nav], [data-gauge], .caption, .actions { display: none !important; } .main { padding-top: 4.5rem !important; } html { scrollbar-width: none; }' })
+await page.waitForSelector('.hero-gl[data-ready="true"]', { timeout: 60000 })
+await page.waitForTimeout(path ? 9000 : 3000) // software rendering is slow
 const shot = await page.screenshot({ type: 'png' })
 await sharp(shot).resize(1200, 630).jpeg({ quality: 86, mozjpeg: true }).toFile('public/og.jpg')
 await browser.close()

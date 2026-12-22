@@ -2,7 +2,6 @@
 import Base from '../layouts/Base.astro'
 import Nav from '../components/Nav.astro'
 import DepthGauge from '../components/DepthGauge.astro'
-import MarineSnow from '../components/MarineSnow.astro'
 import Hero from '../sections/Hero.astro'
 import Origin from '../sections/Origin.astro'
 import FloatShowpiece from '../sections/FloatShowpiece.astro'
@@ -15,12 +14,11 @@ import Waterline from '../components/Waterline.astro'
 import Footer from '../sections/Footer.astro'
 ---
 
-<Base>
+<Base soon={['/models/float.glb', '/models/rov-lite.glb', '/models/rov-light.webp']}>
   <Fragment slot="chrome">
     <Nav />
     <DepthGauge />
   </Fragment>
-  <MarineSnow />
   <!-- White at the surface, black at depth: see the colour notes in global.css. -->
   <div class="half" data-tone="paper">
     <Hero />
@@ -40,14 +38,13 @@ import Footer from '../sections/Footer.astro'
 </Base>
 
 <script>
-  import { initLenis, ScrollTrigger } from '../lib/motion'
-  import { initPressHeadings } from '../scripts/press'
+  import { initLenis } from '../lib/motion'
+  import { initReveal } from '../scripts/reveal'
   import { initMagnetic } from '../scripts/magnetic'
+  import { initTopics } from '../scripts/topic'
 
   initLenis()
-  initPressHeadings()
+  initReveal()
   initMagnetic()
-  // Fonts and lazy scenes change the layout; re-measure scroll triggers.
-  document.fonts?.ready.then(() => ScrollTrigger.refresh())
-  window.addEventListener('load', () => ScrollTrigger.refresh())
+  initTopics()
 </script>

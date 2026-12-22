@@ -2,151 +2,168 @@
 import PressTitle from '../components/PressTitle.astro'
 import { season, sections } from '../content'
 const depth = sections.find((s) => s.id === 'season')!.depth[0]
+const now = season.stops.findIndex((s) => s.now)
 ---
 
 <section id="season" class="section season" aria-labelledby="season-title">
   <div class="wrap">
-    <PressTitle id="season-title" lines={season.title} depth={depth} fit={5.85} cap={5} />
-    <ol class="road">
+    <div class="head">
+      <PressTitle id="season-title" lines={[season.title.join(' ')]} depth={depth} fit={11.3} cap={5} />
+      <a class="link" href={season.link.href} rel="noopener">{season.link.label}</a>
+    </div>
+    <ol class="road" data-reveal style={`--now:${now};--stops:${season.stops.length}`}>
       {
-        season.stops.map((s) => (
-          <li class:list={['stop', { now: s.now }]} aria-current={s.now ? 'step' : undefined}>
-            <span class="pin" aria-hidden="true">
-              {s.now ? <span class="point" /> : <span class="dot" />}
-            </span>
-            <p class="name">{s.name}</p>
+        season.stops.map((s, i) => (
+          <li class:list={['stop', { now: s.now, end: i === season.stops.length - 1 }]} aria-current={s.now ? 'step' : undefined}>
+            <span class="pin" aria-hidden="true" />
+            <h3 class="name">{s.name}</h3>
             <p class="when">{s.when}</p>
-            {s.where && <p class="where">{s.where}</p>}
+            {s.where && <p class="note">{s.where}</p>}
             {s.now && <p class="here">{season.here}</p>}
           </li>
         ))
       }
     </ol>
-    <a class="mate" href={season.link.href} rel="noopener">{season.link.label}</a>
   </div>
 </section>
 
 <style>
+  .head {
+    display: grid;
+    gap: 0.75rem;
+  }
+  @media (min-width: 1024px) {
+    .head {
+      grid-template-columns: minmax(0, 1fr) auto;
+      gap: 3rem;
+      align-items: end;
+    }
+  }
+
+  /* One line from here to Worlds, bright as far as we've got. */
   .road {
     list-style: none;
-    margin: clamp(2.5rem, 5vw, 4rem) 0 0;
-    padding: 0 0 0 2.5rem;
+    margin: clamp(2.5rem, 5vw, 4.5rem) 0 0;
+    padding: 0;
     display: grid;
-    gap: 2rem;
     position: relative;
-  }
-  .road::before {
-    content: '';
-    position: absolute;
-    left: 0.6rem;
-    top: 0.5rem;
-    bottom: 0.5rem;
-    width: 1px;
-    background: rgb(var(--fg-rgb) / 0.35);
   }
   .stop {
     position: relative;
+    padding: 0 0 2.25rem 2.5rem;
+  }
+  .stop:last-child {
+    padding-bottom: 0;
+  }
+  .stop::before {
+    content: '';
+    position: absolute;
+    left: 0.6rem;
+    top: 0.7rem;
+    bottom: -0.7rem;
+    width: 2px;
+    margin-left: -1px;
+    background: rgb(var(--fg-rgb) / 0.24);
+  }
+  .stop:last-child::before {
+    display: none;
   }
   .pin {
     position: absolute;
-    left: -2.5rem;
-    top: 0.35rem;
-    width: 1.2rem;
-    display: grid;
-    place-items: center;
-  }
-  .pin .dot {
-    width: 0.55rem;
-    height: 0.55rem;
+    left: 0.6rem;
+    top: 0.7rem;
+    width: 0.85rem;
+    height: 0.85rem;
+    margin: -0.425rem;
     border-radius: 50%;
-    border: 1px solid rgb(var(--fg-rgb) / 0.8);
     background: var(--bg);
+    box-shadow: inset 0 0 0 2px rgb(var(--fg-rgb) / 0.5);
   }
-  .pin .point {
-    --size: 0.85rem;
-    position: relative;
+  .now .pin {
+    width: 1.1rem;
+    height: 1.1rem;
+    margin: -0.55rem;
+    background: var(--fg);
+    box-shadow: none;
   }
   /* A sonar ping: one thin ring, spreading out and fading. */
-  .pin .point::after {
+  .now .pin::after {
     content: '';
     position: absolute;
     inset: 0;
     border-radius: 50%;
-    border: 1px solid var(--fg);
-    opacity: 0;
-    animation: ping 2.8s ease-out infinite;
+    box-shadow: 0 0 0 1.5px var(--fg);
+    animation: ping 3.2s cubic-bezier(0.2, 0.6, 0.35, 1) infinite;
   }
   @keyframes ping {
     from {
-      opacity: 0.9;
-      transform: scale(1);
+      opacity: 0.8;
     }
+    70%,
     to {
       opacity: 0;
-      transform: scale(3.6);
+      transform: scale(3.2);
     }
   }
+  .end .pin {
+    width: 1.3rem;
+    height: 1.3rem;
+    margin: -0.65rem;
+    box-shadow: inset 0 0 0 2px var(--fg), inset 0 0 0 5px var(--bg), inset 0 0 0 1rem var(--fg);
+  }
   .name {
-    font-family: var(--font-display);
-    font-stretch: 116%;
-    font-weight: 700;
-    font-size: clamp(1.1rem, 0.9rem + 0.6vw, 1.4rem);
-    letter-spacing: 0.05em;
-    text-transform: uppercase;
-    line-height: 1.15;
+    font-size: clamp(1.2rem, 1rem + 0.75vw, 1.6rem);
   }
   .when {
-    margin-top: 0.4rem;
-    color: var(--fg);
+    margin-top: 0.3rem;
+    line-height: 1.4;
   }
-  .where {
+  .stop:not(.now, .end) .name,
+  .stop:not(.now, .end) .when {
     color: var(--muted);
   }
   .here {
-    margin-top: 0.6rem;
-    font-family: var(--font-display);
-    font-weight: 600;
-    font-size: 0.9rem;
-    color: var(--fg);
-  }
-  .now .name {
-    color: var(--fg);
-  }
-  .mate {
     display: inline-block;
-    margin-top: clamp(2.5rem, 4vw, 3.5rem);
-    padding-block: 0.6rem;
-    font-family: var(--font-display);
-    font-weight: 550;
-    color: var(--fg);
-    text-decoration: underline;
-    text-decoration-color: var(--fg);
-    text-underline-offset: 0.35em;
-    text-decoration-thickness: 1px;
-  }
-  .mate:hover {
-    text-decoration-thickness: 3px;
+    margin-top: 0.7rem;
+    padding: 0.35rem 0.8rem;
+    border-radius: 999px;
+    font-size: 0.875rem;
+    font-weight: 720;
+    line-height: 1.2;
+    color: var(--bg);
+    background: var(--fg);
   }
 
-  /* A horizontal track from tablet up. */
-  @media (min-width: 768px) {
+  @media (min-width: 900px) {
     .road {
-      padding: 2.75rem 0 0;
-      grid-template-columns: repeat(5, minmax(0, 1fr));
-      gap: 1.5rem;
+      grid-template-columns: repeat(4, minmax(0, 1fr)) auto;
+      padding-top: 2.75rem;
     }
-    .road::before {
+    .stop,
+    .stop:last-child {
+      padding: 0 1.5rem 0 0;
+    }
+    .stop:last-child {
+      padding-right: 0;
+    }
+    .stop::before {
       left: 0;
       right: 0;
-      top: 0.6rem;
+      top: -2.1rem;
       bottom: auto;
       width: auto;
-      height: 1px;
+      height: 2px;
+      margin: 0;
     }
     .pin {
-      left: 0;
-      top: -2.75rem;
-      height: 1.2rem;
+      left: 0.425rem;
+      top: calc(-2.1rem + 1px);
+    }
+    .now .pin {
+      left: 0.55rem;
+    }
+    .end .pin {
+      left: 0.65rem;
     }
   }
 </style>

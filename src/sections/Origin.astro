@@ -2,7 +2,6 @@
 import PressTitle from '../components/PressTitle.astro'
 import { origin, sections } from '../content'
 import logo from '../data/logo.json'
-
 const depth = sections.find((s) => s.id === 'origin')!.depth[0]
 ---
 
@@ -20,52 +19,44 @@ const depth = sections.find((s) => s.id === 'origin')!.depth[0]
         <path data-word d={logo.wordPath}></path>
       </svg>
     </figure>
-    <div class="copy">
-      <PressTitle id="origin-title" lines={origin.title} depth={depth} fit={6.3} cap={5.5} />
-      <p class="statement">{origin.statement}</p>
-      <p class="body">{origin.body}</p>
+    <div>
+      <PressTitle id="origin-title" lines={[origin.title.join(' ')]} depth={depth} fit={9.98} cap={5} />
+      <p class="statement say" data-say>{origin.statement}</p>
+      <p class="lead after" data-reveal>{origin.body}</p>
     </div>
   </div>
 </section>
 
 <style>
   .origin {
-    padding-block: clamp(5rem, 3rem + 8vw, 10rem) clamp(4rem, 2rem + 6vw, 8rem);
-    overflow-x: clip;
+    padding-top: calc(var(--rest) * 0.8);
   }
   .grid {
     display: grid;
-    gap: 2.5rem;
+    gap: 3rem;
     align-items: center;
   }
   @media (min-width: 900px) {
     .grid {
       grid-template-columns: minmax(0, 4fr) minmax(0, 7fr);
-      gap: clamp(3rem, 6vw, 7rem);
+      gap: clamp(3rem, 7vw, 7.5rem);
     }
   }
-  .statement {
-    margin-top: clamp(1.5rem, 3vw, 2.5rem);
-    max-width: 30ch;
-    font-size: clamp(1.45rem, 1.1rem + 1.4vw, 2.35rem);
-    line-height: 1.3;
-    font-weight: 400;
-    letter-spacing: -0.005em;
+  .say {
+    margin-top: clamp(1.25rem, 2.6vw, 2.25rem);
+    line-height: 1.22;
   }
-  .body {
-    margin-top: 1.25rem;
-    max-width: 46ch;
-    color: var(--muted);
+  .after {
+    margin-top: 1.5rem;
+    max-width: 34rem;
   }
-
   .emblem {
-    width: min(100%, 27rem);
+    width: min(100%, 25rem);
     margin: 0;
-    justify-self: start;
   }
   @media (max-width: 899px) {
     .emblem {
-      width: min(82%, 22rem);
+      width: min(74%, 18rem);
     }
   }
   .emblem svg {
@@ -73,44 +64,70 @@ const depth = sections.find((s) => s.id === 'origin')!.depth[0]
     height: auto;
     overflow: visible;
   }
+  .emblem[data-emblem='wait'] :is([data-lines], [data-word]) {
+    opacity: 0;
+  }
+  .emblem[data-emblem='draw'] [data-pen='frame'] {
+    animation: pen 1.3s cubic-bezier(0.65, 0, 0.35, 1) both;
+  }
+  .emblem[data-emblem='draw'] [data-pen='ribbon'] {
+    animation: pen 2.1s cubic-bezier(0.45, 0.05, 0.55, 0.95) 0.35s both;
+  }
+  .emblem[data-emblem='draw'] [data-word] {
+    animation: settle 1.1s var(--spring) 1.15s both;
+  }
+  @keyframes pen {
+    from {
+      stroke-dasharray: 0 1;
+    }
+    to {
+      stroke-dasharray: 1 0;
+    }
+  }
+  @keyframes settle {
+    from {
+      opacity: 0;
+      transform: translateY(26px);
+    }
+  }
 </style>
 
 <script>
-  import { gsap, ScrollTrigger, prefersReducedMotion } from '../lib/motion'
+  import { initSay } from '../scripts/say'
+  import { prefersReducedMotion } from '../lib/motion'
 
+  document.querySelectorAll<HTMLElement>('[data-say]').forEach(initSay)
+
+  // The logo draws itself when you reach it: frame, then the lines pour
+  // through it, then the name settles across the middle (timings in the CSS
+  // above). The mask comes off at the end, so what stays on screen is the
+  // untouched artwork.
   const emblem = document.querySelector<HTMLElement>('[data-emblem]')
   if (emblem && !prefersReducedMotion()) {
     const lines = emblem.querySelector<SVGGElement>('[data-lines]')!
-    const word = emblem.querySelector<SVGPathElement>('[data-word]')!
-    const pens = emblem.querySelectorAll<SVGPathElement>('[data-pen]')
-    const [frame, ribbon] = pens
-
-    // The logo draws itself: frame, then the lines pour through it, then the
-    // name settles across the middle. The mask comes off at the end, so what
-    // stays on screen is the untouched artwork.
-    const tl = gsap
-      .timeline({
-        paused: true,
-        onStart: () => lines.setAttribute('mask', 'url(#logo-pens)'),
-        onComplete: () => lines.removeAttribute('mask'),
-      })
-      .fromTo(frame, { strokeDasharray: '0 1' }, { strokeDasharray: '1 0', duration: 1.3, ease: 'power2.inOut' }, 0)
-      .fromTo(ribbon, { strokeDasharray: '0 1' }, { strokeDasharray: '1 0', duration: 2.1, ease: 'power1.inOut' }, 0.35)
-      .fromTo(word, { opacity: 0, y: 26 }, { opacity: 1, y: 0, duration: 1, ease: 'expo.out' }, 1.15)
-
-    gsap.set([lines, word], { opacity: 0 })
-    ScrollTrigger.create({
-      trigger: emblem,
-      start: 'top 75%',
-      once: true,
-      onEnter: () => {
-        gsap.set(lines, { opacity: 1 })
-        tl.play(0)
-      },
+    const draw = () => {
+      emblem.dataset.emblem = 'wait'
+      void emblem.offsetWidth // start over, even if it was already drawing
+      lines.setAttribute('mask', 'url(#logo-pens)')
+      emblem.dataset.emblem = 'draw'
+    }
+    emblem.querySelector('[data-pen="ribbon"]')!.addEventListener('animationend', () => {
+      lines.removeAttribute('mask')
+      emblem.dataset.emblem = 'drawn'
     })
+    emblem.dataset.emblem = 'wait'
+    const io = new IntersectionObserver(
+      ([e]) => {
+        if (!e.isIntersecting) return
+        io.disconnect()
+        draw()
+      },
+      { rootMargin: '0px 0px -25% 0px' },
+    )
+    io.observe(emblem)
     // Point at it and the lines pour through again.
     emblem.addEventListener('pointerenter', (e) => {
-      if (e.pointerType === 'mouse' && tl.progress() === 1) tl.restart()
+      if (e.pointerType === 'mouse' && emblem.dataset.emblem === 'drawn') draw()
     })
   }
 </script>

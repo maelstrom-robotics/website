@@ -5,68 +5,74 @@ import { float, sections } from '../content'
 const depth = sections.find((s) => s.id === 'float')!.depth[0]
 ---
 
-<section id="float" class="float" aria-labelledby="float-title">
-  <div class="track" data-float-track>
+<!--
+  A dive down the float. The section holds still while you scroll: first the
+  whole float with its measurements, then the camera goes down it part by
+  part. Every word is ordinary page text; the island only says which part is
+  showing. Under reduced motion, or without scripts, nothing holds or hides:
+  the parts are a plain list beside the picture.
+-->
+<section id="float" class="float" aria-labelledby="float-title" data-float>
+  <div class="track" data-track>
     <div class="pin">
-      <div class="copy">
-        <PressTitle id="float-title" lines={float.title} depth={depth} fit={7.1} cap={5} />
-        <p class="lead">{float.lead}</p>
-        <dl class="specs">
-          {
-            float.specs.map((s) => (
-              <div class="spec">
-                <dt>{s.label}</dt>
-                <dd>
-                  <span class="value">
-                    {'value' in s ? (
-                      <>
-                        <span data-count={s.value}>{s.value}</span>
-                        {s.unit && <span class="unit"> {s.unit}</span>}
-                      </>
-                    ) : (
-                      s.text
-                    )}
-                  </span>
-                  <span class="spec-note">{s.note}</span>
-                </dd>
-              </div>
-            ))
-          }
-        </dl>
-        <p class="note">{float.note}</p>
-      </div>
-
-      <div class="stage" data-stage>
+      <div class="scene">
         <FloatViewer client:only="react" />
-        <svg class="leaders" data-leaders aria-hidden="true"></svg>
-        <ol class="parts" aria-label="Parts of the float, top to bottom">
+      </div>
+      <div class="wrap words">
+        <div class="opening">
+          <PressTitle id="float-title" lines={float.title} depth={depth} fit={6.68} cap={5} />
+          <p class="statement" data-reveal>{float.statement}</p>
+          <p class="lead" data-reveal>{float.lead}</p>
+          <dl class="specs" data-reveal>
+            {
+              float.specs.map((s) => (
+                <div class="spec">
+                  <dt>{s.label}</dt>
+                  <dd>
+                    <span class="value">
+                      {'value' in s ? (
+                        <>
+                          {s.value}
+                          {s.unit && <span class="unit">&nbsp;{s.unit}</span>}
+                        </>
+                      ) : (
+                        s.text
+                      )}
+                    </span>
+                    <span class="note">{s.note}</span>
+                  </dd>
+                </div>
+              ))
+            }
+          </dl>
+          <p class="note origin" data-reveal>{float.note}</p>
+        </div>
+
+        <ol class="parts" aria-label={float.partsLabel}>
           {
             float.parts.map((p) => (
-              <li class="part" data-part={p.id} data-on="true">
-                <span class="point" aria-hidden="true" />
-                <span class="part-text">
-                  <span class="part-name">{p.name}</span>
-                  <span class="part-body">{p.body}</span>
-                </span>
+              <li class="part" data-part={p.id}>
+                <h3 class="name part-name">{p.name}</h3>
+                <p class="part-body">{p.body}</p>
               </li>
             ))
           }
         </ol>
-        <div class="controls">
-          <button type="button" class="zoom" data-zoom="in" aria-label="Zoom in">
-            <svg viewBox="0 0 20 20" width="18" height="18" aria-hidden="true"><path d="M10 4v12M4 10h12" stroke="currentColor" stroke-width="1.6"></path></svg>
-          </button>
-          <button type="button" class="zoom" data-zoom="out" aria-label="Zoom out">
-            <svg viewBox="0 0 20 20" width="18" height="18" aria-hidden="true"><path d="M4 10h12" stroke="currentColor" stroke-width="1.6"></path></svg>
-          </button>
-          <span class="hint">{float.hint}</span>
-        </div>
-        <!-- Desktop: the part being shown (or hovered) is described here,
-             so descriptions never collide with the labels on the arc. -->
-        <div class="readout-panel" data-part-caption aria-hidden="true">
-          <p class="rp-name"></p>
-          <p class="rp-body"></p>
-        </div>
+
+        <!-- Where you are on the float, and a way to skip along it. -->
+        <nav class="index" aria-label={float.indexLabel}>
+          <ol>
+            {
+              float.parts.map((p) => (
+                <li>
+                  <a href="#float" data-goto={p.id}>
+                    <span>{p.name}</span>
+                  </a>
+                </li>
+              ))
+            }
+          </ol>
+        </nav>
       </div>
     </div>
   </div>
@@ -75,342 +81,388 @@ const depth = sections.find((s) => s.id === 'float')!.depth[0]
 <style>
   .float {
     position: relative;
-    z-index: 1;
-    padding-top: clamp(4rem, 2rem + 6vw, 8rem);
   }
-  .pin {
-    display: grid;
-    gap: 2rem;
+  .scene {
+    position: relative;
+    height: min(78svh, 40rem);
   }
-  .copy {
-    padding-inline: 1.25rem;
+  .words {
+    padding-block: 0 var(--rest);
   }
-  @media (min-width: 640px) {
-    .copy {
-      padding-inline: 2rem;
-    }
+  .statement {
+    margin-top: clamp(1rem, 2vw, 1.75rem);
   }
   .lead {
-    margin-top: 1.25rem;
-    max-width: 40ch;
-    font-size: clamp(1.1rem, 1rem + 0.4vw, 1.3rem);
-    line-height: 1.5;
+    margin-top: 0.9rem;
+    max-width: 30rem;
   }
   .specs {
     margin: 2rem 0 0;
     display: grid;
     grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 1.25rem 1.5rem;
+    gap: 1.35rem 1.5rem;
     max-width: 30rem;
   }
-  .spec {
-    border-top: 1px solid var(--hair);
-    padding-top: 0.7rem;
-  }
   .spec dt {
-    font-family: var(--font-display);
-    font-weight: 550;
-    font-size: 0.85rem;
+    font-size: 0.9375rem;
+    font-weight: 640;
     color: var(--muted);
   }
   .spec dd {
-    margin: 0.2rem 0 0;
+    margin: 0.1rem 0 0;
     display: grid;
   }
   .value {
-    font-family: var(--font-display);
     font-stretch: 116%;
-    font-weight: 700;
+    font-weight: 680;
     font-size: clamp(1.6rem, 1.3rem + 0.9vw, 2.1rem);
-    line-height: 1.1;
-    text-transform: uppercase;
-    font-variant-numeric: tabular-nums;
+    line-height: 1.15;
+    letter-spacing: -0.01em;
   }
   .unit {
-    font-size: 0.55em;
-    font-weight: 650;
-    text-transform: none;
+    font-size: 0.6em;
+    font-stretch: 100%;
+    letter-spacing: 0;
   }
-  .spec-note {
-    margin-top: 0.3rem;
-    font-size: 0.88rem;
-    color: var(--muted);
+  .spec .note {
+    font-size: 0.875rem;
     line-height: 1.35;
   }
-  .note {
+  .origin {
     margin-top: 1.5rem;
-    font-size: 0.92rem;
-    color: var(--muted);
   }
 
-  .stage {
-    position: relative;
-  }
-  :global(.viewer) {
-    position: relative;
-    height: min(64svh, 36rem);
-  }
-  :global(.viewer-msg) {
-    position: absolute;
-    inset: 0;
-    display: grid;
-    place-items: center;
-    font-family: var(--font-display);
-    font-size: 0.95rem;
-    color: var(--muted);
-  }
-  .leaders,
-  .readout-panel {
-    display: none;
-  }
+  /* The plain version: everything listed. */
   .parts {
     list-style: none;
-    margin: 1rem 0 0;
-    padding: 0 1.25rem;
+    margin: 3rem 0 0;
+    padding: 0;
     display: grid;
-    gap: 0;
-    border-top: 1px solid var(--hair);
-  }
-  .part {
-    display: grid;
-    grid-template-columns: auto 1fr;
-    gap: 0.85rem;
-    align-items: baseline;
-    padding: 0.85rem 0;
-    border-bottom: 1px solid var(--hair);
-    transition: opacity 0.45s ease;
-  }
-  .part .point {
-    --size: 0.5rem;
-    transition: opacity 0.4s ease, transform 0.4s var(--ease-out-expo);
-  }
-  .part-text {
-    display: grid;
-    gap: 0.15rem;
+    gap: 1.25rem 2.5rem;
   }
   .part-name {
-    font-family: var(--font-display);
-    font-weight: 650;
-    font-size: 1.05rem;
+    font-size: 1rem;
   }
   .part-body {
-    font-size: 0.95rem;
-    line-height: 1.45;
+    margin-top: 0.25rem;
     color: var(--muted);
+    max-width: 30rem;
   }
-  /* Once the scene is live, labels wait for their part to separate. */
-  [data-live='true'] .part[data-on='false'] {
-    opacity: 0.35;
-  }
-  [data-live='true'] .part[data-on='false'] .point {
-    opacity: 0.25;
-    transform: scale(0.6);
-  }
-  .controls {
-    position: absolute;
-    top: 1rem;
-    right: 1rem;
-    display: flex;
-    align-items: center;
-    gap: 0.5rem;
-  }
-  .zoom {
-    display: grid;
-    place-items: center;
-    width: 44px;
-    height: 44px;
-    color: var(--fg);
-    background: var(--bg);
-    border: 1px solid var(--fg);
-    cursor: pointer;
-    transition: background-color 0.2s, color 0.2s;
-  }
-  .zoom:hover {
-    background: var(--fg);
-    color: var(--bg);
-  }
-  .hint {
+  .index {
     display: none;
   }
-
-  /* Desktop: pin the stage and fan the labels on an arc. */
+  .scene :global(.viewer-bar) {
+    position: absolute;
+    right: var(--gutter);
+    bottom: 1.25rem;
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+  }
   @media (min-width: 1024px) {
-    .float {
-      padding-top: 0;
+    .pin {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr);
     }
+    .scene,
+    .words {
+      grid-area: 1 / 1;
+    }
+    .scene {
+      height: 100%;
+      min-height: 100svh;
+    }
+    .words {
+      position: relative;
+      display: grid;
+      grid-template-columns: minmax(0, 26rem) minmax(0, 22rem);
+      justify-content: space-between;
+      align-items: center;
+      padding-block: var(--rest);
+    }
+    .parts {
+      margin: 0;
+    }
+  }
+
+  /* The tour. Must match TOUR in src/islands/FloatViewer.tsx. */
+  @media (prefers-reduced-motion: no-preference) and (scripting: enabled) {
     .track {
-      height: 300svh;
+      height: 380svh;
     }
     .pin {
       position: sticky;
       top: 0;
+      display: block;
       height: 100svh;
-      grid-template-columns: minmax(0, 34%) minmax(0, 1fr);
-      gap: 0;
-      align-items: center;
-      padding-left: 9.5rem;
       overflow: clip;
     }
-    .copy {
-      padding-inline: 0 1rem;
-      align-self: center;
-    }
-    .stage {
-      height: 100svh;
-    }
-    :global(.viewer) {
-      position: absolute;
-      inset: 0 30% 0 0;
-      height: auto;
-    }
-    .leaders {
-      display: block;
+    .scene {
       position: absolute;
       inset: 0;
-      width: 100%;
-      height: 100%;
-      pointer-events: none;
-      overflow: visible;
+      height: auto;
+      min-height: 0;
     }
-    :global(.leader) {
-      stroke: rgb(var(--fg-rgb) / 0.35);
-      stroke-width: 1;
-      transition: opacity 0.4s ease;
+    /* Phones: the picture above the words, dissolving into them. */
+    .scene :global(.viewer-gl) {
+      bottom: 34svh;
+    }
+    .scene :global(.viewer-gl > *) {
+      -webkit-mask-image: linear-gradient(to bottom, #000 82%, transparent 97%);
+      mask-image: linear-gradient(to bottom, #000 82%, transparent 97%);
+    }
+    .words {
+      display: block;
+      position: absolute;
+      inset: auto 0 0 0;
+      height: 40svh;
+      padding-block: 0;
+      pointer-events: none; /* drags go through to the float */
+    }
+    .words :is(a, button) {
+      pointer-events: auto;
+    }
+
+    /* The opening words and each part share one place, and hand over to each
+       other: out upwards, in from below, the way you're travelling. */
+    .opening,
+    .part {
+      transition: opacity 0.32s ease, transform 0.6s var(--spring), filter 0.4s ease, visibility 0s 0.4s;
+    }
+    .float:not([data-stop='opening']) .opening,
+    .part {
+      opacity: 0;
+      visibility: hidden;
+      transform: translateY(1.5rem);
+      filter: blur(5px);
+    }
+    .float[data-stop='part'] .opening,
+    .part[data-state='past'] {
+      transform: translateY(-1.5rem);
+    }
+    .float:not([data-stop]) .opening,
+    .part[data-state='on'] {
+      opacity: 1;
+      visibility: visible;
+      transform: none;
+      filter: none;
+      transition-delay: 0.12s, 0.08s, 0.08s, 0s;
     }
     .parts {
       position: absolute;
-      inset: 0;
+      inset: 0 var(--gutter) auto;
+      display: block;
       margin: 0;
-      padding: 0;
-      border: 0;
-      pointer-events: none;
     }
     .part {
       position: absolute;
-      left: 0;
-      top: 0;
-      width: 15.5rem;
-      margin: -0.62rem 0 0 -0.25rem;
-      padding: 0;
-      border: 0;
-      gap: 0.75rem;
-      pointer-events: auto;
-    }
-    /* Before the scene lays them out (and under reduced motion), the
-       labels sit in a calm column beside the float, descriptions shown. */
-    .stage:not([data-live='true']) .parts {
-      inset: 50% 0 auto 70%;
-      transform: translateY(-50%);
-      display: grid;
-      gap: 0.9rem;
-      padding-right: 1.5rem;
-    }
-    .stage:not([data-live='true']) .part {
-      position: static;
-      width: auto;
-      margin: 0;
+      inset: 0 0 auto 0;
     }
     .part-name {
-      font-family: var(--font-display);
-      font-stretch: 125%;
-      font-weight: 500;
-      font-size: 0.72rem;
-      letter-spacing: 0.12em;
-      text-transform: uppercase;
-      color: var(--fg);
+      font-size: clamp(1.6rem, 1.1rem + 2.3vw, 3rem);
+      font-weight: 660;
+      letter-spacing: 0.03em;
+      line-height: 1.06;
     }
-    .part[data-current='true'] .part-name {
-      font-weight: 800;
+    .part-body {
+      margin-top: 0.8rem;
+      font-size: var(--size-lead);
+      line-height: 1.45;
+      max-width: 24rem;
     }
-    /* On the arc, descriptions live in the readout panel instead. */
-    [data-live='true'] .part-body {
+
+    /* Phones: just the essentials beside the whole float. */
+    .opening .lead,
+    .opening .origin,
+    .opening .spec .note {
       display: none;
     }
-    .stage:not([data-live='true']) .part-body {
-      font-size: 0.85rem;
+    .specs {
+      margin-top: 1.25rem;
+      grid-template-columns: repeat(4, auto);
+      justify-content: space-between;
+      gap: 1rem;
+      max-width: none;
     }
-    .readout-panel {
+    .value {
+      font-size: 1.25rem;
+    }
+    /* On phones the index is a row of ticks. */
+    .index {
       display: block;
       position: absolute;
-      right: 1.5rem;
-      bottom: 2.5rem;
-      width: min(19rem, 28%);
-      min-height: 5.5rem;
-      padding-left: 1rem;
-      border-left: 1px solid var(--fg);
+      inset: auto var(--gutter) 1.6rem;
       opacity: 0;
-      transition: opacity 0.35s ease;
+      transition: opacity 0.4s ease;
     }
-    [data-live='true'] .readout-panel[data-has='true'] {
+    .float[data-stop='part'] .index {
       opacity: 1;
     }
-    .rp-name {
-      font-family: var(--font-display);
-      font-weight: 650;
-      font-size: 1rem;
+    .index ol {
+      list-style: none;
+      display: flex;
+      gap: 0.35rem;
+      margin: 0;
+      padding: 0;
     }
-    .rp-body {
-      margin-top: 0.3rem;
-      font-size: 0.9rem;
-      line-height: 1.45;
+    .index li {
+      flex: 1;
+    }
+    .index a {
+      position: relative;
+      display: block;
+      height: 1.75rem;
       color: var(--muted);
+      text-decoration: none;
     }
-    .controls {
-      top: auto;
-      bottom: 2.5rem;
-      right: auto;
-      left: 0;
+    .index a::before {
+      content: '';
+      position: absolute;
+      inset: auto 0 0.8rem 0;
+      height: 3px;
+      border-radius: 999px;
+      background: rgb(var(--fg-rgb) / 0.26);
+      transition: background-color 0.3s ease;
     }
-    .hint {
-      display: inline;
-      margin-left: 0.5rem;
-      font-family: var(--font-display);
-      font-size: 0.8rem;
-      color: var(--muted);
+    .index a[aria-current]::before {
+      background: var(--fg);
     }
-  }
-  /* Reduced motion: every description shows at once, so the list gets nearly
-     half the stage and all of it fits on short laptop screens. */
-  @media (min-width: 1024px) and (prefers-reduced-motion: reduce) {
-    :global(.viewer) {
-      right: 46%;
+    .index span {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      overflow: hidden;
+      clip: rect(0, 0, 0, 0);
+      white-space: nowrap;
     }
-    .stage:not([data-live='true']) .parts {
-      left: 54%;
+    .scene :global(.viewer-bar) {
+      left: var(--gutter);
+      bottom: 3.9rem;
+      justify-content: space-between;
     }
-  }
-  /* Narrower desktops: slimmer labels so the arc fits. */
-  @media (min-width: 1024px) and (max-width: 1279px) {
-    .part {
-      width: 12.5rem;
+
+    /* Wide screens, and phones held sideways: words beside the float. Must
+       match WIDE in src/islands/FloatViewer.tsx. */
+    @media (min-width: 1024px), (min-width: 640px) and (max-height: 560px) {
+      .scene :global(.viewer-gl) {
+        bottom: 0;
+      }
+      .scene :global(.viewer-gl > *) {
+        -webkit-mask-image: none;
+        mask-image: none;
+      }
+      .track {
+        height: 410svh;
+      }
+      .words {
+        inset: 0;
+        height: auto;
+      }
+      .opening {
+        position: absolute;
+        left: var(--gutter);
+        top: 50%;
+        width: min(29rem, 36vw);
+        translate: 0 -50%;
+      }
+      .opening .lead,
+      .opening .origin {
+        display: block;
+      }
+      .opening .spec .note {
+        display: block;
+      }
+      .specs {
+        margin-top: 2rem;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 1.35rem 1.5rem;
+      }
+      .value {
+        font-size: clamp(1.6rem, 1.3rem + 0.9vw, 2.1rem);
+      }
+      .parts {
+        inset: 0 auto 0 var(--gutter);
+        width: min(29rem, 34vw);
+      }
+      .part {
+        top: 50%;
+        translate: 0 -50%;
+      }
+      /* Wide screens: the parts' names down the right-hand side. */
+      .index {
+        inset: 0 var(--gutter) 0 auto;
+        display: grid;
+        align-items: center;
+      }
+      .index ol {
+        display: grid;
+        gap: 0;
+      }
+      .index a {
+        display: flex;
+        align-items: center;
+        justify-content: flex-end;
+        gap: 0.8rem;
+        height: auto;
+        min-height: 2.35rem;
+        font-size: 0.9375rem;
+        font-weight: 620;
+        transition: color 0.25s ease, opacity 0.12s ease;
+      }
+      .index a:active {
+        opacity: 0.5;
+      }
+      .index span {
+        position: static;
+        width: auto;
+        height: auto;
+        clip: auto;
+      }
+      .index a::before {
+        position: static;
+        order: 2;
+        width: 1.5rem;
+        height: 2px;
+        transform-origin: 100% 50%;
+        transform: scaleX(0.35);
+        transition: transform 0.5s var(--spring), background-color 0.3s ease;
+      }
+      .index a:hover,
+      .index a[aria-current] {
+        color: var(--fg);
+      }
+      .index a[aria-current]::before {
+        transform: none;
+      }
+      .scene :global(.viewer-bar) {
+        right: auto;
+        left: calc(max(0px, (100vw - var(--page) - var(--gutter) * 2) / 2) + var(--gutter));
+        bottom: 2rem;
+        flex-direction: row-reverse;
+        justify-content: flex-start;
+      }
     }
-    .part-name {
-      letter-spacing: 0.06em;
+    /* Short screens: keep to what fits. */
+    @media (min-width: 640px) and (max-height: 640px) {
+      .opening .lead,
+      .opening .origin,
+      .opening .spec .note {
+        display: none;
+      }
+      .specs {
+        margin-top: 1.25rem;
+        gap: 0.75rem 1.5rem;
+      }
+      .value {
+        font-size: 1.35rem;
+      }
+      .index a {
+        min-height: 1.85rem;
+        font-size: 0.875rem;
+      }
+      .scene :global(.viewer-bar) {
+        display: none; /* pinch and drag still work */
+      }
     }
   }
 </style>
-
-<script>
-  import { gsap, ScrollTrigger, prefersReducedMotion } from '../lib/motion'
-
-  // Spec numbers count up once, when they come into view.
-  if (!prefersReducedMotion()) {
-    document.querySelectorAll<HTMLElement>('#float [data-count]').forEach((el) => {
-      const target = Number(el.dataset.count)
-      const state = { n: 0 }
-      el.textContent = '0'
-      ScrollTrigger.create({
-        trigger: el,
-        start: 'top 88%',
-        once: true,
-        onEnter: () =>
-          gsap.to(state, {
-            n: target,
-            duration: 1.4,
-            ease: 'power2.out',
-            onUpdate: () => (el.textContent = String(Math.round(state.n))),
-          }),
-      })
-    })
-  }
-</script>

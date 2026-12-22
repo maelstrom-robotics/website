@@ -1,4 +1,11 @@
 ---
+/**
+ * The menu bar. A sheet of frosted glass the page slides under, with a soft
+ * lower edge instead of a line; it only appears once there's something
+ * beneath it. At the surface the whole logo hangs in the corner; as you go
+ * down it gives way to its lettering, which rises into the bar the way the
+ * team name just went.
+ */
 import { nav } from '../content'
 import Logo from './Logo.astro'
 ---
@@ -6,8 +13,6 @@ import Logo from './Logo.astro'
 <header class="nav" data-nav data-tone="paper" data-solid="false">
   <div class="nav-bar">
     <a href="#top" class="brand" data-scroll aria-label="Maelstrom Robotics, back to the top">
-      <!-- The whole logo while you're at the surface; once the bar turns
-           solid there isn't room for it, so just its lettering. -->
       <span class="brand-full"><Logo boost={1.6} /></span>
       <span class="brand-word"><Logo part="word" /></span>
     </a>
@@ -25,21 +30,24 @@ import Logo from './Logo.astro'
       </ul>
     </nav>
     <a href={nav.cta.href} class="btn btn-solid cta" data-scroll data-magnetic>{nav.cta.label}</a>
-    <button type="button" class="menu-btn" aria-expanded="false" aria-controls="mobile-menu" data-menu-open>
-      <span>Menu</span>
-      <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true">
-        <path d="M3 7h18M3 12h18M9 17h12" stroke="currentColor" stroke-width="1.6" fill="none"></path>
+    <!-- Phones and tablets have no gauge down the side, so the depth is read out here. -->
+    <span class="depth" aria-hidden="true" data-nav-depth>0.00 m</span>
+    <button type="button" class="menu-btn" aria-expanded="false" aria-controls="mobile-menu" aria-label="Menu" data-menu-open>
+      <svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true">
+        <path d="M4 8.5h16M4 15.5h16" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" fill="none"></path>
       </svg>
     </button>
   </div>
+</header>
 
-  <div id="mobile-menu" class="menu" role="dialog" aria-modal="true" aria-label="Menu" hidden data-menu>
+<div class="menu" hidden data-menu>
+  <div class="menu-scrim" data-menu-scrim></div>
+  <div id="mobile-menu" class="menu-sheet" role="dialog" aria-modal="true" aria-label="Menu" data-menu-sheet>
     <div class="menu-top">
       <span class="menu-word"><Logo part="word" /></span>
-      <button type="button" class="menu-btn" data-menu-close>
-        <span>Close</span>
-        <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true">
-          <path d="M5 5l14 14M19 5L5 19" stroke="currentColor" stroke-width="1.6" fill="none"></path>
+      <button type="button" class="menu-btn" aria-label="Close menu" data-menu-close>
+        <svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true">
+          <path d="M6 6l12 12M18 6L6 18" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" fill="none"></path>
         </svg>
       </button>
     </div>
@@ -55,276 +63,389 @@ import Logo from './Logo.astro'
       }
     </ul>
     <a href={nav.cta.href} class="btn btn-solid" data-scroll data-menu-link>{nav.cta.label}</a>
+    <span class="menu-grip" aria-hidden="true"></span>
   </div>
-</header>
+</div>
 
 <style>
   .nav {
+    --bar: 3.5rem;
     position: fixed;
     inset: 0 0 auto 0;
     z-index: 50;
-    transition: transform 0.45s var(--ease-out-expo), background-color 0.35s ease;
-  }
-  .nav {
     color: var(--fg);
+    pointer-events: none; /* only the bar's own contents are in the way */
   }
-  .nav[data-state='hidden'] {
-    transform: translateY(-110%);
+  .nav-bar > * {
+    pointer-events: auto;
   }
-  .nav[data-solid='true'] {
-    background-color: var(--bg);
-    box-shadow: 0 1px 0 var(--hair);
+  /* The glass. It runs a little past the bar and fades out there, so the
+     page dissolves into it. */
+  .nav::before {
+    content: '';
+    position: absolute;
+    inset: 0 0 -1.25rem 0;
+    z-index: -1;
+    background: rgb(var(--bg-rgb) / 0.74);
+    -webkit-backdrop-filter: blur(20px) saturate(180%);
+    backdrop-filter: blur(20px) saturate(180%);
+    -webkit-mask-image: linear-gradient(to bottom, #000 62%, transparent);
+    mask-image: linear-gradient(to bottom, #000 62%, transparent);
+    opacity: 0;
+    transition: opacity 0.35s ease;
+  }
+  .nav[data-solid='true']::before {
+    opacity: 1;
+  }
+  @media (prefers-reduced-transparency: reduce), (prefers-contrast: more) {
+    .nav::before {
+      bottom: 0;
+      background: var(--bg);
+      -webkit-backdrop-filter: none;
+      backdrop-filter: none;
+      -webkit-mask-image: none;
+      mask-image: none;
+      box-shadow: 0 1px 0 var(--hair);
+    }
   }
   .nav-bar {
     display: flex;
     align-items: center;
-    gap: 1.5rem;
-    height: 4rem;
-    padding-inline: 1.25rem;
-    max-width: 100rem;
+    gap: 1.75rem;
+    height: var(--bar);
+    max-width: calc(var(--page) + var(--gutter) * 2);
     margin-inline: auto;
+    padding-inline: var(--gutter);
   }
-  @media (min-width: 1024px) {
-    .nav-bar {
-      padding-inline: 2rem 2.5rem;
-    }
-  }
+
   .brand {
     position: relative;
-    display: block;
     margin-right: auto;
-    width: 9.5rem;
-    height: 2.75rem;
-    color: var(--fg);
+    width: 8.75rem;
+    height: var(--bar);
+    border-radius: 0.25rem;
   }
   .brand-full,
   .brand-word {
     position: absolute;
     left: 0;
-    transition: opacity 0.3s ease, transform 0.5s var(--ease-out-expo);
+    transition: opacity 0.3s ease, transform 0.55s var(--spring);
   }
   .brand-full {
-    top: 0;
-    width: 5.9rem;
-    transform-origin: 0 45%;
+    top: 0.85rem;
+    width: 5rem;
+    transform-origin: 0 0;
   }
-  /* At the surface the link is as big as the logo, hanging below the bar. */
   .nav[data-solid='false'] .brand {
     align-self: flex-start;
-    width: 5.9rem;
+    width: 5rem;
     height: 5.4rem;
-    margin-top: 0.75rem;
   }
   @media (min-width: 1024px) {
     .brand-full {
-      width: 7.25rem;
+      top: 1.15rem;
+      width: 6.5rem;
     }
     .nav[data-solid='false'] .brand {
-      width: 7.25rem;
-      height: 6.6rem;
-      margin-top: 1rem;
+      width: 6.5rem;
+      height: 7.1rem;
     }
   }
   .brand-word {
     top: 50%;
     width: 100%;
-    transform: translateY(-50%);
+    translate: 0 -50%;
   }
   .nav[data-solid='false'] .brand-word {
     opacity: 0;
-    transform: translateY(-50%) scale(0.7);
-    transform-origin: 0 50%;
+    transform: translateY(1.5rem);
   }
   .nav[data-solid='true'] .brand-full {
     opacity: 0;
-    transform: scale(1.35);
+    transform: translateY(-1.5rem);
     pointer-events: none;
   }
-  .menu-word {
-    width: 9.5rem;
+
+  .depth {
+    font-size: 0.875rem;
+    font-weight: 640;
+    font-variant-numeric: tabular-nums;
+    opacity: 0;
+    transition: opacity 0.3s ease;
+  }
+  .nav[data-solid='true'] .depth {
+    opacity: 1;
   }
   .links {
     display: none;
   }
   .links ul {
     display: flex;
-    gap: 2rem;
+    gap: 0.25rem;
     list-style: none;
     margin: 0;
     padding: 0;
   }
   .links a {
-    position: relative;
-    display: inline-block;
-    padding-block: 0.6rem;
-    font-family: var(--font-display);
-    font-stretch: 112%;
-    font-weight: 600;
-    font-size: 0.9rem;
-    color: var(--muted);
+    display: grid;
+    align-items: center;
+    min-height: 2.75rem;
+    padding-inline: 0.85rem;
+    border-radius: 999px;
+    font-weight: 620;
+    font-size: 0.9375rem;
+    color: rgb(var(--fg-rgb) / 0.72);
     text-decoration: none;
     white-space: nowrap;
-    transition: color 0.2s;
-  }
-  .links a::after {
-    content: '';
-    position: absolute;
-    left: 0;
-    right: 0;
-    bottom: 0.25rem;
-    height: 1px;
-    background: var(--fg);
-    transform: scaleX(0);
-    transform-origin: left;
-    transition: transform 0.35s var(--ease-out-expo);
+    transition: color 0.2s ease, opacity 0.12s ease;
   }
   .links a:hover,
   .links a[aria-current='true'] {
     color: var(--fg);
   }
-  .links a:hover::after,
-  .links a[aria-current='true']::after {
-    transform: scaleX(1);
+  .links a:active {
+    opacity: 0.5;
   }
   .cta {
     display: none;
     flex-shrink: 0;
-    white-space: nowrap;
+    min-height: 2.25rem;
+    padding: 0.4rem 1.05rem;
+    font-size: 0.9375rem;
   }
   .menu-btn {
-    display: inline-flex;
-    align-items: center;
-    gap: 0.5rem;
-    min-height: 44px;
-    padding: 0 0.25rem 0 0.75rem;
+    display: grid;
+    place-items: center;
+    width: 2.75rem;
+    height: 2.75rem;
+    margin-right: -0.6rem;
     background: none;
     border: 0;
+    border-radius: 999px;
     color: var(--fg);
-    font-family: var(--font-display);
-    font-stretch: 112%;
-    font-weight: 600;
-    font-size: 0.95rem;
     cursor: pointer;
+    touch-action: manipulation;
+    transition: transform 0.4s var(--spring), opacity 0.15s ease;
+  }
+  .menu-btn:active {
+    transform: scale(0.88);
+    opacity: 0.6;
+    transition-duration: 0.09s;
   }
   @media (min-width: 1024px) {
-    .links,
+    .links {
+      display: block;
+    }
     .cta {
       display: inline-flex;
     }
-    .menu-btn {
+    .nav-bar .menu-btn,
+    .depth {
       display: none;
     }
   }
-  /* Six links and the button only just fit on small laptops: tighter spacing there. */
-  @media (min-width: 1024px) and (max-width: 1179px) {
-    .links ul {
-      gap: 1.25rem;
-    }
-  }
 
+  /* Phone menu: a sheet that comes down from the bar it was opened from, and
+     goes back the same way. You can push it up with a finger at any point. */
   .menu {
     position: fixed;
     inset: 0;
     z-index: 60;
-    display: flex;
-    flex-direction: column;
-    gap: 2.5rem;
-    padding: 0 1.25rem 2.5rem;
-    background: var(--bg);
-    overflow-y: auto;
+    overflow: hidden;
   }
   .menu[hidden] {
     display: none;
+  }
+  .menu-scrim {
+    position: absolute;
+    inset: 0;
+    background: rgb(0 0 0 / 0.42);
+    opacity: 0;
+  }
+  .menu-sheet {
+    position: absolute;
+    inset: 0 0 auto 0;
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 1.75rem;
+    max-height: 100dvh;
+    padding: 0 var(--gutter) 2.25rem;
+    border-radius: 0 0 var(--round) var(--round);
+    background: var(--bg);
+    color: var(--fg);
+    overflow-y: auto;
+    touch-action: none;
+    transform: translateY(-100%);
+  }
+  /* More of the sheet above the screen, for when it's pulled down past its end. */
+  .menu-sheet::before {
+    content: '';
+    position: absolute;
+    inset: -12rem 0 auto 0;
+    height: 12rem;
+    background: inherit;
   }
   .menu-top {
     display: flex;
     align-items: center;
     justify-content: space-between;
-    height: 4rem;
+    width: 100%;
+    height: 3.5rem;
+  }
+  .menu-word {
+    width: 8.75rem;
   }
   .menu-links {
     list-style: none;
     margin: 0;
     padding: 0;
-    display: grid;
-    gap: 0.4rem;
+    width: 100%;
   }
   .menu-links a {
     display: block;
-    padding-block: 0.45rem;
-    font-size: clamp(1.75rem, 9vw, 3.2rem);
+    padding-block: 0.7rem;
+    font-size: clamp(1.6rem, 7.6vw, 2.4rem);
     color: var(--fg);
     text-decoration: none;
+    transition: opacity 0.15s ease;
   }
-  .menu-links a:hover {
-    text-decoration: underline;
-    text-decoration-thickness: 0.06em;
-    text-underline-offset: 0.08em;
+  .menu-links a:active {
+    opacity: 0.45;
+    transition-duration: 0.05s;
   }
-  .menu .btn {
-    align-self: flex-start;
+  .menu-grip {
+    position: absolute;
+    left: 50%;
+    bottom: 0.6rem;
+    width: 2.4rem;
+    height: 0.3rem;
+    margin-left: -1.2rem;
+    border-radius: 999px;
+    background: rgb(var(--fg-rgb) / 0.22);
   }
 </style>
 
 <script>
-  import { getLenis, scrollToTarget } from '../lib/motion'
+  import { getLenis, prefersReducedMotion, scrollToTarget } from '../lib/motion'
+  import { project, runSprings, soften, Spring, Tracker } from '../lib/spring'
+  import { onDepth } from '../scripts/depth'
 
   const header = document.querySelector<HTMLElement>('[data-nav]')!
   const menu = document.querySelector<HTMLElement>('[data-menu]')!
+  const sheet = document.querySelector<HTMLElement>('[data-menu-sheet]')!
+  const scrim = document.querySelector<HTMLElement>('[data-menu-scrim]')!
   const openBtn = document.querySelector<HTMLButtonElement>('[data-menu-open]')!
   const closeBtn = document.querySelector<HTMLButtonElement>('[data-menu-close]')!
 
-  // Anchor links: smooth scroll (Lenis) with focus moved to the target.
+  /* ---- Links: glide there, and move focus to where they lead ---- */
   document.querySelectorAll<HTMLAnchorElement>('a[data-scroll]').forEach((a) => {
     a.addEventListener('click', (e) => {
       const href = a.getAttribute('href')
       if (!href?.startsWith('#')) return
       e.preventDefault()
-      if (!menu.hidden) closeMenu(false)
+      if (!menu.hidden) close(false)
       scrollToTarget(href)
       history.replaceState(null, '', href === '#top' ? location.pathname : href)
     })
   })
 
-  // Mobile menu: dialog with focus trap, Esc to close.
-  function focusables() {
-    return [...menu.querySelectorAll<HTMLElement>('a, button')]
+  /* ---- The sheet: 0 = open, −1 = away above the screen ---- */
+  const y = new Spring(-1, 0.42)
+  let open = false
+  const draw = () => {
+    sheet.style.transform = `translateY(${(y.value * 100).toFixed(3)}%)`
+    scrim.style.opacity = String(Math.max(0, Math.min(1, 1 + y.value)))
   }
-  function openMenu() {
+  const wake = runSprings([y], draw, () => {
+    if (!open) menu.hidden = true
+  })
+  const focusables = () => [...sheet.querySelectorAll<HTMLElement>('a, button')]
+  function show() {
+    open = true
     menu.hidden = false
+    menu.dataset.tone = header.dataset.tone
     openBtn.setAttribute('aria-expanded', 'true')
     getLenis()?.stop()
     document.documentElement.style.overflow = 'hidden'
-    focusables()[1]?.focus()
+    y.target = 0
+    if (prefersReducedMotion()) y.jump(0)
+    draw()
+    wake()
+    closeBtn.focus({ preventScroll: true })
   }
-  function closeMenu(returnFocus = true) {
-    menu.hidden = true
+  function close(returnFocus = true) {
+    if (!open) return
+    open = false
     openBtn.setAttribute('aria-expanded', 'false')
     getLenis()?.start()
     document.documentElement.style.overflow = ''
-    if (returnFocus) openBtn.focus()
+    y.target = -1
+    if (prefersReducedMotion()) y.jump(-1)
+    wake()
+    if (returnFocus) openBtn.focus({ preventScroll: true })
   }
-  openBtn.addEventListener('click', openMenu)
-  closeBtn.addEventListener('click', () => closeMenu())
+  openBtn.addEventListener('click', show)
+  closeBtn.addEventListener('click', () => close())
+  scrim.addEventListener('click', () => close())
   menu.addEventListener('keydown', (e) => {
-    if (e.key === 'Escape') closeMenu()
+    if (e.key === 'Escape') close()
     if (e.key !== 'Tab') return
     const f = focusables()
-    const first = f[0]
-    const lastEl = f[f.length - 1]
+    const [first, last] = [f[0], f[f.length - 1]]
     if (e.shiftKey && document.activeElement === first) {
       e.preventDefault()
-      lastEl.focus()
-    } else if (!e.shiftKey && document.activeElement === lastEl) {
+      last.focus()
+    } else if (!e.shiftKey && document.activeElement === last) {
       e.preventDefault()
       first.focus()
     }
   })
+  // Leaving the phone layout (turning a tablet, say) puts the menu away.
+  window.matchMedia('(min-width: 1024px)').addEventListener('change', (e) => e.matches && close(false))
 
-  // Hide on the way down, show on the way up; solid once off the surface.
-  // Scrolls started from a link (nav, gauge, buttons) keep the nav shown.
-  // The bar is black or white to match the half of the page beneath it, and
-  // the page's own backdrop (seen when you over-scroll) follows along.
+  // Push it away: follows the finger, resists the wrong way, and on letting
+  // go it carries on at the finger's speed to wherever that was heading.
+  const track = new Tracker()
+  let grab: { id: number; y: number; from: number; live: boolean } | null = null
+  sheet.addEventListener('pointerdown', (e) => {
+    if (e.pointerType === 'mouse') return
+    y.velocity = 0
+    y.target = y.value
+    grab = { id: e.pointerId, y: e.clientY, from: y.value, live: false }
+    track.clear()
+    track.add(e.clientX, e.clientY)
+  })
+  sheet.addEventListener('pointermove', (e) => {
+    if (!grab || e.pointerId !== grab.id) return
+    track.add(e.clientX, e.clientY)
+    const dy = e.clientY - grab.y
+    if (!grab.live) {
+      if (Math.abs(dy) < 8) return
+      grab.live = true // a drag, not a tap
+      grab.y = e.clientY - Math.sign(dy) * 8
+      sheet.setPointerCapture(e.pointerId)
+    }
+    y.jump(soften(grab.from + (e.clientY - grab.y) / sheet.offsetHeight, -1, 0))
+    draw()
+  })
+  const release = (e: PointerEvent) => {
+    if (!grab || e.pointerId !== grab.id) return
+    const live = grab.live
+    grab = null
+    const h = sheet.offsetHeight
+    const v = live ? track.velocity().y : 0
+    y.velocity = v / h
+    if (live && y.value + project(v, 0.994) / h < -0.3) close()
+    else {
+      y.target = open ? 0 : -1
+      wake()
+    }
+  }
+  sheet.addEventListener('pointerup', release)
+  sheet.addEventListener('pointercancel', release)
+
+  /* ---- The bar takes the colour of the half beneath it ---- */
   const ink = document.querySelector<HTMLElement>('.half[data-tone="ink"]')
   const themeColor = document.querySelector<HTMLMetaElement>('meta[name="theme-color"]')
   function setTone() {
@@ -334,39 +455,27 @@ import Logo from './Logo.astro'
     document.documentElement.dataset.tone = tone
     themeColor?.setAttribute('content', tone === 'ink' ? '#000000' : '#ffffff')
   }
-  setTone()
-
-  let lastY = window.scrollY
   let ticking = false
-  let holdUntil = 0
-  document.addEventListener('click', (e) => {
-    const a = (e.target as Element | null)?.closest?.('a[data-scroll], [data-gauge] .label, [data-surface]')
-    if (a) holdUntil = performance.now() + 1800
-  })
+  const update = () => {
+    ticking = false
+    setTone()
+    header.dataset.solid = String(window.scrollY > 40)
+  }
+  update()
   window.addEventListener(
     'scroll',
     () => {
       if (ticking) return
       ticking = true
-      requestAnimationFrame(() => {
-        const y = window.scrollY
-        const down = y > lastY + 4
-        const up = y < lastY - 4
-        const held = performance.now() < holdUntil
-        if (down && !held && y > window.innerHeight * 0.6 && !header.contains(document.activeElement)) header.dataset.state = 'hidden'
-        if (up || y < 80) header.dataset.state = 'shown'
-        setTone()
-        header.dataset.solid = y > window.innerHeight * 0.35 ? 'true' : 'false'
-        if (down || up) lastY = y
-        ticking = false
-      })
+      requestAnimationFrame(update)
     },
     { passive: true },
   )
-  // Keyboard users tabbing into the nav always get it back.
-  header.addEventListener('focusin', () => (header.dataset.state = 'shown'))
 
-  // Current section in the nav.
+  const depthText = document.querySelector<HTMLElement>('[data-nav-depth]')!
+  onDepth(({ depth }) => (depthText.textContent = `${depth.toFixed(2)} m`))
+
+  /* ---- Which section you're in ---- */
   const links = document.querySelectorAll<HTMLAnchorElement>('[data-nav-link]')
   const io = new IntersectionObserver(
     (entries) => {

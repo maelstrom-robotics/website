@@ -1,10 +1,13 @@
 ---
 /**
- * The signature thread: a depth gauge on the left edge (Pagani's chapter
- * rail, re-cut as an instrument). 0.0 m at the top of the page, 4.0 m at
- * the bottom, ticks every 0.5 m and the 1.67–2.33 m hold band — MATE's
- * real float-mission numbers. It shows page depth, not live float data.
- * Purely visual (aria-hidden); the main nav carries the same links.
+ * The signature thread: a depth gauge down the left edge. 0.0 m at the top
+ * of the page, 4.0 m at the bottom, ticks every 0.5 m and the 1.67–2.33 m
+ * hold band: MATE's real float-mission numbers. It shows page depth, not
+ * live float data.
+ *
+ * Quiet until you reach for it: then the sections appear along it, and you
+ * can click one, or take hold anywhere and drag to dive.
+ * Purely visual (aria-hidden); the menu carries the same links.
  *
  * Coloured for the black half and drawn with a "difference" blend, so any
  * part of it over the white half shows as its exact opposite: it flips
@@ -17,154 +20,153 @@ const pct = (d: number) => `${((d / depths.max) * 100).toFixed(3)}%`
 
 <div class="gauge" aria-hidden="true" data-gauge data-tone="ink">
   <div class="scale" data-scale>
-    <span class="line"></span>
     <span class="hold" style={`top:${pct(depths.holdBand[0])};height:${pct(depths.holdBand[1] - depths.holdBand[0])}`}></span>
     {ticks.map((t) => <span class:list={['tick', { major: Number.isInteger(t) }]} style={`top:${pct(t)}`} />)}
     {
-      sections.map((s) => (
-        <button type="button" tabindex="-1" class="label" data-target={s.id} style={`top:${pct(s.depth[0])}`}>
+      sections.map((s, i) => (
+        <span class="label" data-target={s.id} style={`top:${pct(s.depth[0])};--i:${i}`}>
           {s.label}
-        </button>
+        </span>
       ))
     }
     <span class="marker" data-marker>
-      <span class="point"></span>
-      <span class="readout reading" data-readout>0.00 m</span>
+      <span class="dot"></span>
+      <span class="reading" data-readout>0.00 m</span>
     </span>
   </div>
 </div>
 
 <style>
   .gauge {
-    position: fixed;
-    z-index: 40;
-    top: 18vh;
-    bottom: 14vh;
-    right: 0.5rem;
-    width: 0.75rem;
-    pointer-events: none;
-    color: var(--fg);
-    mix-blend-mode: difference;
+    display: none;
+  }
+  @media (min-width: 1024px) {
+    .gauge {
+      display: block;
+      position: fixed;
+      z-index: 40;
+      top: 36vh; /* below the team name on the first screen */
+      bottom: 14vh;
+      left: 0;
+      width: 4.25rem;
+      color: var(--fg);
+      mix-blend-mode: difference;
+      cursor: ns-resize;
+      touch-action: none;
+      user-select: none;
+    }
+    .gauge:hover,
+    .gauge[data-held='true'] {
+      width: 9.5rem; /* reaches over its labels once they're showing */
+    }
   }
   .scale {
     position: absolute;
-    inset: 0;
-  }
-  .line {
-    position: absolute;
-    left: 50%;
-    top: 0;
-    bottom: 0;
-    width: 1px;
-    background: rgb(var(--fg-rgb) / 0.45);
+    inset: 0 auto 0 1.15rem;
+    width: 0;
   }
   .hold,
-  .tick,
+  .tick {
+    position: absolute;
+    left: 0;
+    background: rgb(var(--fg-rgb) / 0.42);
+  }
+  .tick {
+    width: 0.35rem;
+    height: 1px;
+  }
+  .tick.major {
+    width: 0.65rem;
+    background: rgb(var(--fg-rgb) / 0.8);
+  }
+  .hold {
+    width: 2px;
+    left: -0.4rem;
+  }
+  .label,
+  .reading {
+    position: absolute;
+    left: 1.15rem;
+    font-size: 0.75rem;
+    font-weight: 640;
+    line-height: 1;
+    white-space: nowrap;
+  }
   .label {
-    display: none;
+    padding: 0.3rem 0.5rem 0.3rem 0;
+    margin-top: -0.65rem;
+    color: var(--muted);
+    cursor: pointer;
+    opacity: 0;
+    transform: translateX(-0.5rem);
+    transition: opacity 0.2s ease, transform 0.4s var(--spring), color 0.2s ease;
+  }
+  .gauge:hover .label,
+  .gauge[data-held='true'] .label {
+    opacity: 1;
+    transform: none;
+    transition-delay: calc(var(--i) * 14ms);
+  }
+  .label:hover,
+  .label[data-active='true'] {
+    color: var(--fg);
   }
   .marker {
     position: absolute;
-    left: 50%;
+    left: 0;
     top: 0;
-    display: flex;
-    align-items: center;
-    gap: 0.55rem;
-    transform: translate3d(0, 0, 0);
-    will-change: transform;
+    will-change: transform; /* moves on every scroll frame */
   }
-  .marker .point {
-    --size: 0.55rem;
-    margin-left: calc(var(--size) / -2);
-    margin-top: calc(var(--size) / -2);
+  .dot {
+    position: absolute;
+    left: -0.3rem;
+    top: -0.3rem;
+    width: 0.6rem;
+    height: 0.6rem;
+    border-radius: 50%;
+    background: var(--fg);
+    transition: transform 0.4s var(--spring);
+  }
+  .gauge:hover .dot {
+    transform: scale(1.35);
+  }
+  .gauge[data-held='true'] .dot {
+    transform: scale(1.7);
+    transition-duration: 0.1s;
   }
   .reading {
-    display: none;
+    top: -0.375rem;
+    font-variant-numeric: tabular-nums;
+    transition: opacity 0.2s ease;
   }
-
-  /* Full instrument from 1024px up: readout left of the line, ticks on
-     it, section labels to the right. Content starts at 9.5rem. */
-  @media (min-width: 1024px) {
-    .gauge {
-      top: max(14vh, 9.5rem); /* clears the logo */
-      bottom: 10vh;
-      left: 1.75rem;
-      right: auto;
-      width: 6rem;
+  /* Where the page's margin is too narrow for it, the reading waits until
+     you take hold. */
+  @media (max-width: 1429px) {
+    .gauge:not([data-held='true']) .reading {
+      opacity: 0;
     }
-    .line {
-      left: 2.6rem;
-    }
-    .hold {
-      display: block;
-      position: absolute;
-      left: calc(2.6rem - 1px);
-      width: 3px;
-      background: rgb(var(--fg-rgb) / 0.55);
-    }
-    .tick {
-      display: block;
-      position: absolute;
-      left: calc(2.6rem - 0.3rem);
-      width: 0.3rem;
-      height: 1px;
-      background: rgb(var(--fg-rgb) / 0.5);
-    }
-    .tick.major {
-      left: calc(2.6rem - 0.6rem);
-      width: 0.6rem;
-      background: rgb(var(--fg-rgb) / 0.85);
-    }
-    .label {
-      display: block;
-      position: absolute;
-      left: 3.3rem;
-      transform: translateY(-50%);
-      padding: 0.2rem 0;
-      background: none;
-      border: 0;
-      font-family: var(--font-display);
-      font-stretch: 94%;
-      font-weight: 500;
-      font-size: 0.7rem;
-      white-space: nowrap;
-      color: var(--muted);
-      cursor: pointer;
-      pointer-events: auto;
-      transition: color 0.3s;
-    }
-    .label:hover,
-    .label[data-active='true'] {
-      color: var(--fg);
-    }
-    .label[data-active='true'] {
-      font-weight: 650;
-    }
-    .marker {
-      left: 2.6rem;
-    }
-    .reading {
-      display: block;
-      position: absolute;
-      right: 1.05rem;
-      top: 50%;
-      transform: translateY(-50%);
-      font-size: 0.7rem;
-      color: var(--fg);
-      white-space: nowrap;
-    }
+  }
+  /* The section names take the reading's place while they're out. */
+  .gauge:hover:not([data-held='true']) .reading {
+    opacity: 0;
+  }
+  .gauge[data-held='true'] .label {
+    opacity: 0;
+    transition-delay: 0s;
   }
 </style>
 
 <script>
-  import { onDepth } from '../scripts/depth'
-  import { scrollToTarget } from '../lib/motion'
+  import { onDepth, scrollFor } from '../scripts/depth'
+  import { getLenis, scrollToTarget } from '../lib/motion'
+  import { project, Tracker } from '../lib/spring'
   import { depths } from '../content'
 
+  const gauge = document.querySelector<HTMLElement>('[data-gauge]')!
   const scale = document.querySelector<HTMLElement>('[data-scale]')!
   const marker = document.querySelector<HTMLElement>('[data-marker]')!
   const readout = document.querySelector<HTMLElement>('[data-readout]')!
-  const labels = [...document.querySelectorAll<HTMLButtonElement>('[data-gauge] .label')]
+  const labels = [...document.querySelectorAll<HTMLElement>('[data-gauge] .label')]
 
   let h = scale.clientHeight
   new ResizeObserver(() => (h = scale.clientHeight)).observe(scale)
@@ -179,5 +181,43 @@ const pct = (d: number) => `${((d / depths.max) * 100).toFixed(3)}%`
     }
   })
 
-  labels.forEach((l) => l.addEventListener('click', () => scrollToTarget(`#${l.dataset.target}`)))
+  // Take hold and dive: the marker stays under the cursor, and a flick
+  // carries on down (or up) after you let go.
+  const track = new Tracker()
+  let held: { id: number; y: number; moved: boolean; label: HTMLElement | null } | null = null
+  const depthUnder = (y: number) => ((y - scale.getBoundingClientRect().top) / h) * depths.max
+  const clamp = (d: number) => Math.min(depths.max, Math.max(0, d))
+  const go = (d: number, immediate: boolean) => {
+    const top = scrollFor(clamp(d))
+    const lenis = getLenis()
+    if (lenis) lenis.scrollTo(top, immediate ? { immediate: true } : { duration: 0.9, easing: (t) => 1 - Math.pow(1 - t, 4) })
+    else window.scrollTo(0, top)
+  }
+  gauge.addEventListener('pointerdown', (e) => {
+    if (e.button !== 0) return
+    gauge.setPointerCapture(e.pointerId)
+    held = { id: e.pointerId, y: e.clientY, moved: false, label: (e.target as HTMLElement).closest<HTMLElement>('.label') }
+    track.clear()
+    track.add(0, e.clientY)
+  })
+  gauge.addEventListener('pointermove', (e) => {
+    if (!held || e.pointerId !== held.id) return
+    track.add(0, e.clientY)
+    if (!held.moved && Math.abs(e.clientY - held.y) < 4) return
+    held.moved = true
+    gauge.dataset.held = 'true'
+    go(depthUnder(e.clientY), true)
+  })
+  const release = (e: PointerEvent) => {
+    if (!held || e.pointerId !== held.id) return
+    const { moved, label } = held
+    held = null
+    delete gauge.dataset.held
+    if (e.type === 'pointercancel') return
+    if (!moved) return label ? scrollToTarget(`#${label.dataset.target}`) : go(depthUnder(e.clientY), false)
+    const v = track.velocity().y
+    if (Math.abs(v) > 60) go(depthUnder(e.clientY + project(v, 0.992)), false)
+  }
+  gauge.addEventListener('pointerup', release)
+  gauge.addEventListener('pointercancel', release)
 </script>

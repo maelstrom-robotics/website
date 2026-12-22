@@ -1,189 +1,160 @@
 import { Suspense, useEffect, useMemo, useRef } from 'react'
 import { Canvas, useFrame, useThree } from '@react-three/fiber'
 import * as THREE from 'three'
-import { RoomEnvironment } from 'three/examples/jsm/environments/RoomEnvironment.js'
 import SceneBoundary from '../components/SceneBoundary'
-import Vortex, { type PointerState } from './Vortex'
-import HeroRov, { type HeroLayout } from './HeroRov'
+import { Spring } from '../lib/spring'
 import { buildRig, useFloatGltf } from './floatRig'
+import { useDracoGltf } from './gltf'
+import { RovShadow } from './RovScene'
+import { DPR, GL, Steady, Studio, useCompiled, useGrid } from './StudioLight'
+import { finishRov } from './studio'
 
+/** Built by scripts/rov-to-glb.mjs (a lighter copy for the hero). */
+const ROV_LITE_URL = '/models/rov-lite.glb'
+
+/** Cursor or finger over the hero, −1…1 each way. */
+export type Pointer = { x: number; y: number }
 export type HeroSceneProps = {
   frameloop: 'always' | 'never' | 'demand'
   animate: boolean
-  compact: boolean
-  pointer: React.RefObject<PointerState>
-  /** 0 at the top of the page → 1 once the hero has scrolled away. */
+  pointer: React.RefObject<Pointer>
+  /** 0 at the top of the page → 1 once the hero has scrolled away */
   sink: React.RefObject<number>
-  /** where the hero text sits, so the ROV can use the open water */
-  layout: React.RefObject<HeroLayout>
-  /** right edge of the team name, CSS px */
-  nameRight: number
   onReady?: () => void
 }
 
-/** Soft studio reflections without any network fetch (no HDR files). */
-function Environment() {
-  const { gl, scene } = useThree()
-  useEffect(() => {
-    const pmrem = new THREE.PMREMGenerator(gl)
-    const env = pmrem.fromScene(new RoomEnvironment(), 0.04).texture
-    scene.environment = env
-    scene.environmentIntensity = 0.55
-    return () => {
-      env.dispose()
-      pmrem.dispose()
-    }
-  }, [gl, scene])
+/* The two robots side by side, in metres, at their real sizes. */
+const ROV_AT = [-0.115, -0.102, 0] as const
+const FLOAT_AT = [0.236, 0, 0] as const
+const GROUP = { x: -0.058, y: -0.04, width: 0.78, height: 0.7 } // y, height: with room below for the shadow
+const FOV = 24
+const TILT = 0.17 // the camera looks down on them a little
+
+/** Frames the pair in whatever space the page gives them. */
+function Framing() {
+  const { camera, size } = useThree()
+  useFrame(() => {
+    const cam = camera as THREE.PerspectiveCamera
+    const half = Math.tan(THREE.MathUtils.degToRad(FOV / 2))
+    const d = Math.max(GROUP.height / (2 * half), GROUP.width / (2 * half * (size.width / size.height)))
+    cam.position.set(GROUP.x, GROUP.y + Math.sin(TILT) * d, Math.cos(TILT) * d)
+    cam.lookAt(GROUP.x, GROUP.y, 0)
+  })
   return null
 }
 
-/** Where the float sits: centred above the text on phones and portrait
- *  screens; otherwise right of the name and clear of it, kept ~0.3 units in
- *  from the edge. */
-function useFloatX(compact: boolean, nameRight: number) {
-  const width = useThree((s) => s.viewport.width)
-  const px = useThree((s) => s.size.width)
-  if (compact) return 0
-  const clearOfName = ((nameRight + 48) / px - 0.5) * width + 0.0381 * floatScale(false)
-  return Math.min(Math.max(0.95, clearOfName), width / 2 - 0.3)
+type RobotProps = Omit<HeroSceneProps, 'frameloop'>
+
+/** Leans toward the cursor on a spring, like something with weight hanging in water. */
+const useLean = (pointer: React.RefObject<Pointer>, response: number) => {
+  const x = useMemo(() => new Spring(0, response, 0.9), [response])
+  const y = useMemo(() => new Spring(0, response, 0.9), [response])
+  return (dt: number) => {
+    x.target = pointer.current.x
+    y.target = pointer.current.y
+    return [x.step(dt), y.step(dt)] as const
+  }
 }
-const floatScale = (compact: boolean) => (compact ? 1.25 : 2.35)
 
 /** Parts that move with the syringe plungers (the buoyancy engine). */
 const ENGINE = ['plunger_a', 'plunger_b', 'plunger_plate_a', 'plunger_plate_b', 'plunger_yoke_a', 'plunger_yoke_b', 'plunger_yoke_c']
-const BOB = 0.85 // rad/s
-const STROKE = 0.018 // m
 
-const FLOAT_H = 0.559 // m, ballast to sensor tips
-
-function HeroFloat({ pointer, sink, animate, compact, layout, nameRight, onReady }: Omit<HeroSceneProps, 'frameloop'>) {
+function Float({ pointer, sink, animate, onReady }: RobotProps) {
   const gltf = useFloatGltf()
   const rig = useMemo(() => buildRig(gltf.scene, 'paper'), [gltf])
   const engine = useMemo(() => ENGINE.map((n) => rig.parts.get(n)).filter((m): m is THREE.Mesh => !!m), [rig])
   const group = useRef<THREE.Group>(null)
-  const spring = useRef({ x: 0, y: 0, vx: 0, vy: 0 })
+  const lean = useLean(pointer, 1.1)
+  const rise = useMemo(() => new Spring(animate ? 1 : 0, 1.5), [animate])
   const t = useRef(0)
-  const x = useFloatX(compact, nameRight)
-  const size = useThree((st) => st.size)
-  const viewport = useThree((st) => st.viewport)
-
+  const ready = useCompiled(rig.root)
   useEffect(() => {
+    if (!ready) return
+    rise.target = 0
     onReady?.()
-  }, [onReady])
-
-  // Phones and portrait: fit the float into the space between the top of
-  // the page and the name. It stops short of the name: black lettering over
-  // the float's black base would be unreadable.
-  const fit = () => {
-    if (!compact) return { y: 0.05, s: floatScale(false) }
-    const L = layout.current
-    if (!L.w) return { y: 0.41, s: floatScale(true) }
-    const pxPerUnit = size.height / viewport.height
-    const room = L.titleTop - 72
-    const s = Math.min(1.7, Math.max(0.4, (room - 14) / pxPerUnit / FLOAT_H))
-    const hPx = s * FLOAT_H * pxPerUnit
-    return { y: 0.04 + (size.height / 2 - (72 + hPx / 2)) / pxPerUnit, s }
-  }
-
+  }, [ready, rise, onReady])
   useFrame((_, dtRaw) => {
     const g = group.current
-    if (!g) return
+    if (!g || !ready) return
     const dt = Math.min(dtRaw, 0.05)
     if (animate) t.current += dt
-    const p = pointer.current
-    const s = spring.current
-    // Springy lean toward the cursor, like a current pushing the hull.
-    const k = 14
-    const c = 2 * Math.sqrt(k) * 0.8
-    s.vx += (k * (p.x - s.x) - c * s.vx) * dt
-    s.vy += (k * (p.y - s.y) - c * s.vy) * dt
-    s.x += s.vx * dt
-    s.y += s.vy * dt
-    const down = sink.current ?? 0
-    // Rises into view once loaded (on phones it drops in from the top, so it
-    // never crosses the text), then holds depth: a slow bob and turn.
-    const intro = animate ? 1 - Math.pow(1 - Math.min(1, t.current / 1.9), 3) : 1
-    const base = fit()
-    g.scale.setScalar(base.s)
-    g.position.set(x + s.x * 0.05, base.y + Math.sin(t.current * BOB) * 0.025 - down * 1.1 - (1 - intro) * (compact ? -0.9 : 0.9), 0)
-    g.rotation.set(s.y * 0.12 + down * 0.25, t.current * 0.16 + s.x * 0.35, -s.x * 0.16)
-    // The engine holding depth: plungers draw water in (up) while the float
-    // is sinking, and push it out while it rises. CAD pose at rest.
+    const [lx, ly] = lean(dt)
+    const r = rise.step(dt)
+    // One slow breath every ~10 s: slower than the sway that makes people queasy.
+    const breath = Math.sin(t.current * 0.62)
+    g.position.set(FLOAT_AT[0] + lx * 0.008, FLOAT_AT[1] - r * 0.16 + breath * 0.007 - (sink.current ?? 0) * 0.2, FLOAT_AT[2])
+    g.rotation.set(ly * 0.04, 0.42 + t.current * 0.09 + lx * 0.3, -0.045 - lx * 0.035)
+    // The plungers draw water in as it sinks and push it out as it rises.
     if (animate) {
-      const stroke = STROKE * (1 - Math.cos(t.current * BOB)) * 0.5
-      for (const m of engine) {
-        const home = rig.homes.get(m.name)
-        if (home) m.position.set(home.x, home.y + stroke, home.z)
-      }
+      const stroke = 0.009 * (1 + Math.sin(t.current * 0.62 - 1.2))
+      for (const m of engine) m.position.y = rig.homes.get(m.name)!.y + stroke
     }
   })
-
   return (
-    <group ref={group} scale={floatScale(compact)}>
+    <group ref={group} visible={ready}>
       <primitive object={rig.root} />
     </group>
   )
 }
 
-/** The whirlpool, centred on the float, kept out of the hull. */
-function Water({ compact, pointer, sink, animate, layout, nameRight }: Pick<HeroSceneProps, 'compact' | 'pointer' | 'sink' | 'animate' | 'layout' | 'nameRight'>) {
-  const x = useFloatX(compact, nameRight)
+function Rov({ pointer, sink, animate }: RobotProps) {
+  const gltf = useDracoGltf(ROV_LITE_URL)
+  const { uniforms, ready: lit } = useGrid()
+  const invalidate = useThree((s) => s.invalidate)
+  const object = useMemo(() => {
+    const o = gltf.scene.clone(true)
+    finishRov(o, uniforms)
+    return o
+  }, [gltf, uniforms])
+  const compiled = useCompiled(object)
+  const ready = lit && compiled
+  const group = useRef<THREE.Group>(null)
+  const body = useRef<THREE.Group>(null)
+  // Heavier than the float, so it answers more slowly.
+  const lean = useLean(pointer, 1.7)
+  const rise = useMemo(() => new Spring(animate ? 1 : 0, 1.8), [animate])
+  const t = useRef(0)
+  useEffect(() => {
+    if (!ready) return
+    rise.target = 0
+    invalidate()
+  }, [ready, rise, invalidate])
+  useFrame((_, dtRaw) => {
+    const g = group.current
+    const b = body.current
+    if (!g || !b || !ready) return
+    const dt = Math.min(dtRaw, 0.05)
+    if (animate) t.current += dt
+    const [lx, ly] = lean(dt)
+    const r = rise.step(dt)
+    g.position.set(ROV_AT[0] + lx * 0.012, ROV_AT[1] - (sink.current ?? 0) * 0.12, ROV_AT[2])
+    g.rotation.y = -2.24 + lx * 0.2 - r * 0.5
+    b.position.y = Math.sin(t.current * 0.5 + 1.1) * 0.006 - r * 0.12
+    b.rotation.x = ly * 0.03
+  })
   return (
-    <Vortex
-      count={compact ? 900 : 2200}
-      pointer={pointer}
-      sink={sink}
-      animate={animate}
-      x={x}
-      compact={compact}
-      layout={layout}
-      clear={compact ? 0.4 : 0.55}
-      core={0.0381 * floatScale(compact) * 1.5}
-    />
+    <group ref={group} visible={ready}>
+      <group ref={body}>
+        <primitive object={object} />
+      </group>
+      <RovShadow strength={0.6} size={0.86} />
+    </group>
   )
 }
 
-function Rov({ compact, pointer, sink, animate, layout, nameRight }: Pick<HeroSceneProps, 'compact' | 'pointer' | 'sink' | 'animate' | 'layout' | 'nameRight'>) {
-  const x = useFloatX(compact, nameRight)
+export default function HeroScene({ frameloop, ...rest }: HeroSceneProps) {
   return (
-    <HeroRov layout={layout} floatX={x} floatScale={floatScale(compact)} compact={compact} pointer={pointer} sink={sink} animate={animate} />
-  )
-}
-
-function Lights() {
-  return (
-    <>
-      <hemisphereLight args={['#ffffff', '#444444', 0.45]} />
-      {/* Key: from above and to the left. White parts need the shadow side. */}
-      <directionalLight position={[-2.6, 4.2, 2.2]} intensity={2.3} />
-      {/* Fill from the front so the parts inside the tube read */}
-      <directionalLight position={[0.8, 0.4, 4]} intensity={0.45} />
-    </>
-  )
-}
-
-export default function HeroScene({ frameloop, animate, compact, pointer, sink, layout, nameRight, onReady }: HeroSceneProps) {
-  return (
-    <Canvas
-      dpr={[1, compact ? 1.5 : 1.75]}
-      frameloop={frameloop}
-      camera={{ fov: 32, position: [0, 0.04, 3.4], near: 0.05, far: 30 }}
-      gl={{ antialias: true, alpha: true, powerPreference: 'high-performance' }}
-      style={{ position: 'absolute', inset: 0 }}
-      aria-hidden="true"
-    >
-      {/* Haze: nothing on the float (3.4 m away), a little on the ROV behind it. */}
-      <fog attach="fog" args={['#ffffff', 3.9, 8.5]} />
-      <Environment />
-      <Lights />
-      <Water compact={compact} pointer={pointer} sink={sink} animate={animate} layout={layout} nameRight={nameRight} />
+    <Canvas dpr={DPR} frameloop={frameloop} camera={{ fov: FOV, near: 0.05, far: 12 }} gl={GL} style={{ position: 'absolute', inset: 0 }} aria-hidden="true">
+      <Studio tone="paper" />
+      <Steady />
+      <Framing />
       <Suspense fallback={null}>
-        <HeroFloat pointer={pointer} sink={sink} animate={animate} compact={compact} layout={layout} nameRight={nameRight} onReady={onReady} />
+        <Float {...rest} />
       </Suspense>
-      {/* Loads after the float; if it fails, the float and water carry on. */}
+      {/* Loads after the float; if it fails, the float carries on. */}
       <SceneBoundary fallback={null}>
         <Suspense fallback={null}>
-          <Rov compact={compact} pointer={pointer} sink={sink} animate={animate} layout={layout} nameRight={nameRight} />
+          <Rov {...rest} />
         </Suspense>
       </SceneBoundary>
     </Canvas>

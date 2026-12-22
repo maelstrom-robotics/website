@@ -1,15 +1,14 @@
 ---
 import Base from '../layouts/Base.astro'
+import Logo from '../components/Logo.astro'
 ---
 
 <Base tone="ink" title="Page not found | Maelstrom Robotics">
-  <section class="section lost">
-    <div class="wrap">
-      <h1 class="display title">
-        <span>Lost</span>
-        <span>at sea</span>
-      </h1>
-      <p class="lede">That page isn’t here.</p>
+  <section class="wrap lost">
+    <Logo boost={1.2} class="mark" />
+    <div>
+      <h1 class="display title">Lost at sea</h1>
+      <p class="lead">That page isn’t here.</p>
       <a class="btn btn-solid" href="/">Back to the surface</a>
     </div>
   </section>
@@ -18,18 +17,20 @@ import Base from '../layouts/Base.astro'
 <style>
   .lost {
     min-height: 100svh;
-    display: grid;
-    align-items: center;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    gap: 3rem;
+    padding-block: clamp(1.5rem, 4vw, 3rem) clamp(3rem, 8vw, 6rem);
+  }
+  .lost :global(.mark) {
+    width: 7rem;
+    height: auto;
   }
   .title {
-    margin: 0;
-    font-size: clamp(2.5rem, 13vw, 8rem);
+    font-size: clamp(2.25rem, 9.4vw, 8rem);
   }
-  .title span {
-    display: block;
-  }
-  .lede {
-    margin: 1.5rem 0 2rem;
-    color: var(--muted);
+  .lead {
+    margin: 1rem 0 1.75rem;
   }
 </style>
