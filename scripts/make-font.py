@@ -2,7 +2,7 @@
 The site's typeface.  Run with:  python3 scripts/make-font.py
 (needs: pip install fonttools brotli. Only if the lettering itself changes.)
 
-The team logo is lettered in a wide geometric sans. Of the ~1,250 sans and
+The team logo is lettered in a wide geometric sans. Of the ~1,200 sans and
 display fonts on Google Fonts, Nunito Sans at its widest is the closest match
 to the logo's own letters. This takes that font, keeps only the wide form (so
 nothing on the site can come out narrower than the logo) and redraws the five

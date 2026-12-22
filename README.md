@@ -20,7 +20,7 @@ part by part as you scroll.
 
 **All the type is the logo's.** Every word is set in one font, Maelstrom Sans. It's
 the widest cut of Nunito Sans (the closest match to the logo's lettering out of
-about 1,250 Google Fonts, compared letter by letter) with its M, A, E, L and T
+about 1,200 Google Fonts, compared letter by letter) with its M, A, E, L and T
 redrawn to the logo's. Headings, the menu, buttons and labels are in capitals, like
 the logo; whole sentences keep small letters, because they're hard to read in
 capitals.
