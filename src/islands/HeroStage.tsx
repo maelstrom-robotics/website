@@ -19,6 +19,7 @@ export default function HeroStage() {
   const pageVisible = usePageVisible()
   const [inView, setInView] = useState(true)
   const [ready, setReady] = useState(false)
+  const [nameRight, setNameRight] = useState(0)
   const host = useRef<HTMLDivElement>(null)
   const pointer = useRef<PointerState>({ x: 0, y: 0, speed: 0 })
   const sink = useRef(0)
@@ -47,6 +48,9 @@ export default function HeroStage() {
         titleTop,
         titleBottom: titleTop + title.offsetHeight,
       }
+      // Right edge of the name: "MAELSTROM" is 5.45em wide at rest (worked out,
+      // not measured, because the name is still changing width as it arrives).
+      setNameRight(layout.current.copyLeft + parseFloat(getComputedStyle(title).fontSize) * 5.45)
     }
     measure()
     const ro = new ResizeObserver(measure)
@@ -128,7 +132,7 @@ export default function HeroStage() {
     <div ref={host} className="hero-gl" data-ready={ready ? 'true' : 'false'}>
       <SceneBoundary fallback={null}>
         <Suspense fallback={null}>
-          <HeroScene frameloop={frameloop} animate={!reduced} compact={compact} pointer={pointer} sink={sink} layout={layout} onReady={onReady} />
+          <HeroScene frameloop={frameloop} animate={!reduced} compact={compact} pointer={pointer} sink={sink} layout={layout} nameRight={nameRight} onReady={onReady} />
         </Suspense>
       </SceneBoundary>
     </div>

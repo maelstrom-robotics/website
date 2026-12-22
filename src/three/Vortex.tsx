@@ -1,14 +1,15 @@
-import { useMemo, useRef } from 'react'
+import { useEffect, useMemo, useRef } from 'react'
 import { useFrame } from '@react-three/fiber'
 import * as THREE from 'three'
+import type { HeroLayout } from './HeroRov'
 
 /**
  * The maelstrom: marine snow spiralling in a slow whirlpool that pulls
  * downward. All motion runs on the GPU: angular speed falls off with
  * radius (a vortex), the funnel narrows with depth, and its axis leans
- * toward the cursor. Specks are drawn as soft points plus short trails
- * along their path, so the swirl reads even in a still frame. ~1.4% of
- * the specks are photophores in the logo's coral.
+ * toward the cursor. Fine black specks on the white page, kept quiet: the
+ * flowing lines behind (scripts/current.ts) carry the movement. They thin
+ * out behind the text.
  */
 const common = /* glsl */ `
   uniform float uTime;
@@ -40,6 +41,16 @@ const common = /* glsl */ `
   // stands on this group's local axis; the camera looks down -z.)
   uniform float uClear;
   uniform float uCore;
+  // Where the text is: specks fade out across this band of the screen
+  // (x = edge where they're gone, y = edge where they're at full strength).
+  uniform vec2 uText;
+  uniform float uTextAxis;
+  float textClear(vec4 clip) {
+    float s = mix(clip.x, clip.y, uTextAxis) / clip.w;
+    // ...and thin out under the menu along the top.
+    float menu = 1.0 - 0.85 * smoothstep(0.78, 0.9, clip.y / clip.w);
+    return smoothstep(uText.x, uText.y, s) * menu;
+  }
   float hullClear(vec3 p) {
     float d = length(p.xz);
     float inside = smoothstep(uCore, uCore * 1.7, d);
@@ -54,7 +65,6 @@ const pointVertex = /* glsl */ `
   uniform float uSize;
   attribute float aSize;
   varying float vAlpha;
-  varying float vGlow;
   void main() {
     float fall;
     vec3 p = vortex(uTime, fall);
@@ -64,48 +74,17 @@ const pointVertex = /* glsl */ `
     // Specks near the camera grow big and soft (out of focus), which puts
     // them clearly in front of the float rather than on its surface.
     float near = smoothstep(3.1, 1.7, dist);
-    gl_PointSize = uSize * aSize * uPixelRatio / dist * (1.0 + near * 2.2);
-    vGlow = step(0.986, aSeed);
-    vAlpha = edgeFade(fall) * smoothstep(7.5, 1.2, dist) * hullClear(p) * mix(1.0, 0.45, near);
+    gl_PointSize = uSize * aSize * uPixelRatio / dist * (1.0 + near * 0.8);
+    vAlpha = edgeFade(fall) * smoothstep(7.5, 1.2, dist) * hullClear(p) * textClear(gl_Position) * mix(1.0, 0.4, near);
   }
 `
 const pointFragment = /* glsl */ `
-  uniform vec3 uColor;
-  uniform vec3 uGlow;
-  uniform float uTime;
   varying float vAlpha;
-  varying float vGlow;
   void main() {
     float d = length(gl_PointCoord - 0.5);
     float soft = smoothstep(0.5, 0.0, d);
-    soft *= soft;
-    float flicker = 0.7 + 0.3 * sin(uTime * 2.6 + gl_FragCoord.x * 0.07 + gl_FragCoord.y * 0.05);
-    vec3 col = mix(uColor, uGlow, vGlow);
-    float a = soft * vAlpha * mix(0.85, 1.0 * flicker, vGlow);
-    gl_FragColor = vec4(col * a, a);
-  }
-`
-
-const trailVertex = /* glsl */ `
-  ${common}
-  uniform float uTrail;
-  attribute float aTail;
-  varying float vAlpha;
-  void main() {
-    float fall;
-    vec3 p = vortex(uTime - aTail * uTrail * (0.6 + aSpeed), fall);
-    vec4 mv = modelViewMatrix * vec4(p, 1.0);
-    gl_Position = projectionMatrix * mv;
-    vAlpha = edgeFade(fall) * smoothstep(7.5, 1.2, -mv.z) * hullClear(p) * (1.0 - aTail);
-  }
-`
-const trailFragment = /* glsl */ `
-  uniform vec3 uColor;
-  uniform float uTrailAlpha;
-  varying float vAlpha;
-  void main() {
-    float a = vAlpha * uTrailAlpha;
-    gl_FragColor = vec4(uColor * a, a);
+    float a = soft * soft * vAlpha * 0.9;
+    gl_FragColor = vec4(0.0, 0.0, 0.0, a);
   }
 `
 
@@ -125,6 +104,8 @@ export default function Vortex({
   x = 0,
   clear = 0.55,
   core = 0.12,
+  compact,
+  layout,
 }: {
   count: number
   pointer: React.RefObject<PointerState>
@@ -135,20 +116,19 @@ export default function Vortex({
   clear?: number
   /** radius (world units) kept clear all round the float's axis */
   core?: number
+  compact: boolean
+  layout: React.RefObject<HeroLayout>
 }) {
-  const pointMat = useRef<THREE.ShaderMaterial>(null)
-  const trailMat = useRef<THREE.ShaderMaterial>(null)
   const spring = useRef({ x: 0, y: 0, vx: 0, vy: 0, stir: 0 })
 
-  // One set of per-speck attributes; trails reuse a third of them.
-  const { points, trails } = useMemo(() => {
+  const points = useMemo(() => {
     const rand = mulberry32(7)
     const cols = {
       aRadius: () => 0.1 + Math.pow(rand(), 1.35) * 1.35, // denser near the axis: a funnel
       aAngle: () => rand() * Math.PI * 2,
       aHeight: () => rand(),
       aSpeed: () => rand(),
-      aSize: () => 0.6 + Math.pow(rand(), 2.4) * 2.4,
+      aSize: () => 0.5 + Math.pow(rand(), 3) * 1.5,
       aSeed: () => rand(),
     }
     const data: Record<string, Float32Array> = {}
@@ -159,41 +139,36 @@ export default function Vortex({
     const points = new THREE.BufferGeometry()
     points.setAttribute('position', new THREE.BufferAttribute(new Float32Array(count * 3), 3))
     for (const [k, arr] of Object.entries(data)) points.setAttribute(k, new THREE.BufferAttribute(arr, 1))
-
-    const n = Math.floor(count / 3)
-    const trails = new THREE.BufferGeometry()
-    trails.setAttribute('position', new THREE.BufferAttribute(new Float32Array(n * 2 * 3), 3))
-    const tail = new Float32Array(n * 2)
-    for (let i = 0; i < n; i++) tail[i * 2 + 1] = 1
-    trails.setAttribute('aTail', new THREE.BufferAttribute(tail, 1))
-    for (const k of ['aRadius', 'aAngle', 'aHeight', 'aSpeed', 'aSeed']) {
-      const pair = new Float32Array(n * 2)
-      for (let i = 0; i < n; i++) pair[i * 2] = pair[i * 2 + 1] = data[k][i * 3]
-      trails.setAttribute(k, new THREE.BufferAttribute(pair, 1))
-    }
-    return { points, trails }
+    return points
   }, [count])
 
-  const uniforms = useMemo(() => {
-    const shared = {
-      uTime: { value: 0 },
-      uCenter: { value: new THREE.Vector2() },
-      uStir: { value: 0 },
-      uSink: { value: 0 },
-      uClear: { value: clear },
-      uCore: { value: core },
-      uColor: { value: new THREE.Color('#d7ebe6') },
-    }
-    return {
-      point: {
-        ...shared,
-        uPixelRatio: { value: Math.min(window.devicePixelRatio || 1, 1.75) },
-        uSize: { value: 15 },
-        uGlow: { value: new THREE.Color('#ff6b4a') },
-      },
-      trail: { ...shared, uTrail: { value: 0.55 }, uTrailAlpha: { value: 0.5 } },
-    }
-  }, [])
+  // Built by hand, not as <shaderMaterial uniforms={…}>: react-three-fiber
+  // copies that object, so changing a number here (the clock!) would never
+  // reach the shader and the water would stand still.
+  const material = useMemo(
+    () =>
+      new THREE.ShaderMaterial({
+        vertexShader: pointVertex,
+        fragmentShader: pointFragment,
+        transparent: true,
+        depthWrite: false,
+        premultipliedAlpha: true,
+        uniforms: {
+          uTime: { value: 0 },
+          uCenter: { value: new THREE.Vector2() },
+          uStir: { value: 0 },
+          uSink: { value: 0 },
+          uClear: { value: 0.55 },
+          uCore: { value: 0.12 },
+          uText: { value: new THREE.Vector2(-0.12, 0.3) },
+          uTextAxis: { value: 0 },
+          uPixelRatio: { value: Math.min(window.devicePixelRatio || 1, 1.75) },
+          uSize: { value: 13 },
+        },
+      }),
+    [],
+  )
+  useEffect(() => () => material.dispose(), [material])
 
   useFrame((_, dtRaw) => {
     const dt = Math.min(dtRaw, 0.05)
@@ -207,39 +182,25 @@ export default function Vortex({
     s.x += s.vx * dt
     s.y += s.vy * dt
     s.stir += (p.speed - s.stir) * Math.min(1, dt * 3)
-    const u = uniforms.point
+    const u = material.uniforms
     if (animate) u.uTime.value += dt
     u.uCenter.value.set(s.x, s.y)
     u.uStir.value = s.stir
     u.uSink.value = (sink.current ?? 0) * 0.55
     u.uClear.value = clear
     u.uCore.value = core
+    // Landscape: the text is on the left. Phones and portrait: it's below.
+    u.uTextAxis.value = compact ? 1 : 0
+    const L = layout.current
+    if (compact && L.h) {
+      const top = 1 - (2 * L.titleTop) / L.h
+      u.uText.value.set(top, top + 0.3)
+    } else u.uText.value.set(-0.12, 0.3)
   })
 
   return (
     <group position={[x, 0, 0]}>
-      <lineSegments geometry={trails} frustumCulled={false} renderOrder={1}>
-        <shaderMaterial
-          ref={trailMat}
-          vertexShader={trailVertex}
-          fragmentShader={trailFragment}
-          uniforms={uniforms.trail}
-          transparent
-          depthWrite={false}
-          blending={THREE.AdditiveBlending}
-        />
-      </lineSegments>
-      <points geometry={points} frustumCulled={false} renderOrder={2}>
-        <shaderMaterial
-          ref={pointMat}
-          vertexShader={pointVertex}
-          fragmentShader={pointFragment}
-          uniforms={uniforms.point}
-          transparent
-          depthWrite={false}
-          blending={THREE.AdditiveBlending}
-        />
-      </points>
+      <points geometry={points} material={material} frustumCulled={false} renderOrder={2} />
     </group>
   )
 }

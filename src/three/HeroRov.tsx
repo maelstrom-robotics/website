@@ -1,7 +1,7 @@
-import { useMemo, useRef } from 'react'
+import { useEffect, useMemo, useRef } from 'react'
 import { useFrame, useThree } from '@react-three/fiber'
 import * as THREE from 'three'
-import { useDracoGltf } from './gltf'
+import { edgeLinesWhenIdle, toGrey, useDracoGltf } from './gltf'
 import type { PointerState } from './Vortex'
 
 /** Built by scripts/rov-to-glb.mjs (the hero's lighter copy). Y-up, metres. */
@@ -69,25 +69,25 @@ export default function HeroRov({
   animate: boolean
 }) {
   const gltf = useDracoGltf(ROV_LITE_URL)
-  const { camera, size, viewport } = useThree()
+  const { camera, size, viewport, invalidate } = useThree()
   const group = useRef<THREE.Group>(null)
   const st = useRef({ t: 0, x: 0, y: 0, vx: 0, vy: 0, yaw: -0.6, yawV: 0 })
 
-  const object = useMemo(() => {
+  const { object, meshes } = useMemo(() => {
     const o = gltf.scene.clone(true)
-    o.traverse((c) => {
-      const m = c as THREE.Mesh
-      if (!m.isMesh) return
-      const mat = (m.material as THREE.MeshStandardMaterial).clone()
-      // Deeper in the water: less light, and the reds absorbed first.
-      mat.color.multiply(new THREE.Color(0.5, 0.6, 0.63))
+    const meshes: THREE.Mesh[] = []
+    o.traverse((c) => (c as THREE.Mesh).isMesh && meshes.push(c as THREE.Mesh))
+    for (const m of meshes) {
+      const mat = toGrey((m.material as THREE.MeshStandardMaterial).clone())
       mat.envMapIntensity = 0.55
       m.material = mat
-    })
+    }
     const centre = new THREE.Box3().setFromObject(o).getCenter(new THREE.Vector3())
     o.position.sub(centre)
-    return o
+    return { object: o, meshes }
   }, [gltf])
+
+  useEffect(() => edgeLinesWhenIdle(meshes, { angle: 40, color: '#000000', opacity: 0.45 }, invalidate), [meshes, invalidate])
 
   useFrame((_, dtRaw) => {
     const g = group.current

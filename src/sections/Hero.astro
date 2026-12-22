@@ -4,18 +4,11 @@ import { hero, sponsors } from '../content'
 ---
 
 <section id="top" class="hero" aria-labelledby="hero-title">
-  <!-- Instant water light (CSS) — moving from the first frame, before WebGL arrives. -->
-  <div class="light" aria-hidden="true">
-    <span class="glow"></span>
-    <span class="shaft s1"></span>
-    <span class="shaft s2"></span>
-    <span class="shaft s3"></span>
-    <span class="shaft s4"></span>
-  </div>
+  <!-- The logo's lines, flowing (2D canvas): moving from the first frame, before the 3D arrives. -->
+  <canvas class="current" aria-hidden="true" data-current></canvas>
+  <div class="scrim" aria-hidden="true"></div>
 
   <HeroStage client:only="react" />
-
-  <div class="scrim" aria-hidden="true"></div>
 
   <div class="wrap copy">
     <h1 id="hero-title" class="display title" data-hero-title style="--wdth:74">
@@ -32,8 +25,8 @@ import { hero, sponsors } from '../content'
       <p class="body">{hero.body}</p>
       <div class="cta-row">
       <div class="actions">
-        <a class="btn btn-glow" href={hero.primary.href} data-scroll data-magnetic>{hero.primary.label}</a>
-        <a class="btn btn-plate" href={hero.secondary.href} data-scroll data-magnetic>{hero.secondary.label}</a>
+        <a class="btn btn-solid" href={hero.primary.href} data-scroll data-magnetic>{hero.primary.label}</a>
+        <a class="btn btn-line" href={hero.secondary.href} data-scroll data-magnetic>{hero.secondary.label}</a>
       </div>
       {
         sponsors.length > 0 && (
@@ -51,7 +44,7 @@ import { hero, sponsors } from '../content'
     </div>
   </div>
 
-  <p class="caption" aria-hidden="true" data-hero-sub><span class="photophore"></span>{hero.caption}</p>
+  <p class="caption" aria-hidden="true" data-hero-sub><span class="point"></span>{hero.caption}</p>
   <p class="hint" aria-hidden="true" data-hero-sub>
     <span class="fine">{hero.hint}</span><span class="coarse">{hero.hintTouch}</span>
   </p>
@@ -69,78 +62,13 @@ import { hero, sponsors } from '../content'
     touch-action: pan-y;
   }
 
-  /* --- CSS water light --- */
-  .light {
+  .current {
     position: absolute;
     inset: 0;
     z-index: -2;
-    overflow: hidden;
-  }
-  .glow {
-    position: absolute;
-    inset: -20% -10% auto -10%;
-    height: 80%;
-    background:
-      radial-gradient(ellipse 60% 55% at 68% 0%, rgb(127 195 203 / 0.32), transparent 70%),
-      radial-gradient(ellipse 40% 40% at 30% 5%, rgb(127 195 203 / 0.12), transparent 70%);
-    animation: breathe 9s ease-in-out infinite alternate;
-  }
-  .shaft {
-    position: absolute;
-    top: -15%;
-    width: 9vw;
-    min-width: 70px;
-    height: 125%;
-    background: linear-gradient(180deg, rgb(190 230 228 / 0.16), rgb(190 230 228 / 0.04) 55%, transparent 85%);
-    filter: blur(10px);
-    transform-origin: 50% 0;
-    mix-blend-mode: screen;
-  }
-  .s1 {
-    left: 52%;
-    rotate: 14deg;
-    animation: sway 11s ease-in-out infinite alternate;
-  }
-  .s2 {
-    left: 64%;
-    width: 5vw;
-    rotate: 9deg;
-    opacity: 0.8;
-    animation: sway 8s ease-in-out -3s infinite alternate;
-  }
-  .s3 {
-    left: 77%;
-    width: 12vw;
-    rotate: 18deg;
-    opacity: 0.7;
-    animation: sway 13s ease-in-out -6s infinite alternate;
-  }
-  .s4 {
-    left: 38%;
-    width: 4vw;
-    rotate: 6deg;
-    opacity: 0.5;
-    animation: sway 9.5s ease-in-out -2s infinite alternate;
-  }
-  @keyframes sway {
-    from {
-      transform: rotate(-3deg) scaleX(0.85);
-      opacity: 0.45;
-    }
-    to {
-      transform: rotate(3deg) scaleX(1.15);
-      opacity: 1;
-    }
-  }
-  @keyframes breathe {
-    from {
-      opacity: 0.7;
-      transform: translateX(-2%);
-    }
-    to {
-      opacity: 1;
-      transform: translateX(2%);
-    }
+    width: 100%;
+    height: 100%;
+    animation: fade-in 0.6s ease both;
   }
 
   /* WebGL layer from the island */
@@ -159,18 +87,17 @@ import { hero, sponsors } from '../content'
   .scrim {
     position: absolute;
     inset: 0;
-    z-index: 0;
-    pointer-events: none;
-    background:
-      linear-gradient(to top, rgb(8 24 29 / 0.92) 0%, rgb(8 24 29 / 0.55) 30%, transparent 55%),
-      linear-gradient(to right, rgb(8 24 29 / 0.45), transparent 55%);
+    z-index: -2; /* over the lines, under the robots */
+    /* Clears the lines away behind the menu. (Below the text on phones they
+       end on their own: see scripts/current.ts.) */
+    background: linear-gradient(to bottom, var(--bg) 3rem, transparent 9rem);
   }
-  /* Landscape: shade only behind the text, never over the float. */
+  /* Landscape: also behind the text, never over the float. */
   @media (min-width: 1024px) and (min-aspect-ratio: 1/1) {
     .scrim {
       background:
-        radial-gradient(ellipse 62% 70% at 18% 82%, rgb(8 24 29 / 0.82), transparent 70%),
-        linear-gradient(to right, rgb(8 24 29 / 0.4), transparent 50%);
+        linear-gradient(to bottom, var(--bg) 3rem, transparent 9rem),
+        linear-gradient(to right, var(--bg) 40%, rgb(var(--bg-rgb) / 0.85) 54%, transparent 68%);
     }
   }
 
@@ -186,8 +113,6 @@ import { hero, sponsors } from '../content'
   .title {
     font-size: min(10rem, calc(98cqi / 5.6));
     margin: 0;
-    /* keeps the name legible if it crosses the float */
-    text-shadow: 0 0 2.5rem rgb(3 9 12 / 0.45);
   }
   /* Landscape screens: the float stands to the right, so the name stays
      within ~60% of the width. */
@@ -211,7 +136,7 @@ import { hero, sponsors } from '../content'
     max-width: 34rem;
   }
   .lede {
-    color: var(--color-bone);
+    color: var(--fg);
     max-width: 34rem;
   }
   /* Buttons and the sponsor credit: stacked, or one line where it fits
@@ -225,13 +150,25 @@ import { hero, sponsors } from '../content'
   }
   .body {
     margin-top: 0.75rem;
-    color: var(--color-silt);
+    color: var(--muted);
     max-width: 44ch;
   }
   .actions {
     display: flex;
     flex-wrap: wrap;
     gap: 0.9rem;
+  }
+  /* Phones: always keep open water above the name for the two robots, even
+     on short screens, where the space comes from below the text instead. */
+  @media (max-width: 767px) {
+    .copy {
+      padding-top: 12.5rem;
+    }
+  }
+  @media (max-width: 767px) and (max-height: 720px) {
+    .copy {
+      padding-bottom: 1.5rem;
+    }
   }
   /* Phones: both buttons on one row, which leaves the float more room. */
   @media (max-width: 479px) {
@@ -243,8 +180,7 @@ import { hero, sponsors } from '../content'
     }
   }
 
-  /* Sponsor credit, in the first screen. Logos sit on a small light plate
-     so their own colours read on dark water. */
+  /* Sponsor credit, in the first screen, in the sponsor's own colours. */
   .sponsored {
     display: flex;
     flex-wrap: wrap;
@@ -255,19 +191,19 @@ import { hero, sponsors } from '../content'
     font-family: var(--font-display);
     font-weight: 500;
     font-size: 0.85rem;
-    color: var(--color-silt);
+    color: var(--muted);
   }
   .sponsored-plate {
     display: inline-grid;
     place-items: center;
     min-height: 44px;
-    padding: 0.45rem 0.8rem;
-    background: var(--color-bone);
-    clip-path: polygon(0.5rem 0, 100% 0, 100% calc(100% - 0.5rem), calc(100% - 0.5rem) 100%, 0 100%, 0 0.5rem);
-    transition: background-color 0.25s ease;
+    padding: 0.45rem 0.75rem;
+    background: var(--bg);
+    box-shadow: inset 0 0 0 1px rgb(var(--fg-rgb) / 0.3);
+    transition: box-shadow 0.2s ease;
   }
   .sponsored-plate:hover {
-    background: #f3efe7;
+    box-shadow: inset 0 0 0 2px var(--fg);
   }
   .sponsored-plate img {
     width: auto;
@@ -289,6 +225,12 @@ import { hero, sponsors } from '../content'
     }
   }
 
+  /* The lines are cut away around these, as they are around the logo's name. */
+  .caption,
+  .hint {
+    padding: 0.1rem 0.6rem;
+    background: var(--bg);
+  }
   .caption {
     display: none;
     position: absolute;
@@ -300,9 +242,9 @@ import { hero, sponsors } from '../content'
     font-family: var(--font-display);
     font-weight: 500;
     font-size: 0.85rem;
-    color: var(--color-silt);
+    color: var(--muted);
   }
-  .caption .photophore {
+  .caption .point {
     --size: 0.45rem;
   }
   .hint {
@@ -313,7 +255,7 @@ import { hero, sponsors } from '../content'
     bottom: calc(6.5% + 1.6rem);
     font-family: var(--font-display);
     font-size: 0.8rem;
-    color: rgb(147 166 168 / 0.85);
+    color: var(--muted);
   }
   .coarse {
     display: none;
@@ -337,7 +279,11 @@ import { hero, sponsors } from '../content'
 </style>
 
 <script>
+  import { initCurrent } from '../scripts/current'
   import { gsap, ScrollTrigger, prefersReducedMotion } from '../lib/motion'
+
+  const current = document.querySelector<HTMLCanvasElement>('[data-current]')
+  if (current) initCurrent(current)
 
   const title = document.querySelector<HTMLElement>('[data-hero-title]')
   if (title && !prefersReducedMotion()) {

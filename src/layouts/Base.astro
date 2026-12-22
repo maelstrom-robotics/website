@@ -1,5 +1,5 @@
 ---
-// Global shell: fonts, tokens, skip link, film grain. Sections render into <slot />.
+// Global shell: fonts, tokens, skip link. Sections render into <slot />.
 import '@fontsource-variable/archivo/wdth.css' // display: weight 100–900, width 62–125%
 import '@fontsource-variable/source-serif-4' // reading text
 import '@fontsource-variable/martian-mono' // instrument readings only
@@ -8,41 +8,41 @@ import '../styles/global.css'
 interface Props {
   title?: string
   description?: string
+  /** which half of the page this starts in: white (paper) or black (ink) */
+  tone?: 'paper' | 'ink'
 }
 
 const {
   title = 'Maelstrom Robotics | Underwater robotics at The Quarry Lane School',
+  tone = 'paper',
   description = 'Maelstrom Robotics is the underwater robotics team at The Quarry Lane School, building an ROV and an autonomous float for the 2027 MATE ROV Competition.',
 } = Astro.props
 const ogImage = new URL('/og.jpg', Astro.site).href
 ---
 
 <!doctype html>
-<html lang="en">
+<html lang="en" data-tone={tone}>
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>{title}</title>
     <meta name="description" content={description} />
-    <meta name="theme-color" content="#0f2a30" />
-    <meta name="color-scheme" content="dark" />
+    <meta name="theme-color" content={tone === 'ink' ? '#000000' : '#ffffff'} />
     <link rel="canonical" href={Astro.site} />
     <meta property="og:title" content="Maelstrom Robotics" />
     <meta property="og:description" content={description} />
     <meta property="og:type" content="website" />
     <meta property="og:image" content={ogImage} />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
     <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32.png" />
     <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
   </head>
   <body>
     <a href="#main" class="skip-link">Skip to content</a>
     <slot name="chrome" />
-    <div class="water">
-      <main id="main">
-        <slot />
-      </main>
-      <slot name="footer" />
-    </div>
-    <div class="grain" aria-hidden="true"></div>
+    <main id="main">
+      <slot />
+    </main>
+    <slot name="footer" />
   </body>
 </html>

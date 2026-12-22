@@ -43,7 +43,7 @@ const depth = sections.find((s) => s.id === 'float')!.depth[0]
           {
             float.parts.map((p) => (
               <li class="part" data-part={p.id} data-on="true">
-                <span class="photophore" aria-hidden="true" />
+                <span class="point" aria-hidden="true" />
                 <span class="part-text">
                   <span class="part-name">{p.name}</span>
                   <span class="part-body">{p.body}</span>
@@ -104,14 +104,14 @@ const depth = sections.find((s) => s.id === 'float')!.depth[0]
     max-width: 30rem;
   }
   .spec {
-    border-top: 1px solid rgb(147 166 168 / 0.3);
+    border-top: 1px solid var(--hair);
     padding-top: 0.7rem;
   }
   .spec dt {
     font-family: var(--font-display);
     font-weight: 550;
     font-size: 0.85rem;
-    color: var(--color-silt);
+    color: var(--muted);
   }
   .spec dd {
     margin: 0.2rem 0 0;
@@ -135,13 +135,13 @@ const depth = sections.find((s) => s.id === 'float')!.depth[0]
   .spec-note {
     margin-top: 0.3rem;
     font-size: 0.88rem;
-    color: var(--color-silt);
+    color: var(--muted);
     line-height: 1.35;
   }
   .note {
     margin-top: 1.5rem;
     font-size: 0.92rem;
-    color: var(--color-silt);
+    color: var(--muted);
   }
 
   .stage {
@@ -158,7 +158,7 @@ const depth = sections.find((s) => s.id === 'float')!.depth[0]
     place-items: center;
     font-family: var(--font-display);
     font-size: 0.95rem;
-    color: var(--color-silt);
+    color: var(--muted);
   }
   .leaders,
   .readout-panel {
@@ -170,7 +170,7 @@ const depth = sections.find((s) => s.id === 'float')!.depth[0]
     padding: 0 1.25rem;
     display: grid;
     gap: 0;
-    border-top: 1px solid rgb(147 166 168 / 0.22);
+    border-top: 1px solid var(--hair);
   }
   .part {
     display: grid;
@@ -178,10 +178,10 @@ const depth = sections.find((s) => s.id === 'float')!.depth[0]
     gap: 0.85rem;
     align-items: baseline;
     padding: 0.85rem 0;
-    border-bottom: 1px solid rgb(147 166 168 / 0.22);
+    border-bottom: 1px solid var(--hair);
     transition: opacity 0.45s ease;
   }
-  .part .photophore {
+  .part .point {
     --size: 0.5rem;
     transition: opacity 0.4s ease, transform 0.4s var(--ease-out-expo);
   }
@@ -197,13 +197,13 @@ const depth = sections.find((s) => s.id === 'float')!.depth[0]
   .part-body {
     font-size: 0.95rem;
     line-height: 1.45;
-    color: var(--color-silt);
+    color: var(--muted);
   }
   /* Once the scene is live, labels wait for their part to separate. */
   [data-live='true'] .part[data-on='false'] {
     opacity: 0.35;
   }
-  [data-live='true'] .part[data-on='false'] .photophore {
+  [data-live='true'] .part[data-on='false'] .point {
     opacity: 0.25;
     transform: scale(0.6);
   }
@@ -220,15 +220,15 @@ const depth = sections.find((s) => s.id === 'float')!.depth[0]
     place-items: center;
     width: 44px;
     height: 44px;
-    color: var(--color-bone);
-    background: rgb(3 9 12 / 0.55);
-    border: 1px solid rgb(147 166 168 / 0.6);
+    color: var(--fg);
+    background: var(--bg);
+    border: 1px solid var(--fg);
     cursor: pointer;
-    transition: border-color 0.2s, color 0.2s;
+    transition: background-color 0.2s, color 0.2s;
   }
   .zoom:hover {
-    border-color: var(--color-glow);
-    color: var(--color-glow);
+    background: var(--fg);
+    color: var(--bg);
   }
   .hint {
     display: none;
@@ -274,7 +274,7 @@ const depth = sections.find((s) => s.id === 'float')!.depth[0]
       overflow: visible;
     }
     :global(.leader) {
-      stroke: rgb(233 227 215 / 0.35);
+      stroke: rgb(var(--fg-rgb) / 0.35);
       stroke-width: 1;
       transition: opacity 0.4s ease;
     }
@@ -318,7 +318,7 @@ const depth = sections.find((s) => s.id === 'float')!.depth[0]
       font-size: 0.72rem;
       letter-spacing: 0.16em;
       text-transform: uppercase;
-      color: var(--color-bone);
+      color: var(--fg);
     }
     .part[data-current='true'] .part-name {
       font-weight: 500;
@@ -338,7 +338,7 @@ const depth = sections.find((s) => s.id === 'float')!.depth[0]
       width: min(19rem, 28%);
       min-height: 5.5rem;
       padding-left: 1rem;
-      border-left: 1px solid var(--color-glow);
+      border-left: 1px solid var(--fg);
       opacity: 0;
       transition: opacity 0.35s ease;
     }
@@ -354,7 +354,7 @@ const depth = sections.find((s) => s.id === 'float')!.depth[0]
       margin-top: 0.3rem;
       font-size: 0.9rem;
       line-height: 1.45;
-      color: var(--color-silt);
+      color: var(--muted);
     }
     .controls {
       top: auto;
@@ -367,7 +367,7 @@ const depth = sections.find((s) => s.id === 'float')!.depth[0]
       margin-left: 0.5rem;
       font-family: var(--font-display);
       font-size: 0.8rem;
-      color: var(--color-silt);
+      color: var(--muted);
     }
   }
   /* Narrower desktops: slimmer labels so the arc fits. */

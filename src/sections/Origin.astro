@@ -1,7 +1,7 @@
 ---
 import PressTitle from '../components/PressTitle.astro'
 import { origin, sections } from '../content'
-import logoLights from '../data/logo-lights.json'
+import logo from '../data/logo.json'
 
 const depth = sections.find((s) => s.id === 'origin')!.depth[0]
 ---
@@ -9,14 +9,16 @@ const depth = sections.find((s) => s.id === 'origin')!.depth[0]
 <section id="origin" class="section origin" aria-labelledby="origin-title">
   <div class="wrap grid">
     <figure class="emblem" data-emblem>
-      <span class="backlight" aria-hidden="true"></span>
-      <img class="off" src="/logo/logo-off.webp" alt="" width={logoLights.width} height={logoLights.height} loading="lazy" decoding="async" />
-      <img class="on" src="/logo/logo.webp" alt="Maelstrom Robotics logo" width={logoLights.width} height={logoLights.height} loading="lazy" decoding="async" />
-      {
-        logoLights.lights.map((l) => (
-          <span class="lamp" style={`left:${l.x}%;top:${l.y}%;--r:${l.r}`} data-lamp aria-hidden="true" />
-        ))
-      }
+      <svg viewBox={logo.all.join(' ')} fill="currentColor" role="img" aria-label="Maelstrom Robotics logo">
+        <!-- Two pens that reveal the logo's own art: one runs round the frame,
+             one follows the ribbon of lines from the top edge to the bottom. -->
+        <mask id="logo-pens" maskUnits="userSpaceOnUse" x="222" y="254" width="640" height="580" fill="none" stroke="#fff">
+          <path data-pen="frame" pathLength="1" stroke-width="12" d="M263.5 545V266H817.5V819.5H263.5V545"></path>
+          <path data-pen="ribbon" pathLength="1" stroke-width="390" d="M800 240C740 300 640 330 500 375S560 480 565 560S520 660 488 690S380 740 372 850"></path>
+        </mask>
+        <g data-lines><use href="/logo/logo.svg#mark"></use></g>
+        <path data-word d={logo.wordPath}></path>
+      </svg>
     </figure>
     <div class="copy">
       <PressTitle id="origin-title" lines={origin.title} depth={depth} fit={4.75} cap={7.75} />
@@ -53,47 +55,23 @@ const depth = sections.find((s) => s.id === 'origin')!.depth[0]
   .body {
     margin-top: 1.25rem;
     max-width: 46ch;
-    color: var(--color-silt);
+    color: var(--muted);
   }
 
   .emblem {
-    position: relative;
-    width: min(100%, 19rem);
+    width: min(100%, 27rem);
     margin: 0;
     justify-self: start;
   }
-  @media (min-width: 900px) {
+  @media (max-width: 899px) {
     .emblem {
-      justify-self: center;
+      width: min(82%, 22rem);
     }
   }
-  .emblem img {
-    position: relative;
-    display: block;
+  .emblem svg {
     width: 100%;
     height: auto;
-  }
-  .emblem .on {
-    position: absolute;
-    inset: 0;
-  }
-  /* Surface light from behind keeps the violet silhouette readable. */
-  .backlight {
-    position: absolute;
-    inset: -24% -14%;
-    border-radius: 50%;
-    background: radial-gradient(closest-side, rgb(106 160 166 / 0.3), rgb(15 42 48 / 0.12) 60%, transparent);
-  }
-  .lamp {
-    position: absolute;
-    width: calc(var(--r) * 7%);
-    aspect-ratio: 1;
-    transform: translate(-50%, -50%);
-    border-radius: 50%;
-    background: radial-gradient(circle, rgb(255 210 196 / 0.95) 0 10%, rgb(255 107 74 / 0.55) 30%, rgb(255 107 74 / 0.12) 55%, transparent 70%);
-    mix-blend-mode: screen;
-    opacity: 0.55;
-    pointer-events: none;
+    overflow: visible;
   }
 </style>
 
@@ -102,51 +80,37 @@ const depth = sections.find((s) => s.id === 'origin')!.depth[0]
 
   const emblem = document.querySelector<HTMLElement>('[data-emblem]')
   if (emblem && !prefersReducedMotion()) {
-    const on = emblem.querySelector<HTMLImageElement>('.on')!
-    const lamps = [...emblem.querySelectorAll<HTMLElement>('[data-lamp]')]
-    // Start dark: lights off, only the unlit mark visible.
-    gsap.set(on, { autoAlpha: 0 })
-    gsap.set(lamps, { opacity: 0, scale: 0.6 })
+    const lines = emblem.querySelector<SVGGElement>('[data-lines]')!
+    const word = emblem.querySelector<SVGPathElement>('[data-word]')!
+    const pens = emblem.querySelectorAll<SVGPathElement>('[data-pen]')
+    const [frame, ribbon] = pens
 
-    // Ignite: the six outer lights flicker on around the rim, the centre
-    // eye last; then the real mark fades in under them.
-    const order = [...lamps.slice(1), lamps[0]]
-    const tl = gsap.timeline({ paused: true })
-    order.forEach((lamp, i) => {
-      const at = 0.15 + i * 0.22
-      tl.to(lamp, { opacity: 1, scale: 1.25, duration: 0.06 }, at)
-        .to(lamp, { opacity: 0.25, scale: 0.9, duration: 0.07 }, at + 0.07)
-        .to(lamp, { opacity: 1, scale: 1.1, duration: 0.35, ease: 'power2.out' }, at + 0.16)
-    })
-    tl.to(on, { autoAlpha: 1, duration: 0.7, ease: 'power2.out' }, '-=0.15')
-      .to(lamps, { opacity: 0.55, scale: 1, duration: 1.2, ease: 'power2.inOut' }, '<')
+    // The logo draws itself: frame, then the lines pour through it, then the
+    // name settles across the middle. The mask comes off at the end, so what
+    // stays on screen is the untouched artwork.
+    const tl = gsap
+      .timeline({
+        paused: true,
+        onStart: () => lines.setAttribute('mask', 'url(#logo-pens)'),
+        onComplete: () => lines.removeAttribute('mask'),
+      })
+      .fromTo(frame, { strokeDasharray: '0 1' }, { strokeDasharray: '1 0', duration: 1.3, ease: 'power2.inOut' }, 0)
+      .fromTo(ribbon, { strokeDasharray: '0 1' }, { strokeDasharray: '1 0', duration: 2.1, ease: 'power1.inOut' }, 0.35)
+      .fromTo(word, { opacity: 0, y: 26 }, { opacity: 1, y: 0, duration: 1, ease: 'expo.out' }, 1.15)
 
+    gsap.set([lines, word], { opacity: 0 })
     ScrollTrigger.create({
       trigger: emblem,
-      start: 'top 72%',
+      start: 'top 75%',
       once: true,
-      onEnter: () => tl.play(),
-    })
-
-    // Afterwards the lights breathe, only while on screen.
-    let breathing: gsap.core.Tween | null = null
-    ScrollTrigger.create({
-      trigger: emblem,
-      start: 'top bottom',
-      end: 'bottom top',
-      onToggle: (self) => {
-        if (self.isActive && tl.progress() === 1) {
-          breathing ??= gsap.to(lamps, {
-            opacity: 0.8,
-            duration: 2.4,
-            ease: 'sine.inOut',
-            yoyo: true,
-            repeat: -1,
-            stagger: { each: 0.35, from: 'random' },
-          })
-          breathing.play()
-        } else breathing?.pause()
+      onEnter: () => {
+        gsap.set(lines, { opacity: 1 })
+        tl.play(0)
       },
+    })
+    // Point at it and the lines pour through again.
+    emblem.addEventListener('pointerenter', (e) => {
+      if (e.pointerType === 'mouse' && tl.progress() === 1) tl.restart()
     })
   }
 </script>
