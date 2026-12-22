@@ -232,6 +232,12 @@ const pitchDepth = range[1]
     flex: 1 1 auto;
     padding-inline: 0.6rem;
   }
+  @media (max-width: 359px) {
+    .cf .seg-item {
+      padding-inline: 0.15rem;
+      font-size: 0.8125rem;
+    }
+  }
   /* No red here, so a problem field is marked by weight and an icon. */
   .cf-field > [aria-invalid='true'] {
     border-color: var(--fg);
@@ -276,6 +282,10 @@ const pitchDepth = range[1]
   .cf-direct {
     font-size: 0.9375rem;
     color: var(--muted);
+  }
+  .cf-direct a {
+    display: inline-block;
+    padding-block: 0.6rem;
   }
   .cf-direct a,
   .cf-sent a {
