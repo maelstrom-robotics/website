@@ -2,7 +2,7 @@
  * Sponsor logos → web.  Run with:  npm run sponsors
  *
  * Every image in assets/sponsors/ (png, jpg, webp or svg, as the sponsor
- * supplies it) becomes public/sponsors/<name>.webp: transparent margins
+ * supplies it) becomes public/sponsors/<name>.webp: plain margins
  * trimmed, at most 1200 px wide (sharp on retina screens), never upscaled, colours untouched.
  * "<name>" is the file name minus any "-logo" suffix, e.g.
  * assets/sponsors/stepperonline-logo.png → public/sponsors/stepperonline.webp.

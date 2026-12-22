@@ -18,10 +18,12 @@ in a photo studio: the pair at their real relative sizes on the first screen,
 the ROV on a turntable, and the float taken apart by a camera that goes down it
 part by part as you scroll.
 
-**The type matches the logo.** The whole site is set in one free font, Nunito Sans,
-which was the closest match to the logo's lettering out of about 1,000 Google Fonts
-(compared letter by letter). Headings and small labels use its widest setting,
-like the logo; anything you read is at normal width.
+**All the type is the logo's.** Every word is set in one font, Maelstrom Sans. It's
+the widest cut of Nunito Sans (the closest match to the logo's lettering out of
+about 1,250 Google Fonts, compared letter by letter) with its M, A, E, L and T
+redrawn to the logo's. Headings, the menu, buttons and labels are in capitals, like
+the logo; whole sentences keep small letters, because they're hard to read in
+capitals.
 
 **Motion behaves like things with weight.** Whatever you can touch follows your
 finger exactly, keeps the speed you gave it when you let go, gives a little at
@@ -55,7 +57,7 @@ inline scripts. Change both if you add anything served from another domain.
 |---|---|
 | Every word on the page | `src/content.ts`, with each claim tagged by its source |
 | Team email (contact form + footer) | `contactEmail` in `src/content.ts`. Emptying it switches the form off; the Sponsors section then points to GitHub |
-| Add a sponsor | Put their logo file (PNG, JPG, WebP or SVG) in `assets/sponsors/`, run `npm run sponsors`, then add them to `sponsors` in `src/content.ts`. They appear on the first screen (the "Sponsored by" panel, which makes room for more logos) and at the top of the Sponsors section |
+| Add a sponsor | Put their logo file (PNG, JPG, WebP or SVG) in `assets/sponsors/`, run `npm run sponsors`, then add them to `sponsors` in `src/content.ts`. They appear on the first screen (one tile each, side by side) and at the top of the Sponsors section. A logo that only works on dark needs its background colour too: see `ground` |
 | Colours, type, buttons | `src/styles/global.css` (at the top: `paper` is the white half, `ink` the black half) |
 | How shiny each part of a robot is | `FINISHES` in `src/three/studio.ts` (ROV), `LOOKS` in `src/three/floatRig.ts` (float) |
 | The studio lights | `ROOMS` in `src/three/studio.ts` |
@@ -108,6 +110,10 @@ size (`public/logo/logo.svg`), and makes the favicon and touch icon from it. The
 small icons use only the logo's M in its square frame, because the fine lines
 blur together at that size. To change the logo, replace `assets/logo.png` (black on
 white, square, 1000 px or more) and rerun.
+
+`python3 scripts/make-font.py` makes the site's font from Nunito Sans (needs
+`pip install fonttools brotli`). Run it only to change the lettering itself. The
+font is under the SIL Open Font License; keep `src/assets/fonts/OFL.txt` beside it.
 
 `node scripts/make-og.mjs` (with `npm run preview` running) recaptures the
 social preview image `public/og.jpg` from the live hero.

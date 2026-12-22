@@ -52,7 +52,12 @@ import Logo from '../components/Logo.astro'
     gap: 2.25rem;
     align-items: center;
   }
-  @media (min-width: 1024px) {
+  @media (min-width: 640px) {
+    .row {
+      grid-template-columns: minmax(0, 1fr) auto;
+    }
+  }
+  @media (min-width: 1200px) {
     .row {
       grid-template-columns: auto minmax(0, 1fr) auto;
       gap: 3rem;
@@ -77,14 +82,15 @@ import Logo from '../components/Logo.astro'
     margin: 0;
     padding: 0;
   }
-  @media (min-width: 1024px) {
+  @media (min-width: 1200px) {
     .links {
       justify-self: center;
     }
   }
   .links .link {
     padding-block: 0.65rem;
-    font-weight: 620;
+    font-size: 0.9375rem;
+    font-weight: 600;
   }
   .surface {
     justify-self: start;

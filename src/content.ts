@@ -18,6 +18,10 @@
  *   [sponsor] StepperOnline's sponsorship email and the team, 2026-12-01:
  *           StepperOnline gives the team a 10% discount on its products
  *           (a discount, not donated parts). Kept general for now.
+ *   [nepi]  the team, 2026-12-22: NEPI by Numurus is a sponsor and is
+ *           providing a Jetson Orin. What those two things are comes from
+ *           nepi.com and nvidia.com (read the same day). What the Jetson
+ *           will do on the robots hasn't been said, so neither does the site.
  *   [team]  team email address, given by the team 2026-12-01
  *
  * Decisions from the 2026-11-30 interview: no simulator data, no member
@@ -27,7 +31,7 @@
  * 2026-12-22: the main buttons say "Contact us" (were "Become a sponsor")
  * and go straight to the form. Later that day: design refresh. The words
  * are the same facts; the strongest line of each section now stands on its
- * own (`statement`) with the rest under it.
+ * own (`statement`) with the rest under it. NEPI by Numurus added.
  * If a fact changes, change it here — the page has no other copy.
  */
 
@@ -89,15 +93,34 @@ export const hero = {
   sponsorLabel: 'Sponsored by',
 }
 
+type Sponsor = {
+  name: string
+  url: string
+  domain: string
+  /** `ground`: the logo's own background colour, for logos that only work on dark. */
+  logo: { src: string; width: number; height: number; ground?: string }
+  /** What they give us. */
+  support: string
+  /** What it's for, if that needs explaining. */
+  use?: string
+}
 /** Sponsors: shown in the hero and at the top of the Sponsors section.
  *  Logos: drop the file in assets/sponsors/, run npm run sponsors. */
-export const sponsors = [
+export const sponsors: Sponsor[] = [
   {
     name: 'StepperOnline',
     url: 'https://www.omc-stepperonline.com/',
     domain: 'omc-stepperonline.com',
     logo: { src: '/sponsors/stepperonline.webp', width: 1152, height: 199 },
     support: 'StepperOnline gives our team a 10% discount on its products.', // [sponsor]
+  },
+  {
+    name: 'NEPI by Numurus',
+    url: 'https://nepi.com/',
+    domain: 'nepi.com',
+    logo: { src: '/sponsors/nepi-by-numurus.webp', width: 1010, height: 378, ground: '#0e120b' },
+    support: 'NEPI by Numurus is providing our team with a Jetson Orin.', // [nepi]
+    use: 'That’s NVIDIA’s small AI computer for robots. NEPI is software that runs on it: it connects a robot’s sensors, runs AI on what they pick up, and lets the robot act on it.', // [nepi]
   },
 ]
 
@@ -209,9 +232,9 @@ export const mission = {
     phases: [
       { id: 'packet', label: 'Send a packet first', note: 'From the water, before diving' }, // [rules p.4]
       { id: 'sink', label: 'Sink', note: 'No thrusters allowed' }, // [rules p.9–14]
-      { id: 'hold', label: 'Hold 2.0 m for 30 s', note: '7 packets, 5 s apart, between 1.67 and 2.33 m' }, // [rules p.5]
-      { id: 'deep', label: 'Down to 4.0 m', note: 'Touching the floor costs points' }, // [rules p.5]
-      { id: 'rise', label: 'Rise, reading every 0.5 m', note: 'Depth, temperature and light' }, // [rules p.5–6]
+      { id: 'hold', label: 'Hold 2.0\u00a0m for 30\u00a0s', note: '7 packets, 5\u00a0s apart, between 1.67 and 2.33\u00a0m' }, // [rules p.5]
+      { id: 'deep', label: 'Down to 4.0\u00a0m', note: 'Touching the floor costs points' }, // [rules p.5]
+      { id: 'rise', label: 'Rise, reading every 0.5\u00a0m', note: 'Depth, temperature and light' }, // [rules p.5–6]
       { id: 'surface', label: 'Break the surface', note: 'Then do it all again' }, // [rules p.4–5]
     ],
     packetLabel: 'MATE’s example data packet',

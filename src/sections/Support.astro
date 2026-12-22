@@ -1,27 +1,26 @@
 ---
 import PressTitle from '../components/PressTitle.astro'
 import ContactForm from '../islands/ContactForm'
-import { sections, site, sponsors, support } from '../content'
-const range = sections.find((s) => s.id === 'support')!.depth
-const depth = range[0]
-// The pitch sits at the bottom of the section, so its heading is under a bit more pressure.
-const pitchDepth = range[1]
+import { site, sponsors, support } from '../content'
 ---
 
 <section id="support" class="section support" aria-labelledby="support-title">
   <div class="wrap">
-    <PressTitle id="support-title" lines={support.title} depth={depth} fit={10.05} cap={5} />
+    <div class="head">
+      <PressTitle id="support-title" lines={support.title} fit={10.44} />
+      <p class="statement" data-reveal>{support.thanks}</p>
+    </div>
 
     <ul class="sponsors" aria-label="Sponsors">
       {
-        sponsors.map((s) => (
-          <li class="panel sponsor" data-reveal>
+        sponsors.map((s, i) => (
+          <li class="panel sponsor" data-reveal data-tone={s.logo.ground && 'ink'} style={`--i:${i}${s.logo.ground ? `;--surface:${s.logo.ground}` : ''}`}>
             <a class="logo" href={s.url} rel="noopener" tabindex="-1" aria-hidden="true">
               <img src={s.logo.src} alt="" width={s.logo.width} height={s.logo.height} loading="lazy" decoding="async" />
             </a>
             <div class="sponsor-copy">
               <p class="gives">{s.support}</p>
-              <p class="note">{support.thanks}</p>
+              {s.use && <p class="use">{s.use}</p>}
               <a class="link" href={s.url} rel="noopener">
                 {s.domain}
               </a>
@@ -33,7 +32,7 @@ const pitchDepth = range[1]
 
     <div class="pitch" id="partner">
       <div class="ask">
-        <PressTitle id="pitch-title" as="h3" lines={support.pitch.title} depth={pitchDepth} fit={8.95} cap={3.5} />
+        <PressTitle id="pitch-title" as="h3" lines={support.pitch.title} fit={9.57} cap={3.25} />
         <p class="lead" data-reveal>{support.pitch.lead}</p>
 
         <div class="lists">
@@ -73,28 +72,41 @@ const pitchDepth = range[1]
 </section>
 
 <style>
-  /* One panel per sponsor: their logo in its own colours, and what they do for us. */
+  .head {
+    display: grid;
+    gap: 1.25rem;
+  }
+  @media (min-width: 1024px) {
+    .head {
+      grid-template-columns: minmax(0, 6fr) minmax(0, 5fr);
+      column-gap: clamp(3rem, 6vw, 6.5rem);
+      align-items: end;
+    }
+  }
+
+  /* One panel per sponsor, side by side where there's room: their logo in its
+     own colours (and on its own background, if it needs a dark one), then
+     what they do for us. */
   .sponsors {
     list-style: none;
     margin: clamp(1.75rem, 3.5vw, 3rem) 0 0;
     padding: 0;
     display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 26rem), 1fr));
     gap: 1.25rem;
   }
   .sponsor {
     display: grid;
-    gap: 1.75rem;
-    align-items: center;
-    padding: clamp(2rem, 5.5vw, 5rem) clamp(1.5rem, 4.5vw, 4.25rem);
-  }
-  @media (min-width: 860px) {
-    .sponsor {
-      grid-template-columns: minmax(0, 7fr) minmax(0, 4fr);
-      gap: clamp(2.5rem, 6vw, 6rem);
-    }
+    grid-template-rows: auto 1fr;
+    gap: clamp(1.5rem, 2.8vw, 2.5rem);
+    padding: clamp(1.75rem, 3.6vw, 3.25rem);
+    color: var(--fg);
   }
   .logo {
-    display: block;
+    display: grid;
+    grid-template: minmax(0, 1fr) / minmax(0, 1fr);
+    align-items: center;
+    height: clamp(5.5rem, 4rem + 4vw, 7.75rem);
     transition: transform 0.45s var(--spring);
   }
   .logo:active {
@@ -102,22 +114,30 @@ const pitchDepth = range[1]
     transition-duration: 0.09s;
   }
   .logo img {
-    width: 100%;
-    max-width: 40rem;
+    width: auto;
+    max-width: 100%;
     height: auto;
+    max-height: 100%;
+  }
+  .sponsor-copy {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
   }
   .gives {
-    font-size: clamp(1.25rem, 1.1rem + 0.6vw, 1.5rem);
-    font-weight: 640;
-    line-height: 1.28;
-    letter-spacing: -0.008em;
+    font-size: clamp(1.15rem, 1.02rem + 0.5vw, 1.375rem);
+    font-weight: 600;
+    line-height: 1.36;
     text-wrap: balance;
   }
-  .sponsor-copy .note {
-    margin-top: 0.6rem;
+  .use {
+    margin-top: 0.7rem;
+    font-size: 0.9375rem;
+    color: var(--muted);
   }
   .sponsor-copy .link {
-    margin-top: 0.5rem;
+    margin-top: auto; /* the links line up along the bottom */
+    padding-top: 1.1rem;
   }
 
   /* Why, on the left; how to reach us, on the right. */
@@ -150,7 +170,8 @@ const pitchDepth = range[1]
   .list li {
     padding-block: 0.7rem;
     border-bottom: 1px solid var(--hair);
-    line-height: 1.4;
+    font-size: 0.9375rem;
+    line-height: 1.45;
   }
   .list li:last-child {
     border-bottom: 0;
@@ -164,7 +185,7 @@ const pitchDepth = range[1]
     scroll-margin-top: 5rem;
   }
   .contact-title {
-    font-size: clamp(1.5rem, 1.3rem + 0.8vw, 2rem);
+    font-size: clamp(1.35rem, 1.15rem + 0.75vw, 1.75rem);
     margin-bottom: 0.9rem;
   }
   .offline {
@@ -195,11 +216,8 @@ const pitchDepth = range[1]
     gap: 0.45rem;
     min-width: 0;
   }
-  .cf-field > label,
-  .cf-legend {
-    font-weight: 680;
-    font-size: 0.9375rem;
-    line-height: 1.3;
+  .cf-field > .caps {
+    font-size: 0.75rem;
   }
   .cf-field > input,
   .cf-field > textarea {
@@ -207,7 +225,6 @@ const pitchDepth = range[1]
     min-height: 3.125rem;
     padding: 0.75rem 1rem;
     font: inherit;
-    font-size: 1.0625rem;
     line-height: 1.4;
     color: var(--fg);
     background: var(--raised);
@@ -232,10 +249,16 @@ const pitchDepth = range[1]
     flex: 1 1 auto;
     padding-inline: 0.6rem;
   }
-  @media (max-width: 359px) {
-    .cf .seg-item {
-      padding-inline: 0.15rem;
-      font-size: 0.8125rem;
+  /* Phones: one under the other. */
+  @media (max-width: 519px) {
+    .cf .seg,
+    .cf .seg-on {
+      flex-direction: column;
+      border-radius: 1.6rem;
+    }
+    .cf-end .btn {
+      white-space: normal; /* two lines on the very smallest */
+      padding-inline: 1.25rem;
     }
   }
   /* No red here, so a problem field is marked by weight and an icon. */
@@ -247,9 +270,9 @@ const pitchDepth = range[1]
     display: flex;
     align-items: baseline;
     gap: 0.5rem;
-    font-weight: 620;
-    font-size: 0.9375rem;
-    line-height: 1.35;
+    font-weight: 600;
+    font-size: 0.875rem;
+    line-height: 1.4;
     animation: cf-in 0.35s var(--spring);
   }
   @keyframes cf-in {
@@ -286,6 +309,7 @@ const pitchDepth = range[1]
   .cf-direct a {
     display: inline-block;
     padding-block: 0.6rem;
+    overflow-wrap: anywhere;
   }
   .cf-direct a,
   .cf-sent a {
@@ -301,8 +325,7 @@ const pitchDepth = range[1]
   }
   .cf-sent-title {
     font-size: var(--size-statement);
-    font-weight: 640;
-    line-height: 1.16;
-    letter-spacing: -0.014em;
+    font-weight: 600;
+    line-height: 1.24;
   }
 </style>

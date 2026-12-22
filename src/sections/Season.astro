@@ -1,14 +1,13 @@
 ---
 import PressTitle from '../components/PressTitle.astro'
-import { season, sections } from '../content'
-const depth = sections.find((s) => s.id === 'season')!.depth[0]
+import { season } from '../content'
 const now = season.stops.findIndex((s) => s.now)
 ---
 
 <section id="season" class="section season" aria-labelledby="season-title">
   <div class="wrap">
     <div class="head">
-      <PressTitle id="season-title" lines={[season.title.join(' ')]} depth={depth} fit={11.3} cap={5} />
+      <PressTitle id="season-title" lines={[season.title.join(' ')]} fit={12.25} />
       <a class="link" href={season.link.href} rel="noopener">{season.link.label}</a>
     </div>
     <ol class="road" data-reveal style={`--now:${now};--stops:${season.stops.length}`}>
@@ -19,7 +18,7 @@ const now = season.stops.findIndex((s) => s.now)
             <h3 class="name">{s.name}</h3>
             <p class="when">{s.when}</p>
             {s.where && <p class="note">{s.where}</p>}
-            {s.now && <p class="here">{season.here}</p>}
+            {s.now && <p class="caps here">{season.here}</p>}
           </li>
         ))
       }
@@ -112,11 +111,12 @@ const now = season.stops.findIndex((s) => s.now)
     box-shadow: inset 0 0 0 2px var(--fg), inset 0 0 0 5px var(--bg), inset 0 0 0 1rem var(--fg);
   }
   .name {
-    font-size: clamp(1.2rem, 1rem + 0.75vw, 1.6rem);
+    font-size: clamp(1.1rem, 0.85rem + 0.65vw, 1.4rem);
   }
   .when {
     margin-top: 0.3rem;
-    line-height: 1.4;
+    font-size: 0.9375rem;
+    line-height: 1.45;
   }
   .stop:not(.now, .end) .name,
   .stop:not(.now, .end) .when {
@@ -125,11 +125,9 @@ const now = season.stops.findIndex((s) => s.now)
   .here {
     display: inline-block;
     margin-top: 0.7rem;
-    padding: 0.35rem 0.8rem;
+    padding: 0.4rem 0.8rem;
     border-radius: 999px;
-    font-size: 0.875rem;
-    font-weight: 720;
-    line-height: 1.2;
+    font-size: 0.6875rem;
     color: var(--bg);
     background: var(--fg);
   }

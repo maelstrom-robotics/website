@@ -2,6 +2,25 @@
    (assets/Float.obj) that would stall Tailwind's native content scanner. */
 @import 'tailwindcss' source('..');
 
+/* ---------- The lettering: the logo's ----------
+   One typeface for every word on the site. scripts/make-font.py makes it: a
+   wide sans, with the letters that differed redrawn to the logo's. */
+@font-face {
+  font-family: 'Maelstrom Sans';
+  src: url('../assets/fonts/maelstrom-sans.woff2') format('woff2');
+  font-weight: 200 1000;
+  font-display: swap;
+}
+/* Stands in for the moment before it arrives, at the same width, so lines don't jump. */
+@font-face {
+  font-family: 'Maelstrom Stand-in';
+  src: local('Arial'), local('Helvetica'), local('Roboto'), local('Liberation Sans');
+  size-adjust: 124%;
+  ascent-override: 81.5%;
+  descent-override: 28.5%;
+  line-gap-override: 0%;
+}
+
 /* ---------- Colour: black and white, like the logo ----------
    Two tones. The top half of the page (the surface) is `paper`: black on
    white. Below the waterline everything is `ink`: white on black. Every
@@ -54,14 +73,12 @@
 
 /* ---------- Type, space, motion ---------- */
 :root {
-  /* One family, like the logo. Wide for the logo's voice (headings, small
-     labels), normal width for anything you read. */
-  --font: 'Nunito Sans Variable', 'Avenir Next', 'Segoe UI', sans-serif;
+  --font: 'Maelstrom Sans', 'Maelstrom Stand-in', sans-serif;
 
-  /* The big sizes. Letters look further apart as they grow, so spacing
-     tightens with size: +0.1em on the smallest caps, below 0 on statements. */
-  --size-statement: clamp(1.625rem, 1.2rem + 1.75vw, 2.75rem);
-  --size-lead: clamp(1.125rem, 1.06rem + 0.3vw, 1.3125rem);
+  /* Wide letters read about a size larger than usual, so sizes run a little
+     smaller. Capitals are spaced like the logo's; sentences aren't. */
+  --size-statement: clamp(1.4rem, 1.06rem + 1.42vw, 2.3rem);
+  --size-lead: clamp(1.0625rem, 1.01rem + 0.22vw, 1.1875rem);
 
   --gutter: clamp(1.25rem, 0.6rem + 2.8vw, 3rem);
   --page: 78rem;
@@ -96,8 +113,9 @@ html.lenis body {
 body {
   margin: 0;
   font-family: var(--font);
-  font-size: 1.0625rem;
-  line-height: 1.55;
+  font-size: 1rem;
+  font-weight: 450;
+  line-height: 1.6;
   color: var(--fg);
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
@@ -124,7 +142,8 @@ h4 {
 }
 h2,
 h3,
-.statement {
+.statement,
+.label {
   text-wrap: balance;
 }
 p {
@@ -176,46 +195,50 @@ p {
 
 /* ---------- Type ---------- */
 
-/* The logo's lettering: wide caps, even spacing, its own stroke weight
-   (~620–650 on this font's scale). `--wdth` is the pressure: headings
-   deeper on the page sit a little narrower (PressTitle.astro). */
+/* Headings: capitals, at the logo's own stroke weight (640 on this scale). */
 .display {
-  --wdth: 125;
-  font-stretch: calc(var(--wdth) * 1%);
-  font-weight: 660;
+  font-weight: 640;
   text-transform: uppercase;
-  line-height: 1.04;
-  letter-spacing: 0.03em;
+  line-height: 1.06;
+  letter-spacing: 0.05em;
 }
 /* What a section has to say, in one line you can't miss. */
 .statement {
   font-size: var(--size-statement);
-  font-weight: 640;
-  line-height: 1.16;
-  letter-spacing: -0.014em;
+  font-weight: 600;
+  line-height: 1.24;
 }
 /* The sentence or two under it. */
 .lead {
   font-size: var(--size-lead);
-  line-height: 1.5;
+  line-height: 1.55;
   color: var(--muted);
 }
-/* Names of things: tasks, crews, stops. The logo's voice, smaller. */
+/* Names of things: tasks, crews, stops. */
 .name {
-  font-stretch: 120%;
-  font-weight: 720;
+  font-weight: 680;
   text-transform: uppercase;
-  line-height: 1.15;
-  letter-spacing: 0.045em;
+  line-height: 1.2;
+  letter-spacing: 0.06em;
+}
+/* Short things you scan or press: the menu, buttons, labels. Whole sentences
+   stay in small letters; they're hard to read in capitals. */
+.caps,
+.label,
+.btn,
+.seg-item {
+  font-weight: 670;
+  font-size: 0.8125rem;
+  text-transform: uppercase;
+  line-height: 1.35;
+  letter-spacing: 0.07em;
 }
 /* Small headings over lists and figures. */
 .label {
-  font-size: 1rem;
-  font-weight: 720;
-  line-height: 1.3;
+  font-size: 0.875rem;
 }
 .note {
-  font-size: 0.9375rem;
+  font-size: 0.875rem;
   color: var(--muted);
 }
 
@@ -253,12 +276,8 @@ p {
   align-items: center;
   justify-content: center;
   min-height: 3.125rem;
-  padding: 0.75rem 1.65rem;
+  padding: 0.75rem 1.5rem;
   font-family: inherit;
-  font-stretch: 108%;
-  font-weight: 700;
-  font-size: 1rem;
-  line-height: 1.1;
   text-decoration: none;
   white-space: nowrap;
   border: 0;
@@ -292,12 +311,13 @@ p {
 .link {
   display: inline-block;
   padding-block: 0.6rem;
-  font-weight: 700;
+  font-weight: 640;
   color: var(--fg);
   text-decoration: underline;
   text-decoration-thickness: 1.5px;
   text-decoration-color: rgb(var(--fg-rgb) / 0.35);
   text-underline-offset: 0.35em;
+  overflow-wrap: anywhere;
   transition: text-decoration-color 0.2s ease, opacity 0.12s ease;
 }
 .link:hover {
@@ -320,11 +340,9 @@ p {
   display: grid;
   place-items: center;
   min-height: 2.75rem;
-  padding-inline: 1.15rem;
+  padding-inline: 1.1rem;
   border-radius: 999px;
-  font-size: 0.9375rem;
-  font-weight: 700;
-  line-height: 1.1;
+  font-size: 0.75rem;
   white-space: nowrap;
   cursor: pointer;
   touch-action: manipulation;
@@ -380,7 +398,7 @@ p {
   color: var(--muted);
 }
 .viewer-hint {
-  font-size: 0.9375rem;
+  font-size: 0.875rem;
   color: var(--muted);
   transition: opacity 0.4s ease;
 }

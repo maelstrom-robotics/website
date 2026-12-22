@@ -1,7 +1,7 @@
 import { useLayoutEffect, useRef, useState, type CSSProperties } from 'react'
 
 /**
- * A row of choices where the highlight slides from one to the next. It's a
+ * A row (or column) of choices where the highlight slides from one to the next. It's a
  * normal radio group underneath, so arrow keys and screen readers just work.
  * `value` null = nothing chosen (the highlight fades away).
  */
@@ -30,11 +30,10 @@ export default function Segmented({
     const place = () => {
       const on = el.querySelector<HTMLElement>(`[data-value="${value}"]`)
       if (!on) return setClip((c) => ({ ...c, opacity: 0 }))
-      const W = el.clientWidth
-      const left = on.offsetLeft
-      const right = W - left - on.offsetWidth
-      const inset = on.offsetTop
-      setClip({ clipPath: `inset(${inset}px ${right}px ${inset}px ${left}px round 999px)`, opacity: 1 })
+      const { offsetLeft: left, offsetTop: top } = on
+      const right = el.clientWidth - left - on.offsetWidth
+      const bottom = el.clientHeight - top - on.offsetHeight
+      setClip({ clipPath: `inset(${top}px ${right}px ${bottom}px ${left}px round 999px)`, opacity: 1 })
     }
     place()
     const ro = new ResizeObserver(place)

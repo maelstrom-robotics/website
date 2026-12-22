@@ -121,8 +121,8 @@ const id = `dive-desc-${COL}`
   }
   .axis,
   .number {
-    font-size: 15px;
-    font-weight: 560;
+    font-size: 14px;
+    font-weight: 600;
     fill: var(--muted);
     font-variant-numeric: tabular-nums;
   }
@@ -184,9 +184,18 @@ const id = `dive-desc-${COL}`
   .gut {
     fill: var(--fg);
   }
+  .chart[data-narrow] .axis {
+    font-size: 13px;
+  }
+  /* Tablets: the drawing is shrunk to fit, so its lettering starts bigger. */
+  @media (max-width: 1023px) {
+    .chart:not([data-narrow]) .axis {
+      font-size: 20px;
+    }
+  }
   .gauge {
-    font-size: 17px;
-    font-weight: 700;
+    font-size: 15px;
+    font-weight: 680;
     fill: var(--fg);
     font-variant-numeric: tabular-nums;
     paint-order: stroke;

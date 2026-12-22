@@ -1,11 +1,8 @@
 ---
 // Global shell: fonts, tokens, skip link. Sections render into <slot />.
-// One family for everything: the closest free match to the logo's lettering
-// when set wide. Weight 200–1000, width 75–125%.
-import '@fontsource-variable/nunito-sans/wdth.css'
 import '../styles/global.css'
-// The one font file nearly everyone needs, asked for early so the name doesn't change typeface as you look at it.
-import font from '@fontsource-variable/nunito-sans/files/nunito-sans-latin-wdth-normal.woff2?url'
+// The site's one font file, asked for early so the name doesn't change typeface as you look at it.
+import font from '../assets/fonts/maelstrom-sans.woff2?url'
 
 interface Props {
   title?: string

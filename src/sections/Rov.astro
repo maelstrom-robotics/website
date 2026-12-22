@@ -1,8 +1,7 @@
 ---
 import PressTitle from '../components/PressTitle.astro'
 import RovViewer from '../islands/RovViewer'
-import { rov, sections } from '../content'
-const depth = sections.find((s) => s.id === 'rov')!.depth[0]
+import { rov } from '../content'
 ---
 
 <!-- The ROV: the team's CAD on a turntable, as big as the screen allows,
@@ -11,7 +10,7 @@ const depth = sections.find((s) => s.id === 'rov')!.depth[0]
 <section id="rov" class="section rov" aria-labelledby="rov-title">
   <div class="wrap grid">
     <div class="copy">
-      <PressTitle id="rov-title" lines={rov.title} depth={depth} fit={5.5} cap={5} />
+      <PressTitle id="rov-title" lines={rov.title} fit={5.87} />
       <p class="statement" data-reveal>{rov.statement}</p>
       <p class="lead" data-reveal>{rov.lead}</p>
       <div class="season" data-reveal>
@@ -47,7 +46,8 @@ const depth = sections.find((s) => s.id === 'rov')!.depth[0]
     max-width: 30rem;
   }
   .season p {
-    margin-top: 0.3rem;
+    margin-top: 0.35rem;
+    font-size: 0.9375rem;
     color: var(--muted);
   }
   .note {
@@ -92,7 +92,19 @@ const depth = sections.find((s) => s.id === 'rov')!.depth[0]
   }
   @media (max-width: 479px) {
     .stage :global(.seg-item) {
-      padding-inline: 0.8rem;
+      padding-inline: clamp(0.4rem, 4vw - 0.45rem, 0.8rem);
+      font-size: 0.6875rem;
+      letter-spacing: 0.05em;
+    }
+    .stage :global(.viewer-bar) {
+      gap: 0.5rem;
+    }
+  }
+  /* The very smallest phones: the controls take two rows. */
+  @media (max-width: 349px) {
+    .stage :global(.viewer-gl),
+    .stage :global(.viewer-hint) {
+      bottom: 7.5rem;
     }
   }
 

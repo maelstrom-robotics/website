@@ -97,13 +97,13 @@ export default function ContactForm({ email }: { email: string }) {
       </div>
       <Input name="org" label={f.org} value={values.org} onChange={set('org')} autoComplete="organization" />
       <div className="cf-field">
-        <span className="cf-legend" id="cf-topic">
+        <span className="caps" id="cf-topic">
           {f.topic}
         </span>
         <Segmented name="topic" labelledBy="cf-topic" options={f.topics} value={values.topic} onChange={(topic) => setValues((v) => ({ ...v, topic }))} />
       </div>
       <div className="cf-field">
-        <label htmlFor="cf-message">
+        <label className="caps" htmlFor="cf-message">
           {f.message} <span aria-hidden="true">*</span>
         </label>
         <textarea
@@ -158,7 +158,7 @@ function Input({
   const id = `cf-${name}`
   return (
     <div className="cf-field">
-      <label htmlFor={id}>
+      <label className="caps" htmlFor={id}>
         {label} {required && <span aria-hidden="true">*</span>}
       </label>
       <input

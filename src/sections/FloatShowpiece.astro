@@ -1,8 +1,7 @@
 ---
 import PressTitle from '../components/PressTitle.astro'
 import FloatViewer from '../islands/FloatViewer'
-import { float, sections } from '../content'
-const depth = sections.find((s) => s.id === 'float')!.depth[0]
+import { float } from '../content'
 ---
 
 <!--
@@ -20,14 +19,14 @@ const depth = sections.find((s) => s.id === 'float')!.depth[0]
       </div>
       <div class="wrap words">
         <div class="opening">
-          <PressTitle id="float-title" lines={float.title} depth={depth} fit={6.68} cap={5} />
+          <PressTitle id="float-title" lines={float.title} fit={7.23} />
           <p class="statement" data-reveal>{float.statement}</p>
           <p class="lead" data-reveal>{float.lead}</p>
           <dl class="specs" data-reveal>
             {
               float.specs.map((s) => (
                 <div class="spec">
-                  <dt>{s.label}</dt>
+                  <dt class="caps">{s.label}</dt>
                   <dd>
                     <span class="value">
                       {'value' in s ? (
@@ -104,8 +103,7 @@ const depth = sections.find((s) => s.id === 'float')!.depth[0]
     max-width: 30rem;
   }
   .spec dt {
-    font-size: 0.9375rem;
-    font-weight: 640;
+    font-size: 0.75rem;
     color: var(--muted);
   }
   .spec dd {
@@ -113,20 +111,16 @@ const depth = sections.find((s) => s.id === 'float')!.depth[0]
     display: grid;
   }
   .value {
-    font-stretch: 116%;
-    font-weight: 680;
-    font-size: clamp(1.6rem, 1.3rem + 0.9vw, 2.1rem);
-    line-height: 1.15;
-    letter-spacing: -0.01em;
+    font-weight: 660;
+    font-size: clamp(1.5rem, 1.2rem + 0.85vw, 1.95rem);
+    line-height: 1.2;
   }
   .unit {
     font-size: 0.6em;
-    font-stretch: 100%;
-    letter-spacing: 0;
   }
   .spec .note {
-    font-size: 0.875rem;
-    line-height: 1.35;
+    font-size: 0.8125rem;
+    line-height: 1.4;
   }
   .origin {
     margin-top: 1.5rem;
@@ -145,6 +139,7 @@ const depth = sections.find((s) => s.id === 'float')!.depth[0]
   }
   .part-body {
     margin-top: 0.25rem;
+    font-size: 0.9375rem;
     color: var(--muted);
     max-width: 30rem;
   }
@@ -257,16 +252,21 @@ const depth = sections.find((s) => s.id === 'float')!.depth[0]
       inset: 0 0 auto 0;
     }
     .part-name {
-      font-size: clamp(1.6rem, 1.1rem + 2.3vw, 3rem);
-      font-weight: 660;
-      letter-spacing: 0.03em;
-      line-height: 1.06;
+      font-size: clamp(1.45rem, 1rem + 1.75vw, 2.6rem);
+      font-weight: 640;
+      letter-spacing: 0.05em;
+      line-height: 1.1;
     }
     .part-body {
       margin-top: 0.8rem;
       font-size: var(--size-lead);
-      line-height: 1.45;
-      max-width: 24rem;
+      line-height: 1.5;
+      max-width: 25rem;
+    }
+    @media (min-width: 1024px) {
+      .part-body {
+        max-width: min(25rem, 30vw); /* clear of the float */
+      }
     }
 
     /* Phones: just the essentials beside the whole float. */
@@ -283,7 +283,10 @@ const depth = sections.find((s) => s.id === 'float')!.depth[0]
       max-width: none;
     }
     .value {
-      font-size: 1.25rem;
+      font-size: 1.125rem;
+    }
+    .spec dt {
+      font-size: 0.6875rem;
     }
     /* On phones the index is a row of ticks. */
     .index {
@@ -376,7 +379,10 @@ const depth = sections.find((s) => s.id === 'float')!.depth[0]
         gap: 1.35rem 1.5rem;
       }
       .value {
-        font-size: clamp(1.6rem, 1.3rem + 0.9vw, 2.1rem);
+        font-size: clamp(1.5rem, 1.2rem + 0.85vw, 1.95rem);
+      }
+      .spec dt {
+        font-size: 0.75rem;
       }
       .parts {
         inset: 0 auto 0 var(--gutter);
@@ -403,8 +409,8 @@ const depth = sections.find((s) => s.id === 'float')!.depth[0]
         gap: 0.8rem;
         height: auto;
         min-height: 2.35rem;
-        font-size: 0.9375rem;
-        font-weight: 620;
+        font-size: 0.8125rem;
+        font-weight: 600;
         transition: color 0.25s ease, opacity 0.12s ease;
       }
       .index a:active {
@@ -452,11 +458,11 @@ const depth = sections.find((s) => s.id === 'float')!.depth[0]
         gap: 0.75rem 1.5rem;
       }
       .value {
-        font-size: 1.35rem;
+        font-size: 1.25rem;
       }
       .index a {
         min-height: 1.85rem;
-        font-size: 0.875rem;
+        font-size: 0.75rem;
       }
       .scene :global(.viewer-bar) {
         display: none; /* pinch and drag still work */
