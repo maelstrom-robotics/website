@@ -1,12 +1,15 @@
 ---
 import { nav } from '../content'
+import Logo from './Logo.astro'
 ---
 
-<header class="nav" data-nav>
+<header class="nav" data-nav data-tone="paper" data-solid="false">
   <div class="nav-bar">
     <a href="#top" class="brand" data-scroll aria-label="Maelstrom Robotics, back to the top">
-      <span class="brand-mark"><img src="/logo/logo-nav.webp" alt="" width="114" height="96" /></span>
-      <span class="brand-word">Maelstrom</span>
+      <!-- The whole logo while you're at the surface; once the bar turns
+           solid there isn't room for it, so just its lettering. -->
+      <span class="brand-full"><Logo boost={1.6} /></span>
+      <span class="brand-word"><Logo part="word" /></span>
     </a>
     <nav aria-label="Main" class="links">
       <ul>
@@ -21,7 +24,7 @@ import { nav } from '../content'
         }
       </ul>
     </nav>
-    <a href={nav.cta.href} class="btn btn-glow cta" data-scroll data-magnetic>{nav.cta.label}</a>
+    <a href={nav.cta.href} class="btn btn-solid cta" data-scroll data-magnetic>{nav.cta.label}</a>
     <button type="button" class="menu-btn" aria-expanded="false" aria-controls="mobile-menu" data-menu-open>
       <span>Menu</span>
       <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true">
@@ -32,7 +35,7 @@ import { nav } from '../content'
 
   <div id="mobile-menu" class="menu" role="dialog" aria-modal="true" aria-label="Menu" hidden data-menu>
     <div class="menu-top">
-      <span class="brand-word">Maelstrom</span>
+      <span class="menu-word"><Logo part="word" /></span>
       <button type="button" class="menu-btn" data-menu-close>
         <span>Close</span>
         <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true">
@@ -51,7 +54,7 @@ import { nav } from '../content'
         ))
       }
     </ul>
-    <a href={nav.cta.href} class="btn btn-glow" data-scroll data-menu-link>{nav.cta.label}</a>
+    <a href={nav.cta.href} class="btn btn-solid" data-scroll data-menu-link>{nav.cta.label}</a>
   </div>
 </header>
 
@@ -62,12 +65,15 @@ import { nav } from '../content'
     z-index: 50;
     transition: transform 0.45s var(--ease-out-expo), background-color 0.35s ease;
   }
+  .nav {
+    color: var(--fg);
+  }
   .nav[data-state='hidden'] {
     transform: translateY(-110%);
   }
   .nav[data-solid='true'] {
-    background-color: rgb(3 9 12 / 0.82);
-    box-shadow: 0 1px 0 rgb(147 166 168 / 0.12);
+    background-color: var(--bg);
+    box-shadow: 0 1px 0 var(--hair);
   }
   .nav-bar {
     display: flex;
@@ -84,41 +90,58 @@ import { nav } from '../content'
     }
   }
   .brand {
-    display: inline-flex;
-    align-items: center;
-    gap: 0.7rem;
-    color: var(--color-bone);
-    text-decoration: none;
+    position: relative;
+    display: block;
     margin-right: auto;
-    min-height: 44px;
+    width: 9.5rem;
+    height: 2.75rem;
+    color: var(--fg);
   }
-  .brand-mark {
-    position: relative;
-    display: grid;
-    place-items: center;
-    width: 2.6rem;
-    height: 2.2rem;
-  }
-  /* Backlight so the violet mark keeps its shape on dark water. */
-  .brand-mark::before {
-    content: '';
+  .brand-full,
+  .brand-word {
     position: absolute;
-    inset: -30%;
-    border-radius: 50%;
-    background: radial-gradient(closest-side, rgb(120 170 176 / 0.32), transparent 75%);
+    left: 0;
+    transition: opacity 0.3s ease, transform 0.5s var(--ease-out-expo);
   }
-  .brand-mark img {
-    position: relative;
-    width: 100%;
-    height: auto;
+  .brand-full {
+    top: 0;
+    width: 5.9rem;
+    transform-origin: 0 45%;
+  }
+  /* At the surface the link is as big as the logo, hanging below the bar. */
+  .nav[data-solid='false'] .brand {
+    align-self: flex-start;
+    width: 5.9rem;
+    height: 5.4rem;
+    margin-top: 0.75rem;
+  }
+  @media (min-width: 1024px) {
+    .brand-full {
+      width: 7.25rem;
+    }
+    .nav[data-solid='false'] .brand {
+      width: 7.25rem;
+      height: 6.6rem;
+      margin-top: 1rem;
+    }
   }
   .brand-word {
-    font-family: var(--font-display);
-    font-stretch: 125%;
-    font-weight: 300;
-    font-size: 0.85rem;
-    letter-spacing: 0.32em;
-    text-transform: uppercase;
+    top: 50%;
+    width: 100%;
+    transform: translateY(-50%);
+  }
+  .nav[data-solid='false'] .brand-word {
+    opacity: 0;
+    transform: translateY(-50%) scale(0.7);
+    transform-origin: 0 50%;
+  }
+  .nav[data-solid='true'] .brand-full {
+    opacity: 0;
+    transform: scale(1.35);
+    pointer-events: none;
+  }
+  .menu-word {
+    width: 9.5rem;
   }
   .links {
     display: none;
@@ -137,7 +160,7 @@ import { nav } from '../content'
     font-family: var(--font-display);
     font-weight: 500;
     font-size: 0.95rem;
-    color: var(--color-silt);
+    color: var(--muted);
     text-decoration: none;
     white-space: nowrap;
     transition: color 0.2s;
@@ -149,14 +172,14 @@ import { nav } from '../content'
     right: 0;
     bottom: 0.25rem;
     height: 1px;
-    background: var(--color-glow);
+    background: var(--fg);
     transform: scaleX(0);
     transform-origin: left;
     transition: transform 0.35s var(--ease-out-expo);
   }
   .links a:hover,
   .links a[aria-current='true'] {
-    color: var(--color-bone);
+    color: var(--fg);
   }
   .links a:hover::after,
   .links a[aria-current='true']::after {
@@ -175,7 +198,7 @@ import { nav } from '../content'
     padding: 0 0.25rem 0 0.75rem;
     background: none;
     border: 0;
-    color: var(--color-bone);
+    color: var(--fg);
     font-family: var(--font-display);
     font-weight: 500;
     font-size: 0.95rem;
@@ -205,7 +228,7 @@ import { nav } from '../content'
     flex-direction: column;
     gap: 2.5rem;
     padding: 0 1.25rem 2.5rem;
-    background: rgb(3 9 12 / 0.97);
+    background: var(--bg);
     overflow-y: auto;
   }
   .menu[hidden] {
@@ -229,11 +252,13 @@ import { nav } from '../content'
     display: block;
     padding-block: 0.35rem;
     font-size: clamp(2.8rem, 14vw, 4.5rem);
-    color: var(--color-bone);
+    color: var(--fg);
     text-decoration: none;
   }
   .menu-links a:hover {
-    color: var(--color-glow);
+    text-decoration: underline;
+    text-decoration-thickness: 0.06em;
+    text-underline-offset: 0.08em;
   }
   .menu .btn {
     align-self: flex-start;
@@ -297,6 +322,19 @@ import { nav } from '../content'
 
   // Hide on the way down, show on the way up; solid once off the surface.
   // Scrolls started from a link (nav, gauge, buttons) keep the nav shown.
+  // The bar is black or white to match the half of the page beneath it, and
+  // the page's own backdrop (seen when you over-scroll) follows along.
+  const ink = document.querySelector<HTMLElement>('.half[data-tone="ink"]')
+  const themeColor = document.querySelector<HTMLMetaElement>('meta[name="theme-color"]')
+  function setTone() {
+    const tone = ink && ink.getBoundingClientRect().top <= header.offsetHeight / 2 ? 'ink' : 'paper'
+    if (header.dataset.tone === tone) return
+    header.dataset.tone = tone
+    document.documentElement.dataset.tone = tone
+    themeColor?.setAttribute('content', tone === 'ink' ? '#000000' : '#ffffff')
+  }
+  setTone()
+
   let lastY = window.scrollY
   let ticking = false
   let holdUntil = 0
@@ -316,6 +354,7 @@ import { nav } from '../content'
         const held = performance.now() < holdUntil
         if (down && !held && y > window.innerHeight * 0.6 && !header.contains(document.activeElement)) header.dataset.state = 'hidden'
         if (up || y < 80) header.dataset.state = 'shown'
+        setTone()
         header.dataset.solid = y > window.innerHeight * 0.35 ? 'true' : 'false'
         if (down || up) lastY = y
         ticking = false

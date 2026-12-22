@@ -61,14 +61,14 @@ const depth = sections.find((s) => s.id === 'crews')!.depth[0]
     }
   }
   .lead {
-    color: var(--color-bone);
+    color: var(--fg);
   }
   .list {
     list-style: none;
     margin: clamp(2.5rem, 5vw, 4rem) 0 0;
     padding: 0;
     display: grid;
-    border-top: 1px solid rgb(147 166 168 / 0.22);
+    border-top: 1px solid var(--hair);
   }
   @media (min-width: 768px) {
     .list {
@@ -83,7 +83,7 @@ const depth = sections.find((s) => s.id === 'crews')!.depth[0]
   }
   .crew {
     padding-block: 1.75rem 2rem;
-    border-bottom: 1px solid rgb(147 166 168 / 0.22);
+    border-bottom: 1px solid var(--hair);
   }
   .name {
     font-family: var(--font-display);
@@ -104,7 +104,7 @@ const depth = sections.find((s) => s.id === 'crews')!.depth[0]
     display: grid;
     gap: 0.35rem;
     font-size: 0.95rem;
-    color: var(--color-silt);
+    color: var(--muted);
   }
   .does li {
     position: relative;
@@ -117,7 +117,7 @@ const depth = sections.find((s) => s.id === 'crews')!.depth[0]
     top: 0.7em;
     width: 0.4rem;
     height: 1px;
-    background: var(--color-silt);
+    background: var(--muted);
   }
   .how {
     margin-top: clamp(2.5rem, 5vw, 3.5rem);
@@ -148,7 +148,7 @@ const depth = sections.find((s) => s.id === 'crews')!.depth[0]
   .join-lead {
     margin-top: 1rem;
     max-width: 36ch;
-    color: var(--color-silt);
+    color: var(--muted);
   }
   .steps {
     list-style: none;
@@ -176,13 +176,12 @@ const depth = sections.find((s) => s.id === 'crews')!.depth[0]
     font-family: var(--font-display);
     font-weight: 700;
     font-size: 0.95rem;
-    color: var(--color-bone);
-    clip-path: polygon(0.45rem 0, 100% 0, 100% calc(100% - 0.45rem), calc(100% - 0.45rem) 100%, 0 100%, 0 0.45rem);
-    background: rgb(233 227 215 / 0.12);
+    color: var(--fg);
+    border: 1px solid var(--fg);
   }
   .steps strong {
     font-family: var(--font-display);
     font-weight: 650;
-    color: var(--color-bone);
+    color: var(--fg);
   }
 </style>

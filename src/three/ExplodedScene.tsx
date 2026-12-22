@@ -26,7 +26,7 @@ function Environment() {
     const pmrem = new THREE.PMREMGenerator(gl)
     const env = pmrem.fromScene(new RoomEnvironment(), 0.04).texture
     scene.environment = env
-    scene.environmentIntensity = 0.38
+    scene.environmentIntensity = 0.5
     return () => {
       env.dispose()
       pmrem.dispose()
@@ -39,7 +39,7 @@ const ease = (t: number) => t * t * (3 - 2 * t)
 
 function Float({ explode, hover, zoom, animate, onProject }: Omit<ExplodedProps, 'frameloop'>) {
   const gltf = useFloatGltf()
-  const rig = useMemo(() => buildRig(gltf.scene), [gltf])
+  const rig = useMemo(() => buildRig(gltf.scene, 'ink'), [gltf])
   const { camera, gl, size, invalidate } = useThree()
   const controls = useRef<OrbitControls | null>(null)
   const shown = useRef({ explode: -1, hover: '' as string | null })
@@ -124,10 +124,12 @@ export default function ExplodedScene({ frameloop, ...rest }: ExplodedProps) {
       style={{ position: 'absolute', inset: 0, touchAction: 'pan-y' }}
     >
       <Environment />
-      <hemisphereLight args={['#c8e6e6', '#03090c', 0.9]} />
-      <directionalLight position={[1.2, 4, 2.4]} intensity={2.6} color="#f1f7f4" />
-      <directionalLight position={[-3, 1.4, -2.2]} intensity={1.5} color="#7fc3cb" />
-      <directionalLight position={[2.2, -1.6, 2.8]} intensity={0.45} color="#a9c2c4" />
+      <hemisphereLight args={['#ffffff', '#000000', 0.7]} />
+      <directionalLight position={[1.2, 4, 2.4]} intensity={2.4} />
+      {/* Strong rims from behind, so the black parts stand off the black page */}
+      <directionalLight position={[-3, 1.4, -2.2]} intensity={3.2} />
+      <directionalLight position={[3, 0.6, -2]} intensity={2.4} />
+      <directionalLight position={[2.2, -1.6, 2.8]} intensity={0.5} />
       <Suspense fallback={null}>
         <Float {...rest} />
       </Suspense>

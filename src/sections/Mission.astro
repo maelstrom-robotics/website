@@ -162,65 +162,70 @@ const markers = [
     overflow: hidden;
   }
   .gl {
-    stroke: rgb(147 166 168 / 0.16);
+    stroke: rgb(var(--fg-rgb) / 0.16);
     stroke-width: 1;
   }
   .gl.surf {
-    stroke: rgb(147 166 168 / 0.5);
+    stroke: rgb(var(--fg-rgb) / 0.5);
     stroke-dasharray: 2 6;
   }
   .axis {
     font-family: var(--font-mono);
     font-size: 15px;
-    fill: var(--color-silt);
+    fill: var(--muted);
   }
   .band {
-    fill: rgb(147 166 168 / 0.09);
+    fill: rgb(var(--fg-rgb) / 0.09);
   }
   .ghost {
     fill: none;
-    stroke: rgb(147 166 168 / 0.2);
+    stroke: rgb(var(--fg-rgb) / 0.2);
     stroke-width: 1.5;
     stroke-dasharray: 3 6;
   }
   .trace {
     fill: none;
-    stroke: var(--color-bone);
+    stroke: var(--fg);
     stroke-width: 2.25;
     stroke-linecap: round;
     stroke-linejoin: round;
   }
   .trace.p2 {
-    stroke: rgb(233 227 215 / 0.7);
+    stroke: rgb(var(--fg-rgb) / 0.7);
   }
   .hold-tick {
-    stroke: var(--color-bone);
+    stroke: var(--fg);
     stroke-width: 1.5;
   }
   .reading {
-    fill: var(--color-glow);
-    filter: drop-shadow(0 0 5px rgb(255 107 74 / 0.7));
+    fill: var(--fg);
   }
   .marker circle {
-    fill: var(--color-midwater);
-    stroke: rgb(233 227 215 / 0.85);
+    fill: var(--bg);
+    stroke: rgb(var(--fg-rgb) / 0.85);
     stroke-width: 1.25;
   }
   .marker text {
     font-family: var(--font-display);
     font-weight: 700;
     font-size: 15px;
-    fill: var(--color-bone);
+    fill: var(--fg);
   }
+  /* Reached: the marker fills in. */
   .marker[data-on='true'] circle {
-    stroke: var(--color-glow);
+    fill: var(--fg);
+    stroke: var(--bg);
+  }
+  .marker[data-on='true'] text {
+    fill: var(--bg);
   }
   .tip {
-    fill: var(--color-glow-core);
-    filter: drop-shadow(0 0 8px rgb(255 107 74 / 0.95));
+    fill: var(--fg);
+    stroke: var(--bg);
+    stroke-width: 3;
   }
   .p2-label {
-    fill: rgb(147 166 168 / 0.85);
+    fill: rgb(var(--fg-rgb) / 0.85);
   }
   @media (max-width: 767px) {
     .p2,
@@ -267,14 +272,16 @@ const markers = [
     display: grid;
     place-items: center;
     border-radius: 50%;
-    border: 1px solid rgb(233 227 215 / 0.7);
+    border: 1px solid rgb(var(--fg-rgb) / 0.7);
     font-family: var(--font-display);
     font-weight: 700;
     font-size: 0.85rem;
+    transition: background-color 0.25s ease, color 0.25s ease;
   }
   .phases li[data-on='true']::before {
-    border-color: var(--color-glow);
-    box-shadow: 0 0 0.8rem rgb(255 107 74 / 0.45);
+    color: var(--bg);
+    background: var(--fg);
+    border-color: var(--fg);
   }
   .phase-label {
     font-family: var(--font-display);
@@ -283,12 +290,12 @@ const markers = [
   }
   .phase-note {
     font-size: 0.95rem;
-    color: var(--color-silt);
+    color: var(--muted);
   }
   .dive-caption {
     margin-top: 1.25rem;
     font-size: 0.9rem;
-    color: var(--color-silt);
+    color: var(--muted);
   }
   .packet {
     margin-top: 1.5rem;
@@ -299,11 +306,11 @@ const markers = [
     font-family: var(--font-display);
     font-weight: 550;
     font-size: 0.9rem;
-    color: var(--color-silt);
+    color: var(--muted);
   }
   .packet-line {
     font-size: clamp(0.72rem, 0.6rem + 0.5vw, 0.95rem);
-    color: var(--color-bone);
+    color: var(--fg);
     overflow-wrap: anywhere;
   }
 
@@ -321,14 +328,14 @@ const markers = [
     }
   }
   .task {
-    border-top: 1px solid rgb(147 166 168 / 0.3);
+    border-top: 1px solid var(--hair);
     padding-top: 1.25rem;
   }
   .task-tag {
     font-family: var(--font-display);
     font-weight: 550;
     font-size: 0.9rem;
-    color: var(--color-silt);
+    color: var(--muted);
   }
   .task-name {
     margin: 0.35rem 0 0;
@@ -345,7 +352,7 @@ const markers = [
   }
   .task-body {
     margin-top: 0.5rem;
-    color: var(--color-silt);
+    color: var(--muted);
   }
 </style>
 
@@ -364,7 +371,7 @@ const markers = [
     const mobile = window.matchMedia('(max-width: 767px)')
     const reduced = prefersReducedMotion()
 
-    const setView = () => svg.setAttribute('viewBox', mobile.matches ? '0 0 520 440' : '0 0 980 440')
+    const setView = () => svg.setAttribute('viewBox', mobile.matches ? '-14 0 534 440' : '0 0 980 440')
     setView()
     mobile.addEventListener('change', () => {
       setView()

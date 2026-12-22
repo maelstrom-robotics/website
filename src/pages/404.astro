@@ -2,7 +2,7 @@
 import Base from '../layouts/Base.astro'
 ---
 
-<Base title="Page not found | Maelstrom Robotics">
+<Base tone="ink" title="Page not found | Maelstrom Robotics">
   <section class="section lost">
     <div class="wrap">
       <h1 class="display title">
@@ -10,7 +10,7 @@ import Base from '../layouts/Base.astro'
         <span>at sea</span>
       </h1>
       <p class="lede">That page isn’t here.</p>
-      <a class="btn btn-glow" href="/">Back to the surface</a>
+      <a class="btn btn-solid" href="/">Back to the surface</a>
     </div>
   </section>
 </Base>
@@ -31,6 +31,6 @@ import Base from '../layouts/Base.astro'
   }
   .lede {
     margin: 1.5rem 0 2rem;
-    color: var(--color-silt);
+    color: var(--muted);
   }
 </style>

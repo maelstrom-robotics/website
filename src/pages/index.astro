@@ -11,6 +11,7 @@ import Season from '../sections/Season.astro'
 import Crews from '../sections/Crews.astro'
 import Support from '../sections/Support.astro'
 import Rov from '../sections/Rov.astro'
+import Waterline from '../components/Waterline.astro'
 import Footer from '../sections/Footer.astro'
 ---
 
@@ -20,15 +21,21 @@ import Footer from '../sections/Footer.astro'
     <DepthGauge />
   </Fragment>
   <MarineSnow />
-  <Hero />
-  <Origin />
-  <!-- Sponsors sit high on the page, right after "Who we are". -->
-  <Support />
-  <Rov />
-  <FloatShowpiece />
-  <Mission />
-  <Season />
-  <Crews />
+  <!-- White at the surface, black at depth: see the colour notes in global.css. -->
+  <div class="half" data-tone="paper">
+    <Hero />
+    <Origin />
+    <!-- Sponsors sit high on the page, right after "Who we are". -->
+    <Support />
+    <Rov />
+    <Waterline />
+  </div>
+  <div class="half" data-tone="ink">
+    <FloatShowpiece />
+    <Mission />
+    <Season />
+    <Crews />
+  </div>
   <Footer slot="footer" />
 </Base>
 

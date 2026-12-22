@@ -12,7 +12,7 @@ const depth = sections.find((s) => s.id === 'season')!.depth[0]
         season.stops.map((s) => (
           <li class:list={['stop', { now: s.now }]} aria-current={s.now ? 'step' : undefined}>
             <span class="pin" aria-hidden="true">
-              {s.now ? <span class="photophore" /> : <span class="dot" />}
+              {s.now ? <span class="point" /> : <span class="dot" />}
             </span>
             <p class="name">{s.name}</p>
             <p class="when">{s.when}</p>
@@ -42,7 +42,7 @@ const depth = sections.find((s) => s.id === 'season')!.depth[0]
     top: 0.5rem;
     bottom: 0.5rem;
     width: 1px;
-    background: rgb(147 166 168 / 0.35);
+    background: rgb(var(--fg-rgb) / 0.35);
   }
   .stop {
     position: relative;
@@ -59,20 +59,31 @@ const depth = sections.find((s) => s.id === 'season')!.depth[0]
     width: 0.55rem;
     height: 0.55rem;
     border-radius: 50%;
-    border: 1px solid rgb(147 166 168 / 0.8);
-    background: var(--color-midwater);
+    border: 1px solid rgb(var(--fg-rgb) / 0.8);
+    background: var(--bg);
   }
-  .pin .photophore {
+  .pin .point {
     --size: 0.85rem;
-    animation: pulse 2.6s ease-in-out infinite;
+    position: relative;
   }
-  @keyframes pulse {
-    0%,
-    100% {
-      box-shadow: 0 0 0.6rem 0.1rem rgb(255 107 74 / 0.35);
+  /* A sonar ping: one thin ring, spreading out and fading. */
+  .pin .point::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    border-radius: 50%;
+    border: 1px solid var(--fg);
+    opacity: 0;
+    animation: ping 2.8s ease-out infinite;
+  }
+  @keyframes ping {
+    from {
+      opacity: 0.9;
+      transform: scale(1);
     }
-    50% {
-      box-shadow: 0 0 1.6rem 0.45rem rgb(255 107 74 / 0.6);
+    to {
+      opacity: 0;
+      transform: scale(3.6);
     }
   }
   .name {
@@ -85,20 +96,20 @@ const depth = sections.find((s) => s.id === 'season')!.depth[0]
   }
   .when {
     margin-top: 0.4rem;
-    color: var(--color-bone);
+    color: var(--fg);
   }
   .where {
-    color: var(--color-silt);
+    color: var(--muted);
   }
   .here {
     margin-top: 0.6rem;
     font-family: var(--font-display);
     font-weight: 600;
     font-size: 0.9rem;
-    color: var(--color-glow);
+    color: var(--fg);
   }
   .now .name {
-    color: var(--color-bone);
+    color: var(--fg);
   }
   .mate {
     display: inline-block;
@@ -106,14 +117,14 @@ const depth = sections.find((s) => s.id === 'season')!.depth[0]
     padding-block: 0.6rem;
     font-family: var(--font-display);
     font-weight: 550;
-    color: var(--color-bone);
+    color: var(--fg);
     text-decoration: underline;
-    text-decoration-color: var(--color-glow);
+    text-decoration-color: var(--fg);
     text-underline-offset: 0.35em;
     text-decoration-thickness: 1px;
   }
   .mate:hover {
-    color: var(--color-glow);
+    text-decoration-thickness: 3px;
   }
 
   /* A horizontal track from tablet up. */

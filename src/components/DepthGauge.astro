@@ -5,13 +5,17 @@
  * the bottom, ticks every 0.5 m and the 1.67–2.33 m hold band — MATE's
  * real float-mission numbers. It shows page depth, not live float data.
  * Purely visual (aria-hidden); the main nav carries the same links.
+ *
+ * Coloured for the black half and drawn with a "difference" blend, so any
+ * part of it over the white half shows as its exact opposite: it flips
+ * line by line as the waterline passes.
  */
 import { depths, sections } from '../content'
 const ticks = Array.from({ length: Math.round(depths.max / depths.step) + 1 }, (_, i) => i * depths.step)
 const pct = (d: number) => `${((d / depths.max) * 100).toFixed(3)}%`
 ---
 
-<div class="gauge" aria-hidden="true" data-gauge>
+<div class="gauge" aria-hidden="true" data-gauge data-tone="ink">
   <div class="scale" data-scale>
     <span class="line"></span>
     <span class="hold" style={`top:${pct(depths.holdBand[0])};height:${pct(depths.holdBand[1] - depths.holdBand[0])}`}></span>
@@ -24,7 +28,7 @@ const pct = (d: number) => `${((d / depths.max) * 100).toFixed(3)}%`
       ))
     }
     <span class="marker" data-marker>
-      <span class="photophore"></span>
+      <span class="point"></span>
       <span class="readout reading" data-readout>0.00 m</span>
     </span>
   </div>
@@ -39,6 +43,8 @@ const pct = (d: number) => `${((d / depths.max) * 100).toFixed(3)}%`
     right: 0.5rem;
     width: 0.75rem;
     pointer-events: none;
+    color: var(--fg);
+    mix-blend-mode: difference;
   }
   .scale {
     position: absolute;
@@ -50,7 +56,7 @@ const pct = (d: number) => `${((d / depths.max) * 100).toFixed(3)}%`
     top: 0;
     bottom: 0;
     width: 1px;
-    background: linear-gradient(rgb(147 166 168 / 0.5), rgb(147 166 168 / 0.25));
+    background: rgb(var(--fg-rgb) / 0.45);
   }
   .hold,
   .tick,
@@ -67,7 +73,7 @@ const pct = (d: number) => `${((d / depths.max) * 100).toFixed(3)}%`
     transform: translate3d(0, 0, 0);
     will-change: transform;
   }
-  .marker .photophore {
+  .marker .point {
     --size: 0.55rem;
     margin-left: calc(var(--size) / -2);
     margin-top: calc(var(--size) / -2);
@@ -76,12 +82,11 @@ const pct = (d: number) => `${((d / depths.max) * 100).toFixed(3)}%`
     display: none;
   }
 
-  /* Full instrument from 1024px up. */
   /* Full instrument from 1024px up: readout left of the line, ticks on
      it, section labels to the right. Content starts at 9.5rem. */
   @media (min-width: 1024px) {
     .gauge {
-      top: 14vh;
+      top: max(14vh, 9.5rem); /* clears the logo */
       bottom: 10vh;
       left: 1.75rem;
       right: auto;
@@ -95,7 +100,7 @@ const pct = (d: number) => `${((d / depths.max) * 100).toFixed(3)}%`
       position: absolute;
       left: calc(2.6rem - 1px);
       width: 3px;
-      background: rgb(147 166 168 / 0.55);
+      background: rgb(var(--fg-rgb) / 0.55);
     }
     .tick {
       display: block;
@@ -103,12 +108,12 @@ const pct = (d: number) => `${((d / depths.max) * 100).toFixed(3)}%`
       left: calc(2.6rem - 0.3rem);
       width: 0.3rem;
       height: 1px;
-      background: rgb(147 166 168 / 0.5);
+      background: rgb(var(--fg-rgb) / 0.5);
     }
     .tick.major {
       left: calc(2.6rem - 0.6rem);
       width: 0.6rem;
-      background: rgb(147 166 168 / 0.85);
+      background: rgb(var(--fg-rgb) / 0.85);
     }
     .label {
       display: block;
@@ -122,14 +127,14 @@ const pct = (d: number) => `${((d / depths.max) * 100).toFixed(3)}%`
       font-weight: 500;
       font-size: 0.7rem;
       white-space: nowrap;
-      color: rgb(147 166 168 / 0.75);
+      color: var(--muted);
       cursor: pointer;
       pointer-events: auto;
       transition: color 0.3s;
     }
     .label:hover,
     .label[data-active='true'] {
-      color: var(--color-bone);
+      color: var(--fg);
     }
     .label[data-active='true'] {
       font-weight: 650;
@@ -140,11 +145,11 @@ const pct = (d: number) => `${((d / depths.max) * 100).toFixed(3)}%`
     .reading {
       display: block;
       position: absolute;
-      right: 0.85rem;
+      right: 1.05rem;
       top: 50%;
       transform: translateY(-50%);
       font-size: 0.64rem;
-      color: var(--color-glow);
+      color: var(--fg);
       white-space: nowrap;
     }
   }

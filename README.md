@@ -4,8 +4,10 @@ One-page site for Maelstrom Robotics, the rookie underwater robotics team at
 The Quarry Lane School, built for the 2027 MATE ROV Competition season.
 Astro 7 (static HTML) with React islands for the 3D scenes and the contact form.
 
-**The idea: the page is a dive.** Scrolling down sinks you through a water
-column that darkens as you go. The gauge on the left reads 0.0 m at the top
+**The idea: the page is a dive.** It starts white at the surface, like the logo.
+Below the ROV you cross a waterline into black, where the float works. Black,
+white and grey are the only colours; the one exception is the sponsor's logo,
+which keeps its own. The flowing lines come from the team's logo. The gauge on the left reads 0.0 m at the top
 and 4.0 m at the bottom, ticked every 0.5 m with the 1.67–2.33 m hold band,
 the real numbers from MATE's float mission. Headings get narrower the deeper
 they sit, like they're under pressure.
@@ -37,7 +39,8 @@ inline scripts. Change both if you add anything served from another domain.
 | Every word on the page | `src/content.ts`, with each claim tagged by its source |
 | Team email (contact form + footer) | `contactEmail` in `src/content.ts`. Emptying it switches the form off; the Sponsors section then points to GitHub |
 | Add a sponsor | Put their logo file (PNG, JPG, WebP or SVG) in `assets/sponsors/`, run `npm run sponsors`, then add them to `sponsors` in `src/content.ts`. They appear in the hero ("Sponsored by") and at the top of the Sponsors section |
-| Colours, type, buttons | `src/styles/global.css` (`@theme` tokens at the top) |
+| Colours, type, buttons | `src/styles/global.css` (tokens at the top: `paper` is the white half, `ink` the black half) |
+| Where white turns to black | the two `.half` wrappers in `src/pages/index.astro`; the waterline between them is `src/components/Waterline.astro` |
 | Sections | `src/sections/*.astro`, in page order in `src/pages/index.astro` |
 | Section depths on the gauge | `sections` in `src/content.ts` |
 
@@ -49,11 +52,11 @@ Both models are made from the team's CAD by one command:
 npm run model
 ```
 
-- **Float:** `assets/Float.step` (Onshape STEP) → `public/models/float.glb` (385 KB).
+- **Float:** `assets/Float.obj` (Onshape OBJ) → `public/models/float.glb` (176 KB).
   The script names each part by role (motor, battery, frame, syringes…) so the
-  exploded view's labels follow the real parts. It drops the Onshape "Origin
-  Cube" and the light sensor's chips, which sit 12 cm outside the float in the
-  export.
+  exploded view's labels follow the real parts, and lists what it found: check
+  that list after a CAD change. It drops the light sensor's chips, which sit about 13 cm
+  outside the float in the export.
 - **ROV:** `assets/Main Assembly*.glb` (Onshape glTF, 44 MB) → `public/models/rov.glb`
   (~500 KB, for the drag-to-turn viewer) and `public/models/rov-lite.glb`
   (~190 KB, for the hero, where it's shown small; it also skips parts under
@@ -67,16 +70,21 @@ show, and the ROV hovers in whatever open water the text leaves (it hides on
 screens too small to fit it). Both are tuned in `src/three/HeroScene.tsx` and
 `src/three/HeroRov.tsx`.
 
+Both robots are shown in black, white and grey. The float's greys follow the
+CAD's own black, white and clear parts.
+
 When the CAD changes, re-export it into `assets/` under the same name and
-rerun `npm run model`.
+rerun `npm run model`. If the float's size changed, update its height and width
+in `src/content.ts` too. The previous float CAD and logo are in
+`assets/previous/`.
 
 ## Logo and icons
 
-`npm run icons` rebuilds the logo variants (`public/logo/`), the favicon, the
-touch icon and the film grain from `assets/logo.png`, and finds the logo's
-seven lights (`src/data/logo-lights.json`) for the "Who we are" animation.
-The logo art is only about 300 px wide. If a larger original exists, put it at
-`assets/logo.png` and rerun.
+`npm run icons` traces `assets/logo.png` into line art that stays sharp at any
+size (`public/logo/logo.svg`), and makes the favicon and touch icon from it. The
+small icons use only the logo's M in its square frame, because the fine lines
+blur together at that size. To change the logo, replace `assets/logo.png` (black on
+white, square, 1000 px or more) and rerun.
 
 `node scripts/make-og.mjs` (with `npm run preview` running) recaptures the
 social preview image `public/og.jpg` from the live hero.

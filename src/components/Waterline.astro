@@ -1,0 +1,54 @@
+---
+/**
+ * The waterline: where the white half of the page becomes the black half.
+ * Drawn the way an engraving shades water, with lines that get heavier
+ * until they close up into solid black. No greys, no gradient. The lines
+ * swell gently while on screen; still under reduced motion and without JS.
+ */
+import { waterline } from '../scripts/waterline'
+const { width, height, lines } = waterline
+---
+
+<div class="waterline" aria-hidden="true" data-waterline>
+  <svg viewBox={`0 0 ${width} ${height}`} preserveAspectRatio="xMidYMax slice">
+    {lines(0).map((l) => <path d={l.d} stroke-width={l.w} />)}
+  </svg>
+</div>
+
+<style>
+  .waterline {
+    position: relative;
+    z-index: 1;
+    height: clamp(7rem, 13vw, 12rem);
+    margin-bottom: -1px; /* no hairline of white under the last line */
+    overflow: hidden;
+    pointer-events: none;
+  }
+  svg {
+    width: 100%;
+    height: 100%;
+  }
+  path {
+    fill: none;
+    stroke: #000;
+  }
+</style>
+
+<script>
+  import { waterline } from '../scripts/waterline'
+  import { prefersReducedMotion } from '../lib/motion'
+
+  const host = document.querySelector<HTMLElement>('[data-waterline]')
+  if (host && !prefersReducedMotion()) {
+    const paths = [...host.querySelectorAll('path')]
+    let raf = 0
+    const frame = (t: number) => {
+      waterline.lines(t / 1000).forEach((l, i) => paths[i].setAttribute('d', l.d))
+      raf = requestAnimationFrame(frame)
+    }
+    new IntersectionObserver(([e]) => {
+      cancelAnimationFrame(raf)
+      if (e.isIntersecting) raf = requestAnimationFrame(frame)
+    }).observe(host)
+  }
+</script>

@@ -40,7 +40,7 @@ const pitchDepth = range[1]
             {
               support.funding.items.map((item) => (
                 <li>
-                  <span class="photophore" aria-hidden="true" />
+                  <span class="point" aria-hidden="true" />
                   {item}
                 </li>
               ))
@@ -53,7 +53,7 @@ const pitchDepth = range[1]
             {
               support.perks.items.map((item) => (
                 <li>
-                  <span class="photophore" aria-hidden="true" />
+                  <span class="point" aria-hidden="true" />
                   {item}
                 </li>
               ))
@@ -71,7 +71,7 @@ const pitchDepth = range[1]
           ) : (
             <div class="offline">
               <p class="lede">{support.contact.offline}</p>
-              <a class="btn btn-glow" href={site.github} rel="noopener" data-magnetic>
+              <a class="btn btn-solid" href={site.github} rel="noopener" data-magnetic>
                 {support.contact.githubLabel}
               </a>
             </div>
@@ -87,7 +87,7 @@ const pitchDepth = range[1]
     padding-bottom: clamp(4.5rem, 3rem + 6vw, 8.5rem);
   }
 
-  /* Current sponsors: logo on a light plate (their colours, unaltered). */
+  /* Current sponsors: their logo in its own colours, framed like ours. */
   .sponsors {
     list-style: none;
     margin: clamp(2rem, 4vw, 3rem) 0 0;
@@ -110,12 +110,12 @@ const pitchDepth = range[1]
     display: grid;
     place-items: center;
     padding: clamp(1.25rem, 3vw, 2rem) clamp(1.5rem, 4vw, 2.5rem);
-    background: var(--color-bone);
-    clip-path: polygon(1rem 0, 100% 0, 100% calc(100% - 1rem), calc(100% - 1rem) 100%, 0 100%, 0 1rem);
-    transition: background-color 0.25s ease;
+    background: var(--bg);
+    box-shadow: inset 0 0 0 1px var(--fg);
+    transition: box-shadow 0.2s ease;
   }
   .plate:hover {
-    background: #f3efe7;
+    box-shadow: inset 0 0 0 3px var(--fg);
   }
   .plate img {
     width: 100%;
@@ -133,21 +133,21 @@ const pitchDepth = range[1]
     max-width: 30ch;
   }
   .sponsor-thanks {
-    color: var(--color-silt);
+    color: var(--muted);
   }
   .sponsor-link {
     display: inline-block;
     padding-block: 0.5rem;
     font-family: var(--font-display);
     font-weight: 550;
-    color: var(--color-bone);
+    color: var(--fg);
     text-decoration: underline;
-    text-decoration-color: var(--color-glow);
+    text-decoration-color: var(--fg);
     text-underline-offset: 0.35em;
     text-decoration-thickness: 1px;
   }
   .sponsor-link:hover {
-    color: var(--color-glow);
+    text-decoration-thickness: 3px;
   }
 
   .pitch {
@@ -174,29 +174,29 @@ const pitchDepth = range[1]
     font-weight: 650;
     font-size: 1.05rem;
     margin: 0 0 1rem;
-    color: var(--color-silt);
+    color: var(--muted);
   }
   .list {
     list-style: none;
     margin: 0;
     padding: 0;
-    border-top: 1px solid rgb(147 166 168 / 0.22);
+    border-top: 1px solid var(--hair);
   }
   .list li {
     display: flex;
     align-items: baseline;
     gap: 1rem;
     padding: 1rem 0;
-    border-bottom: 1px solid rgb(147 166 168 / 0.22);
+    border-bottom: 1px solid var(--hair);
     font-size: clamp(1.05rem, 1rem + 0.25vw, 1.2rem);
   }
-  .list .photophore {
+  .list .point {
     --size: 0.5rem;
     transform: translateY(-0.1em);
   }
   .welcome {
     margin-top: 1.5rem;
-    color: var(--color-silt);
+    color: var(--muted);
     max-width: 40ch;
   }
   .contact {
@@ -228,7 +228,7 @@ const pitchDepth = range[1]
     gap: 1.25rem;
   }
   .cf-intro {
-    color: var(--color-silt);
+    color: var(--muted);
     max-width: 52ch;
   }
   .cf-row {
@@ -257,9 +257,9 @@ const pitchDepth = range[1]
     padding: 0.75rem 0.9rem;
     font: inherit;
     font-size: 1rem;
-    color: var(--color-bone);
-    background: rgb(3 9 12 / 0.6);
-    border: 1px solid var(--color-silt);
+    color: var(--fg);
+    background: var(--bg);
+    border: 1px solid var(--muted);
     border-radius: 0;
   }
   .cf-field textarea {
@@ -267,7 +267,7 @@ const pitchDepth = range[1]
   }
   .cf-field select {
     appearance: none;
-    background-image: linear-gradient(45deg, transparent 50%, var(--color-silt) 50%), linear-gradient(135deg, var(--color-silt) 50%, transparent 50%);
+    background-image: linear-gradient(45deg, transparent 50%, var(--muted) 50%), linear-gradient(135deg, var(--muted) 50%, transparent 50%);
     background-position: calc(100% - 1.2rem) 55%, calc(100% - 0.85rem) 55%;
     background-size: 0.35rem 0.35rem;
     background-repeat: no-repeat;
@@ -275,17 +275,36 @@ const pitchDepth = range[1]
   .cf-field input:focus-visible,
   .cf-field select:focus-visible,
   .cf-field textarea:focus-visible {
-    outline: 2px solid var(--color-glow);
+    outline: 2px solid var(--fg);
     outline-offset: 1px;
-    border-color: var(--color-glow);
+    border-color: var(--fg);
   }
+  /* No red here, so a problem field is marked by weight and an icon. */
   .cf-field [aria-invalid='true'] {
-    border-color: var(--color-glow);
+    border-color: var(--fg);
+    box-shadow: inset 0 0 0 2px var(--fg);
   }
   .cf-err {
+    display: flex;
+    align-items: baseline;
+    gap: 0.5rem;
     font-family: var(--font-display);
+    font-weight: 600;
     font-size: 0.9rem;
-    color: var(--color-glow-core);
+    color: var(--fg);
+  }
+  .cf-err::before {
+    content: '!' / '';
+    flex: none;
+    width: 1.25rem;
+    height: 1.25rem;
+    display: grid;
+    place-items: center;
+    font-weight: 800;
+    font-size: 0.8rem;
+    line-height: 1;
+    color: var(--bg);
+    background: var(--fg);
   }
   .cf-submit {
     justify-self: start;
@@ -293,12 +312,12 @@ const pitchDepth = range[1]
   }
   .cf-direct {
     font-size: 0.95rem;
-    color: var(--color-silt);
+    color: var(--muted);
   }
   .cf-direct a,
   .cf-sent a {
-    color: var(--color-bone);
-    text-decoration-color: var(--color-glow);
+    color: var(--fg);
+    text-decoration-color: var(--fg);
     text-underline-offset: 0.25em;
   }
   .cf-sent {
@@ -306,7 +325,7 @@ const pitchDepth = range[1]
     gap: 1rem;
     justify-items: start;
     padding: 2rem;
-    background: rgb(233 227 215 / 0.05);
+    background: rgb(var(--fg-rgb) / 0.05);
   }
   .cf-sent-title {
     font-family: var(--font-display);

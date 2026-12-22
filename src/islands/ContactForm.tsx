@@ -57,7 +57,7 @@ export default function ContactForm({ email }: { email: string }) {
         <p className="cf-sent-body">
           {f.sentBody} <a href={`mailto:${email}`}>{email}</a>.
         </p>
-        <button type="button" className="btn btn-plate" onClick={() => setSent(false)}>
+        <button type="button" className="btn btn-line" onClick={() => setSent(false)}>
           {f.again}
         </button>
       </div>
@@ -102,7 +102,7 @@ export default function ContactForm({ email }: { email: string }) {
           </p>
         )}
       </div>
-      <button type="submit" className="btn btn-glow cf-submit">
+      <button type="submit" className="btn btn-solid cf-submit">
         {f.submit}
       </button>
       <p className="cf-direct">

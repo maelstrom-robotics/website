@@ -3,7 +3,8 @@
  * Marine snow: sparse specks drifting in the water column. As you scroll
  * down they rise past you (parallax by depth layer), so the descent is
  * felt even between sections. Fades in below the hero (which has its own
- * 3D particles). Paused in hidden tabs; static under reduced motion.
+ * 3D particles). White specks with a "difference" blend: they show dark on
+ * the white half and light on the black half. Paused in hidden tabs; static under reduced motion.
  */
 ---
 
@@ -17,6 +18,7 @@
     height: 100%;
     z-index: 0;
     pointer-events: none;
+    mix-blend-mode: difference;
     opacity: 0;
     transition: opacity 1.2s ease;
   }
@@ -74,9 +76,9 @@
   sprite.width = sprite.height = 32
   const sctx = sprite.getContext('2d')!
   const grad = sctx.createRadialGradient(16, 16, 0, 16, 16, 16)
-  grad.addColorStop(0, 'rgba(214, 228, 222, 1)')
-  grad.addColorStop(0.35, 'rgba(214, 228, 222, 0.55)')
-  grad.addColorStop(1, 'rgba(214, 228, 222, 0)')
+  grad.addColorStop(0, 'rgba(255, 255, 255, 1)')
+  grad.addColorStop(0.35, 'rgba(255, 255, 255, 0.55)')
+  grad.addColorStop(1, 'rgba(255, 255, 255, 0)')
   sctx.fillStyle = grad
   sctx.fillRect(0, 0, 32, 32)
 
@@ -100,7 +102,9 @@
 
   // Visible below the surface only.
   onDepth(({ depth }) => {
-    canvas.style.opacity = depth > 0.32 ? '1' : '0'
+    // Fainter on the white half, where dark specks read as dust. The white
+    // half ends where the float section starts (1.67 m).
+    canvas.style.opacity = depth < 0.32 ? '0' : depth < 1.67 ? '0.4' : '1'
   })
 
   if (reduced) {
@@ -111,7 +115,7 @@
       const y = window.scrollY
       const dy = Math.max(-60, Math.min(60, y - lastY))
       lastY = y
-      if (canvas.style.opacity === '1') draw(dy, t)
+      if (canvas.style.opacity !== '0') draw(dy, t)
       requestAnimationFrame(frame)
     }
     requestAnimationFrame(frame)

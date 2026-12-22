@@ -3,7 +3,7 @@ import { Canvas, useFrame, useThree } from '@react-three/fiber'
 import * as THREE from 'three'
 import { OrbitControls } from 'three/examples/jsm/controls/OrbitControls.js'
 import { RoomEnvironment } from 'three/examples/jsm/environments/RoomEnvironment.js'
-import { useDracoGltf } from './gltf'
+import { edgeLinesWhenIdle, toGrey, useDracoGltf } from './gltf'
 
 /** Built by scripts/rov-to-glb.mjs from the Onshape export. Y-up, metres. */
 export const ROV_URL = '/models/rov.glb'
@@ -41,20 +41,22 @@ function Rov({ zoom, animate }: Omit<RovProps, 'frameloop'>) {
   const tmp = useMemo(() => new THREE.Vector3(), [])
 
   // Own copy with its own materials; fit to a unit-ish size.
-  const { object, radius } = useMemo(() => {
+  const { object, meshes, radius } = useMemo(() => {
     const o = gltf.scene.clone(true)
-    o.traverse((c) => {
-      const m = c as THREE.Mesh
-      if (!m.isMesh) return
-      const mat = (m.material as THREE.MeshStandardMaterial).clone()
+    const meshes: THREE.Mesh[] = []
+    o.traverse((c) => (c as THREE.Mesh).isMesh && meshes.push(c as THREE.Mesh))
+    for (const m of meshes) {
+      const mat = toGrey((m.material as THREE.MeshStandardMaterial).clone())
       mat.envMapIntensity = 0.9
       m.material = mat
-    })
+    }
     const box = new THREE.Box3().setFromObject(o)
     const sphere = box.getBoundingSphere(new THREE.Sphere())
     o.position.sub(sphere.center)
-    return { object: o, radius: sphere.radius }
+    return { object: o, meshes, radius: sphere.radius }
   }, [gltf])
+
+  useEffect(() => edgeLinesWhenIdle(meshes, { angle: 40, color: '#000000', opacity: 0.55 }, invalidate), [meshes, invalidate])
 
   useEffect(() => {
     const c = new OrbitControls(camera, gl.domElement)
@@ -128,10 +130,11 @@ export default function RovScene({ frameloop, ...rest }: RovProps) {
       style={{ position: 'absolute', inset: 0, touchAction: 'pan-y' }}
     >
       <Environment />
-      <hemisphereLight args={['#c8e6e6', '#03090c', 0.95]} />
-      <directionalLight position={[1.2, 4, 2.4]} intensity={2.6} color="#f1f7f4" />
-      <directionalLight position={[-3, 1.4, -2.2]} intensity={1.5} color="#7fc3cb" />
-      <directionalLight position={[2.2, -1.6, 2.8]} intensity={0.5} color="#a9c2c4" />
+      {/* One strong side light and little fill: on a white page the form has
+          to come from its shadows. */}
+      <hemisphereLight args={['#ffffff', '#666666', 1]} />
+      <directionalLight position={[1.6, 3.4, 1.2]} intensity={3.1} />
+      <directionalLight position={[-3, 1.4, -2.2]} intensity={0.7} />
       <Suspense fallback={null}>
         <Rov {...rest} />
       </Suspense>
