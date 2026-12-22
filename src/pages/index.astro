@@ -12,9 +12,12 @@ import Support from '../sections/Support.astro'
 import Rov from '../sections/Rov.astro'
 import Waterline from '../components/Waterline.astro'
 import Footer from '../sections/Footer.astro'
+import floatModel from '../assets/models/float.glb?url'
+import rovModel from '../assets/models/rov-lite.glb?url'
+import rovLight from '../assets/models/rov-light.webp?url'
 ---
 
-<Base soon={['/models/float.glb', '/models/rov-lite.glb', '/models/rov-light.webp']}>
+<Base soon={[floatModel, rovModel, rovLight]}>
   <Fragment slot="chrome">
     <Nav />
     <DepthGauge />

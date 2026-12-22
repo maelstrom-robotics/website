@@ -1,14 +1,13 @@
 import * as THREE from 'three'
+// ?url gives the file a name that changes with its contents, so browsers never pair new code with an old model.
+import MODEL_URL from '../assets/models/float.glb?url'
 import { makeGlass } from './glass'
-import { preloadDracoGltf, useDracoGltf } from './gltf'
+import { useDracoGltf } from './gltf'
 import { shadeFromVertices, type Tone } from './studio'
 import { Spring } from '../lib/spring'
 
 /** Built by scripts/float-to-glb.mjs from assets/Float.obj. Y-up, metres. */
-export const MODEL_URL = '/models/float.glb'
-
 export const useFloatGltf = () => useDracoGltf(MODEL_URL)
-export const preloadFloat = () => preloadDracoGltf(MODEL_URL)
 
 /* Finish per part. Black, white and clear come from the team's CAD
    (see scripts/float-to-glb.mjs); this only says how shiny each one is. */

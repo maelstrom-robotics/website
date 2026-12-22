@@ -5,12 +5,12 @@
  * Casts rays around the robots to see how much light can reach each point,
  * and saves the answer. It's what gives the 3D views their depth (dark
  * inside the frame, soft shading where parts meet) without the visitor's
- * phone having to work any of it out.
+ * phone having to work any of it out. Everything goes in src/assets/models/.
  *
  *  - ROV: a small 3D grid of light around the robot, stored as one grey
- *    picture of its slices, public/models/rov-light.webp (layout in
+ *    picture of its slices, rov-light.webp (layout in
  *    src/data/rov-light.json), plus the soft shadow on the floor under it,
- *    public/models/rov-shadow.webp. The models themselves aren't touched.
+ *    rov-shadow.webp. The models themselves aren't touched.
  *  - Float: two numbers per vertex, stored in float.glb (attribute _LIGHT):
  *    x = shading with the float put together, y = each part on its own.
  *    The site blends the two as the float comes apart. Long parts like the
@@ -27,7 +27,7 @@ import * as THREE from 'three'
 import { MeshBVH } from 'three-mesh-bvh'
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..')
-const MODELS = path.join(root, 'public', 'models')
+const MODELS = path.join(root, 'src', 'assets', 'models')
 const DATA = path.join(root, 'src', 'data')
 
 const VOXEL = 0.0075 // m, grid spacing

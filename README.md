@@ -72,13 +72,13 @@ Both models are made from the team's CAD by one command:
 npm run model
 ```
 
-- **Float:** `assets/Float.obj` (Onshape OBJ) → `public/models/float.glb` (176 KB).
+- **Float:** `assets/Float.obj` (Onshape OBJ) → `src/assets/models/float.glb` (176 KB).
   The script names each part by role (motor, battery, frame, syringes…) so the
   exploded view's labels follow the real parts, and lists what it found: check
   that list after a CAD change. It drops the light sensor's chips, which sit about 13 cm
   outside the float in the export.
-- **ROV:** `assets/Main Assembly*.glb` (Onshape glTF, 44 MB) → `public/models/rov.glb`
-  (~500 KB, for the drag-to-turn viewer) and `public/models/rov-lite.glb`
+- **ROV:** `assets/Main Assembly*.glb` (Onshape glTF, 44 MB) → `src/assets/models/rov.glb`
+  (~500 KB, for the drag-to-turn viewer) and `src/assets/models/rov-lite.glb`
   (~190 KB, for the hero, where it's shown small; it also skips parts under
   25 mm like screws and connectors). It drops three servos that float outside
   the frame, merges parts by material, stands it upright, simplifies and

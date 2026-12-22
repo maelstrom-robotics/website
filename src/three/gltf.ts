@@ -10,4 +10,3 @@ const withDraco = (loader: GLTFLoader) => {
 }
 
 export const useDracoGltf = (url: string) => useLoader(GLTFLoader, url, withDraco)
-export const preloadDracoGltf = (url: string) => useLoader.preload(GLTFLoader, url, withDraco)

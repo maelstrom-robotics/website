@@ -1,6 +1,8 @@
 import { Suspense, useEffect, useMemo, useRef } from 'react'
 import { Canvas, useFrame, useLoader, useThree } from '@react-three/fiber'
 import * as THREE from 'three'
+import ROV_URL from '../assets/models/rov.glb?url'
+import SHADOW_URL from '../assets/models/rov-shadow.webp?url'
 import light from '../data/rov-light.json'
 import { Spring } from '../lib/spring'
 import { useDracoGltf } from './gltf'
@@ -8,9 +10,6 @@ import { DPR, GL, Steady, Studio, useCompiled, useGrid } from './StudioLight'
 import { finishRov } from './studio'
 import type { Turntable } from './turntable'
 
-/** Built by scripts/rov-to-glb.mjs from the Onshape export. Y-up, metres. */
-export const ROV_URL = '/models/rov.glb'
-export const ROV_SHADOW_URL = '/models/rov-shadow.webp'
 const FOV = 24
 
 export type RovProps = {
@@ -22,7 +21,7 @@ export type RovProps = {
 
 /** The soft shadow under the ROV, worked out from the real shape (scripts/bake-light.mjs). */
 export function RovShadow({ strength = 0.8, size = 1, material }: { strength?: number; size?: number; material?: React.Ref<THREE.MeshBasicMaterial> }) {
-  const map = useLoader(THREE.TextureLoader, ROV_SHADOW_URL)
+  const map = useLoader(THREE.TextureLoader, SHADOW_URL)
   return (
     <mesh rotation-x={-Math.PI / 2} position-y={light.floor.y - 0.03} renderOrder={-1}>
       <planeGeometry args={[light.floor.size * size, light.floor.size * size]} />
@@ -31,6 +30,7 @@ export function RovShadow({ strength = 0.8, size = 1, material }: { strength?: n
   )
 }
 
+/** The model is built by scripts/rov-to-glb.mjs from the Onshape export. Y-up, metres. */
 function Rov({ table, animate, onReady }: Omit<RovProps, 'frameloop'>) {
   const gltf = useDracoGltf(ROV_URL)
   const { uniforms, ready: lit } = useGrid()

@@ -1,4 +1,5 @@
 import * as THREE from 'three'
+import GRID_URL from '../assets/models/rov-light.webp?url'
 import grid from '../data/rov-light.json'
 
 /** Which half of the page a scene sits in: white (paper) or black (ink). */
@@ -201,7 +202,7 @@ let gridTexture: Promise<THREE.Data3DTexture> | null = null
 export function loadGrid() {
   gridTexture ??= (async () => {
     const [nx, ny, nz] = grid.dims
-    const blob = await (await fetch('/models/rov-light.webp')).blob()
+    const blob = await (await fetch(GRID_URL)).blob()
     const img = await createImageBitmap(blob, { colorSpaceConversion: 'none', premultiplyAlpha: 'none' })
     const c = document.createElement('canvas')
     c.width = img.width

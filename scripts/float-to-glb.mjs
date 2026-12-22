@@ -3,7 +3,7 @@
  *
  * Reads assets/Float.obj (Onshape OBJ export, metres), keeps every part
  * separate and names it by its role, then writes a Draco-compressed
- * public/models/float.glb.
+ * src/assets/models/float.glb.
  *
  * Notes on the 2026-12-22 export:
  *  - Same float as the November STEP file, with a 30 mm shorter tube:
@@ -34,7 +34,7 @@ import { dedup, draco, prune, simplify, weld } from '@gltf-transform/functions'
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..')
 const SRC = path.join(root, 'assets', 'Float.obj')
-const OUT = path.join(root, 'public', 'models', 'float.glb')
+const OUT = path.join(root, 'src', 'assets', 'models', 'float.glb')
 const DRACO_SRC = path.join(root, 'node_modules', 'three', 'examples', 'jsm', 'libs', 'draco', 'gltf')
 const DRACO_DST = path.join(root, 'public', 'draco')
 

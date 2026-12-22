@@ -1,6 +1,8 @@
 import { Suspense, useEffect, useMemo, useRef } from 'react'
 import { Canvas, useFrame, useThree } from '@react-three/fiber'
 import * as THREE from 'three'
+// A lighter copy than the viewer's, built by scripts/rov-to-glb.mjs.
+import ROV_LITE_URL from '../assets/models/rov-lite.glb?url'
 import SceneBoundary from '../components/SceneBoundary'
 import { Spring } from '../lib/spring'
 import { buildRig, useFloatGltf } from './floatRig'
@@ -8,9 +10,6 @@ import { useDracoGltf } from './gltf'
 import { RovShadow } from './RovScene'
 import { DPR, GL, Steady, Studio, useCompiled, useGrid } from './StudioLight'
 import { finishRov } from './studio'
-
-/** Built by scripts/rov-to-glb.mjs (a lighter copy for the hero). */
-const ROV_LITE_URL = '/models/rov-lite.glb'
 
 /** Cursor or finger over the hero, −1…1 each way. */
 export type Pointer = { x: number; y: number }
