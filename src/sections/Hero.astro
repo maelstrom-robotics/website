@@ -1,6 +1,14 @@
 ---
 import HeroStage from '../islands/HeroStage'
-import { hero, sponsors } from '../content'
+import { hero, sponsors, support, tiers } from '../content'
+
+// Sponsors with logos, top tier first, then any still being settled under a label of their own.
+const rank = (s: (typeof sponsors)[number]) => tiers.findIndex((t) => t.id === s.tier)
+const logos = sponsors.filter((s) => s.logo).sort((a, b) => rank(b) - rank(a))
+const backers = [
+  { id: 'sponsored', label: hero.sponsorLabel, list: logos.filter((s) => s.tier !== 'pending') },
+  { id: 'pending', label: support.pending, list: logos.filter((s) => s.tier === 'pending') },
+].filter((b) => b.list.length)
 ---
 
 <section id="top" class="hero" aria-labelledby="hero-title" data-hero>
@@ -36,20 +44,24 @@ import { hero, sponsors } from '../content'
   </div>
 
   {
-    sponsors.length > 0 && (
-      <div class="wrap base">
-        <p class="caps sponsored-label" id="sponsored-label">
-          {hero.sponsorLabel}
-        </p>
-        <ul class="sponsored" aria-labelledby="sponsored-label">
-          {sponsors.map((s) => (
-            <li>
-              <a class="panel tile" href={s.url} rel="noopener" style={s.logo.ground && `--surface:${s.logo.ground}`}>
-                <img src={s.logo.src} alt={s.name} width={s.logo.width} height={s.logo.height} decoding="async" />
-              </a>
-            </li>
-          ))}
-        </ul>
+    backers.length > 0 && (
+      <div class="wrap base" style={`--groups:${backers.length};--row:${backers.map((b) => `auto minmax(0, ${b.list.length}fr)`).join(' ')}`}>
+        {backers.map((b) => (
+          <div class="backers">
+            <p class="caps sponsored-label" id={`${b.id}-label`}>
+              {b.label}
+            </p>
+            <ul class="sponsored" aria-labelledby={`${b.id}-label`}>
+              {b.list.map((s) => (
+                <li>
+                  <a class="panel tile" href={s.url} rel="noopener" style={s.logo!.ground && `--surface:${s.logo!.ground}`}>
+                    <img src={s.logo!.src} alt={s.name} width={s.logo!.width} height={s.logo!.height} decoding="async" />
+                  </a>
+                </li>
+              ))}
+            </ul>
+          </div>
+        ))}
       </div>
     )
   }
@@ -199,8 +211,12 @@ import { hero, sponsors } from '../content'
   .base {
     position: relative;
     display: grid;
-    gap: 0.7rem;
+    gap: 1rem;
     padding-bottom: clamp(1rem, 2.2vw, 1.75rem);
+  }
+  .backers {
+    display: grid;
+    gap: 0.7rem;
   }
   .sponsored-label {
     color: var(--muted);
@@ -231,9 +247,7 @@ import { hero, sponsors } from '../content'
   }
   @media (min-width: 768px) {
     .base {
-      grid-template-columns: auto minmax(0, 1fr);
-      align-items: center;
-      gap: clamp(1.5rem, 3vw, 2.75rem);
+      grid-template-columns: repeat(var(--groups), minmax(0, 1fr));
     }
     .sponsored {
       grid-auto-flow: column;
@@ -242,6 +256,17 @@ import { hero, sponsors } from '../content'
     }
     .tile {
       height: clamp(6.25rem, 14.5svh, 8.25rem);
+    }
+  }
+  /* Labels beside their tiles, all in one row. */
+  @media (min-width: 1000px) {
+    .base {
+      grid-template-columns: var(--row);
+      align-items: center;
+      gap: clamp(1rem, 1.9vw, 1.75rem);
+    }
+    .backers {
+      display: contents;
     }
   }
 

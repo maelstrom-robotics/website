@@ -21,6 +21,8 @@
  *   [nepi]  the team, 2026-12-22: NEPI by Numurus is a sponsor. What they
  *           are giving isn't confirmed yet, so the site doesn't say; it only
  *           says what the company does, from nepi.com (read the same day).
+ *   [tiers] the team's sponsor tier table, 2027-01-01 (names, amounts and what
+ *           each one gets). It replaces the old "What you get" list.
  *   [team]  team email address, given by the team 2026-12-01
  *
  * Decisions from the 2026-11-30 interview: no simulator data, no member
@@ -92,18 +94,38 @@ export const hero = {
   sponsorLabel: 'Sponsored by',
 }
 
+/**
+ * Sponsor tiers, smallest first. `adds` is what's new in each one; the page
+ * puts "Everything in …, plus" in front. Each has a drawing of the same name
+ * in scripts/lineart.ts.
+ */
+export const tiers = [
+  { id: 'ripple', name: 'Ripple', amount: '$50 to $249', adds: 'Your name on our website’s sponsor page.' },
+  { id: 'wave', name: 'Wave', amount: '$250+', adds: 'your name in our technical report and an Instagram thank-you.' },
+  { id: 'typhoon', name: 'Typhoon', amount: '$750+', adds: 'your logo on the ROV and float, our team shirts and our pit banner.' },
+  { id: 'hurricane', name: 'Hurricane', amount: '$2,000+', adds: 'large logo placement, a mention in our competition presentation and build-season updates.' },
+  {
+    id: 'maelstrom',
+    name: 'Maelstrom',
+    amount: '$5,000+',
+    adds: 'title-sponsor placement, a team demo at your office or event, and co-branding on our Currents outreach program.',
+  },
+] as const // [tiers]
+
 type Sponsor = {
   name: string
-  url: string
-  domain: string
-  /** `ground`: the logo's own background colour, for logos that only work on dark. */
-  logo: { src: string; width: number; height: number; ground?: string }
+  /** One of the tiers; 'pending' until it's settled; left out if no tier fits (a discount, say). */
+  tier?: (typeof tiers)[number]['id'] | 'pending'
+  url?: string
+  domain?: string
+  /** Left out: their name is shown instead. `ground`: the logo's own background colour, for logos that only work on dark. */
+  logo?: { src: string; width: number; height: number; ground?: string }
   /** What they give us or, until that's confirmed, what they do. */
-  support: string
+  support?: string
   /** More about it, if it needs explaining. */
   more?: string
 }
-/** Sponsors: shown in the hero and at the top of the Sponsors section.
+/** Sponsors: grouped by tier at the top of the Sponsors section; the ones with logos are on the first screen too.
  *  Logos: drop the file in assets/sponsors/, run npm run sponsors. */
 export const sponsors: Sponsor[] = [
   {
@@ -115,6 +137,7 @@ export const sponsors: Sponsor[] = [
   },
   {
     name: 'NEPI by Numurus',
+    tier: 'pending',
     url: 'https://nepi.com/',
     domain: 'nepi.com',
     logo: { src: '/sponsors/nepi-by-numurus.webp', width: 1010, height: 378, ground: '#0e120b' },
@@ -316,7 +339,14 @@ export const crews = {
 
 export const support = {
   title: ['Our sponsors'],
+  confirmed: 'Confirmed', // sponsors with no tier
+  pending: 'Pending', // also used on the first screen
   thanks: 'Thank you for backing our first season.',
+  tiers: {
+    title: ['Sponsor tiers'],
+    lead: 'Companies, families and local businesses are all welcome, and every amount helps.', // [old]
+    plus: (tier: string) => `Everything in ${tier}, plus`, // [tiers]
+  },
   pitch: {
     title: ['Help us get', 'in the water'], // [old]
     lead: 'We’re a first-year team building our first underwater robot from scratch. Your support goes straight into the water.', // [old]
@@ -330,11 +360,6 @@ export const support = {
       'Competition entry, and travel if we qualify for Worlds',
     ],
   }, // [old]
-  perks: {
-    title: 'What you get',
-    items: ['Your logo on the robot and our competition display', 'Recognition in our technical documentation'],
-  }, // [old]; "build log updates" dropped — this site has no build log
-  welcome: 'Companies, families and local businesses are all welcome, and every amount helps.', // [old]
   contact: {
     title: 'Contact us', // where every "Contact us" button lands
     offline: `Talk to any Maelstrom member at ${site.school} and we’ll get back to you fast.`, // [old]

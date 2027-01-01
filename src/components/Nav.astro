@@ -112,7 +112,7 @@ import Logo from './Logo.astro'
   .nav-bar {
     display: flex;
     align-items: center;
-    gap: 1.75rem;
+    gap: clamp(0.75rem, 4vw, 1.75rem);
     height: var(--bar);
     max-width: calc(var(--page) + var(--gutter) * 2);
     margin-inline: auto;
@@ -181,6 +181,7 @@ import Logo from './Logo.astro'
   .depth {
     font-size: 0.8125rem;
     font-weight: 640;
+    white-space: nowrap;
     font-variant-numeric: tabular-nums;
     opacity: 0;
     transition: opacity 0.3s ease;
