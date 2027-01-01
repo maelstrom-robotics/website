@@ -7,11 +7,11 @@ Astro 7 (static HTML) with React islands for the 3D scenes and the contact form.
 **The idea: the page is a dive.** It starts white at the surface, like the logo.
 Below the ROV you cross a waterline into black, where the float works. Black,
 white and grey are the only colours; the one exception is the sponsors' logos,
-which keep their own. The flowing lines, and the drawings for the three tasks,
-are made the way the team's logo is. The gauge on the left edge reads 0.0 m at
-the top and 4.0 m at the bottom, ticked every 0.5 m with the 1.67–2.33 m hold
-band, the real numbers from MATE's float mission. Take hold of it and drag to
-dive.
+which keep their own. The flowing lines, and the drawings for the three tasks and
+the sponsor tiers, are made the way the team's logo is. The gauge on the left edge
+reads 0.0 m at the top and 4.0 m at the bottom, ticked every 0.5 m with the
+1.67–2.33 m hold band, the real numbers from MATE's float mission. Take hold of it
+and drag to dive.
 
 **The robots are the pictures.** Both are the team's own CAD, lit like products
 in a photo studio: the pair at their real relative sizes on the first screen,
@@ -57,7 +57,8 @@ inline scripts. Change both if you add anything served from another domain.
 |---|---|
 | Every word on the page | `src/content.ts`, with each claim tagged by its source |
 | Team email (contact form + footer) | `contactEmail` in `src/content.ts`. Emptying it switches the form off; the Sponsors section then points to GitHub |
-| Add a sponsor | Put their logo file (PNG, JPG, WebP or SVG) in `assets/sponsors/`, run `npm run sponsors`, then add them to `sponsors` in `src/content.ts`. They appear on the first screen (one tile each, side by side) and at the top of the Sponsors section. A logo that only works on dark needs its background colour too: see `ground` |
+| Add a sponsor | Put their logo file (PNG, JPG, WebP or SVG) in `assets/sponsors/`, run `npm run sponsors`, then add them to `sponsors` in `src/content.ts` with their `tier`. The Sponsors section groups them by tier, top tier first; `'pending'` puts them under "Pending", and no tier at all under "Confirmed". Leave out the logo to show just their name. Sponsors with logos are on the first screen too. A logo that only works on dark needs its background colour: see `ground` |
+| Sponsor tiers | `tiers` in `src/content.ts` (names, amounts, what each adds). Their drawings are in `src/scripts/lineart.ts`. Link straight to the table with `/#tiers` |
 | Colours, type, buttons | `src/styles/global.css` (at the top: `paper` is the white half, `ink` the black half) |
 | How shiny each part of a robot is | `FINISHES` in `src/three/studio.ts` (ROV), `LOOKS` in `src/three/floatRig.ts` (float) |
 | The studio lights | `ROOMS` in `src/three/studio.ts` |

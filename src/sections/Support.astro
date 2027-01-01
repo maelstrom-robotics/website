@@ -1,55 +1,91 @@
 ---
+import LineArt from '../components/LineArt.astro'
 import PressTitle from '../components/PressTitle.astro'
 import ContactForm from '../islands/ContactForm'
-import { site, sponsors, support } from '../content'
+import { site, sponsors, support, tiers } from '../content'
+
+// Top tier first, then sponsors without one, then any still being settled. The
+// top two tiers come with a bigger logo, so they get a row to themselves.
+const groups = [
+  ...tiers.map((t, i) => ({ label: t.name as string, top: i >= 3, list: sponsors.filter((s) => s.tier === t.id) })).reverse(),
+  { label: support.confirmed, top: false, list: sponsors.filter((s) => !s.tier) },
+  { label: support.pending, top: false, list: sponsors.filter((s) => s.tier === 'pending') },
+].filter((g) => g.list.length)
 ---
 
 <section id="support" class="section support" aria-labelledby="support-title">
   <div class="wrap">
-    <div class="head">
-      <PressTitle id="support-title" lines={support.title} fit={10.44} />
-      <p class="statement" data-reveal>{support.thanks}</p>
-    </div>
+    <PressTitle id="support-title" lines={support.title} fit={10.44} />
 
-    <ul class="sponsors" aria-label="Sponsors">
+    <div class="groups">
       {
-        sponsors.map((s, i) => (
-          <li class="panel sponsor" data-reveal data-tone={s.logo.ground && 'ink'} style={`--i:${i}${s.logo.ground ? `;--surface:${s.logo.ground}` : ''}`}>
-            <a class="logo" href={s.url} rel="noopener" tabindex="-1" aria-hidden="true">
-              <img src={s.logo.src} alt="" width={s.logo.width} height={s.logo.height} loading="lazy" decoding="async" />
-            </a>
-            <div class="sponsor-copy">
-              <p class="gives">{s.support}</p>
-              {s.more && <p class="more">{s.more}</p>}
-              <a class="link" href={s.url} rel="noopener">
-                {s.domain}
-              </a>
-            </div>
-          </li>
+        groups.map((g, i) => (
+          <div class:list={['group', { top: g.top, row: g.top || g.list.length > 1 || !g.list[0].logo }]}>
+            <h3 class="label" id={`sponsors-${i}`}>
+              {g.label}
+            </h3>
+            <ul class="sponsors" aria-labelledby={`sponsors-${i}`}>
+              {g.list.map((s) =>
+                s.logo ? (
+                  <li class="panel sponsor" data-reveal data-tone={s.logo.ground && 'ink'} style={`--i:${i}${s.logo.ground ? `;--surface:${s.logo.ground}` : ''}`}>
+                    <a class="logo" href={s.url} rel="noopener" tabindex="-1" aria-hidden="true">
+                      <img src={s.logo.src} alt="" width={s.logo.width} height={s.logo.height} loading="lazy" decoding="async" />
+                    </a>
+                    <div class="sponsor-copy">
+                      {s.support && <p class="gives">{s.support}</p>}
+                      {s.more && <p class="more">{s.more}</p>}
+                      {s.tier !== 'pending' && <p class="more">{support.thanks}</p>}
+                      {s.url && (
+                        <a class="link" href={s.url} rel="noopener">
+                          {s.domain}
+                        </a>
+                      )}
+                    </div>
+                  </li>
+                ) : (
+                  <li class="panel named name" data-reveal>
+                    {s.name}
+                  </li>
+                ),
+              )}
+            </ul>
+          </div>
         ))
       }
-    </ul>
+    </div>
+
+    <div class="tiers" id="tiers">
+      <div class="head">
+        <PressTitle id="tiers-title" as="h3" lines={support.tiers.title} fit={10.54} cap={3.25} />
+        <p class="lead" data-reveal>{support.tiers.lead}</p>
+      </div>
+      <ol class="ladder" aria-labelledby="tiers-title">
+        {
+          tiers.map((t, i) => (
+            <li class="tier" data-reveal data-lean style={`--i:${i}`}>
+              <LineArt kind={t.id} />
+              <h4 class="name tier-name">{t.name}</h4>
+              <p class="amount">{t.amount}</p>
+              <p class="gets">
+                {i > 0 && <span class="before">{support.tiers.plus(tiers[i - 1].name)}</span>} {t.adds}
+              </p>
+            </li>
+          ))
+        }
+      </ol>
+    </div>
 
     <div class="pitch" id="partner">
       <div class="ask">
         <PressTitle id="pitch-title" as="h3" lines={support.pitch.title} fit={9.57} cap={3.25} />
         <p class="lead" data-reveal>{support.pitch.lead}</p>
 
-        <div class="lists">
-          <div data-reveal>
-            <h4 class="label">{support.funding.title}</h4>
-            <ul class="list">
-              {support.funding.items.map((item) => <li>{item}</li>)}
-            </ul>
-          </div>
-          <div data-reveal>
-            <h4 class="label">{support.perks.title}</h4>
-            <ul class="list">
-              {support.perks.items.map((item) => <li>{item}</li>)}
-            </ul>
-          </div>
+        <div class="funding" data-reveal>
+          <h4 class="label">{support.funding.title}</h4>
+          <ul class="list">
+            {support.funding.items.map((item) => <li>{item}</li>)}
+          </ul>
         </div>
-        <p class="note welcome" data-reveal>{support.welcome}</p>
       </div>
 
       <div class="panel contact" id="contact">
@@ -72,28 +108,35 @@ import { site, sponsors, support } from '../content'
 </section>
 
 <style>
-  .head {
+  /* Grouped by tier, side by side where there's room. */
+  .groups {
+    margin-top: clamp(1.75rem, 3.5vw, 3rem);
     display: grid;
-    gap: 1.25rem;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 26rem), 1fr));
+    gap: 2.25rem 1.25rem;
   }
-  @media (min-width: 1024px) {
-    .head {
-      grid-template-columns: minmax(0, 6fr) minmax(0, 5fr);
-      column-gap: clamp(3rem, 6vw, 6.5rem);
-      align-items: end;
-    }
+  .group {
+    display: grid;
+    grid-template-rows: auto 1fr;
+    gap: 0.9rem;
   }
-
-  /* One panel per sponsor, side by side where there's room: their logo in its
-     own colours (and on its own background, if it needs a dark one), then a
-     few words about them. */
+  .group.row {
+    grid-column: 1 / -1;
+  }
+  /* One panel per sponsor: their logo in its own colours (and on its own
+     background, if it needs a dark one), then a few words about them. */
   .sponsors {
     list-style: none;
-    margin: clamp(1.75rem, 3.5vw, 3rem) 0 0;
+    margin: 0;
     padding: 0;
     display: grid;
     grid-template-columns: repeat(auto-fit, minmax(min(100%, 26rem), 1fr));
     gap: 1.25rem;
+  }
+  .named {
+    align-self: start;
+    padding: 1.15rem 1.5rem;
+    font-size: 1.125rem;
   }
   .sponsor {
     display: grid;
@@ -108,6 +151,9 @@ import { site, sponsors, support } from '../content'
     align-items: center;
     height: clamp(5.5rem, 4rem + 4vw, 7.75rem);
     transition: transform 0.45s var(--spring);
+  }
+  .top .logo {
+    height: clamp(6.5rem, 4rem + 8vw, 11rem);
   }
   .logo:active {
     transform: scale(0.98);
@@ -140,6 +186,88 @@ import { site, sponsors, support } from '../content'
     padding-top: 1.1rem;
   }
 
+  /* The tiers, calmest first: the water gets rougher and the names grow. */
+  .tiers {
+    margin-top: var(--rest);
+    scroll-margin-top: 6rem;
+  }
+  .head {
+    display: grid;
+    gap: 1rem;
+  }
+  @media (min-width: 1024px) {
+    .head {
+      grid-template-columns: minmax(0, 6fr) minmax(0, 5fr);
+      column-gap: clamp(3rem, 6vw, 6.5rem);
+      align-items: end;
+    }
+  }
+  .ladder {
+    --small: clamp(1.1rem, 0.95rem + 0.35vw, 1.3rem);
+    --big: clamp(1.3rem, 0.85rem + 1.55vw, 2.1rem);
+    list-style: none;
+    margin: clamp(1.5rem, 3vw, 2.5rem) 0 0;
+    padding: 0;
+  }
+  .tier {
+    display: grid;
+    grid-template: 'art name' auto 'art amount' auto 'gets gets' auto / 4.5rem minmax(0, 1fr);
+    column-gap: 1.25rem;
+    padding-block: 1.35rem;
+    border-top: 1px solid var(--hair);
+  }
+  .tier:last-child {
+    border-bottom: 1px solid var(--hair);
+  }
+  .tier > :global(.art) {
+    grid-area: art;
+  }
+  .tier-name {
+    grid-area: name;
+    align-self: end;
+    font-size: calc(var(--small) + (var(--big) - var(--small)) * var(--i) / 4);
+  }
+  .amount {
+    grid-area: amount;
+    font-weight: 620;
+    font-variant-numeric: tabular-nums;
+  }
+  .gets {
+    grid-area: gets;
+    margin-top: 0.9rem;
+    line-height: 1.5;
+  }
+  .before {
+    color: var(--muted);
+  }
+  @media (min-width: 640px) {
+    .tier {
+      grid-template: 'art name amount' auto 'art gets gets' auto / 6rem minmax(0, 1fr) auto;
+      column-gap: 1.75rem;
+      row-gap: 0.35rem;
+      padding-block: 1.25rem;
+    }
+    .amount {
+      align-self: end;
+    }
+    .gets {
+      margin-top: 0;
+    }
+  }
+  @media (min-width: 1100px) {
+    .tier {
+      /* wide enough for "Maelstrom", the biggest name */
+      grid-template: 'art name amount gets' auto / 5.5rem calc(var(--big) * 8.9) 8rem minmax(0, 1fr);
+      column-gap: clamp(1.75rem, 2.7vw, 2.75rem);
+      align-items: center;
+      padding-block: 1rem;
+    }
+    .tier-name,
+    .amount {
+      align-self: center;
+    }
+  }
+
   /* Why, on the left; how to reach us, on the right. */
   .pitch {
     margin-top: var(--rest);
@@ -157,9 +285,7 @@ import { site, sponsors, support } from '../content'
     margin-top: 1.25rem;
     max-width: 32rem;
   }
-  .lists {
-    display: grid;
-    gap: 2rem;
+  .funding {
     margin-top: 2.25rem;
   }
   .list {
@@ -175,10 +301,6 @@ import { site, sponsors, support } from '../content'
   }
   .list li:last-child {
     border-bottom: 0;
-  }
-  .welcome {
-    margin-top: 1.25rem;
-    max-width: 30rem;
   }
   .contact {
     padding: clamp(1.5rem, 3.4vw, 3rem);

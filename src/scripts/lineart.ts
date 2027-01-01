@@ -1,7 +1,7 @@
 /**
- * The task drawings (components/LineArt.astro): families of fine lines, the
- * way the logo is drawn. They move slowly while on screen and lean toward
- * the cursor; one still picture under reduced motion.
+ * The task and sponsor tier drawings (components/LineArt.astro): families of
+ * fine lines, the way the logo is drawn. They move slowly while on screen and
+ * lean toward the cursor; one still picture under reduced motion.
  */
 import { prefersReducedMotion } from '../lib/motion'
 import { Spring } from '../lib/spring'
@@ -12,6 +12,18 @@ const noise = (i: number) => {
   const s = Math.sin(i * 127.1) * 43758.5453
   return s - Math.floor(s)
 }
+
+const TURN = Math.PI * 2
+/** For drawings that fill a circle: the origin moves to its middle, and `R` is its radius. */
+const patch =
+  (draw: (c: CanvasRenderingContext2D, R: number, t: number, lean: number) => void): Draw =>
+  (c, W, H, t, lean) => {
+    c.save()
+    c.translate(W / 2, H / 2)
+    c.globalAlpha = 0.9
+    draw(c, Math.min(W, H) / 2 - 1, t, lean)
+    c.restore()
+  }
 
 const ART: Record<string, Draw> = {
   /** Blades rooted along the seabed, bending together as the current passes. */
@@ -80,6 +92,68 @@ const ART: Record<string, Draw> = {
       c.stroke()
     }
   },
+
+  /* The sponsor tiers: the same round patch of water, rougher each time. */
+
+  /** Rings spreading from one drop. */
+  ripple: patch((c, R, t) => {
+    for (let i = 0; i < 5; i++) {
+      const k = (i + ((t * 0.16) % 1)) / 5
+      c.globalAlpha = Math.min(1, k * 4) * (1 - k) ** 0.6
+      c.beginPath()
+      c.arc(0, 0, R * k, 0, TURN)
+      c.stroke()
+    }
+  }),
+  /** A swell. */
+  wave: patch((c, R, t, lean) => {
+    const n = 11
+    for (let j = 0; j < n; j++) {
+      const y = ((j + 0.5) / n) * 2 - 1
+      const half = Math.sqrt(1 - y * y)
+      c.beginPath()
+      for (let s = 0; s <= 40; s++) {
+        const x = half * (s / 20 - 1)
+        const calm = Math.max(0, Math.cos((x / half) * (Math.PI / 2))) ** 0.6 // flat at the rim
+        c.lineTo(x * R, (y + 0.1 * calm * Math.sin(x * 5.2 + y * 2.4 - t * 0.9 + lean)) * R)
+      }
+      c.stroke()
+    }
+  }),
+  /** Arms winding in to the middle. */
+  typhoon: patch((c, R, t, lean) => {
+    const n = 16
+    for (let j = 0; j < n; j++) {
+      c.beginPath()
+      for (let s = 0; s <= 40; s++) {
+        const r = 0.1 + 0.9 * (s / 40)
+        const a = (j / n) * TURN - 1.9 * Math.log(r) - t * 0.16 + lean * 0.3
+        c.lineTo(Math.cos(a) * r * R, Math.sin(a) * r * R)
+      }
+      c.stroke()
+    }
+  }),
+  /** Closer and closer bands round an open eye. */
+  hurricane: patch((c, R, t, lean) => {
+    const n = 24
+    for (let i = 0; i < n; i++) {
+      c.beginPath()
+      c.ellipse(0, 0, R, R * 0.36, (i / n) * Math.PI + t * 0.09 + lean * 0.35, 0, TURN)
+      c.stroke()
+    }
+  }),
+  /** Looking down the throat of it. */
+  maelstrom: patch((c, R, t, lean) => {
+    const n = 28
+    for (let i = 0; i < n; i++) {
+      const k = (1 - i / n) ** 1.15
+      const a = t * 0.22 + i * 0.112 + lean * 0.5
+      const off = R * 0.285 * (1 - k)
+      c.beginPath()
+      c.ellipse(Math.cos(a) * off, Math.sin(a) * off, R * k, R * k * 0.9, a, 0, TURN)
+      c.stroke()
+    }
+  }),
 }
 
 export function initLineArt(canvas: HTMLCanvasElement) {
@@ -112,8 +186,9 @@ export function initLineArt(canvas: HTMLCanvasElement) {
   }).observe(canvas)
   if (prefersReducedMotion()) return
 
-  const card = canvas.parentElement!
-  card.addEventListener('pointermove', (e) => {
+  const card = canvas.closest('[data-lean]') ?? canvas.parentElement!
+  card.addEventListener('pointermove', (ev) => {
+    const e = ev as PointerEvent
     const r = card.getBoundingClientRect()
     if (e.pointerType === 'mouse') lean.target = ((e.clientX - r.left) / r.width) * 2 - 1
   })

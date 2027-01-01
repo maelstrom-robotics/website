@@ -1,24 +1,29 @@
 ---
 /**
- * Drawings for the three tasks, made only of fine lines like the logo:
+ * Drawings made only of fine lines, like the logo. For the three tasks:
  *  - bed:   a seagrass bed leaning in the current
  *  - orbit: rings turning about an open eye (a hurricane, or an orbit)
  *  - dive:  the float's dive, traced over and over
+ * and a round one for each sponsor tier, from a ripple to a maelstrom.
  * Drawn in scripts/lineart.ts. Decoration only.
  */
+import { tiers } from '../content'
 interface Props {
-  kind: 'bed' | 'orbit' | 'dive'
+  kind: 'bed' | 'orbit' | 'dive' | (typeof tiers)[number]['id']
 }
 const { kind } = Astro.props
 ---
 
-<canvas class="art" aria-hidden="true" data-lineart={kind}></canvas>
+<canvas class:list={['art', { round: tiers.some((t) => t.id === kind) }]} aria-hidden="true" data-lineart={kind}></canvas>
 
 <style>
   .art {
     display: block;
     width: 100%;
     aspect-ratio: 4 / 3;
+  }
+  .art.round {
+    aspect-ratio: 1;
   }
 </style>
 
