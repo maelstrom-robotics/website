@@ -15,9 +15,9 @@
  *   [rov]   assets/Main Assembly (2).glb — the team's ROV CAD (added
  *           2026-11-30); shown as-is, no part labels (parts not yet
  *           identified by the team)
- *   [sponsor] StepperOnline's sponsorship email and the team, 2026-12-01:
- *           StepperOnline gives the team a 10% discount on its products
- *           (a discount, not donated parts). Kept general for now.
+ *   [sponsor] the team, January 2027: StepperOnline gave the team two stepper
+ *           motors and is in the Ripple tier. (Replaces the 10% discount from
+ *           their December 2026 email.)
  *   [nepi]  the team, 2026-12-22: NEPI by Numurus is a sponsor. What they
  *           are giving isn't confirmed yet, so the site doesn't say; it only
  *           says what the company does, from nepi.com (read the same day).
@@ -114,7 +114,7 @@ export const tiers = [
 
 type Sponsor = {
   name: string
-  /** One of the tiers; 'pending' until it's settled; left out if no tier fits (a discount, say). */
+  /** One of the tiers; 'pending' until it's settled; left out if no tier fits. */
   tier?: (typeof tiers)[number]['id'] | 'pending'
   url?: string
   domain?: string
@@ -130,10 +130,11 @@ type Sponsor = {
 export const sponsors: Sponsor[] = [
   {
     name: 'StepperOnline',
+    tier: 'ripple', // [sponsor]
     url: 'https://www.omc-stepperonline.com/',
     domain: 'omc-stepperonline.com',
     logo: { src: '/sponsors/stepperonline.webp', width: 1152, height: 199 },
-    support: 'StepperOnline gives our team a 10% discount on its products.', // [sponsor]
+    support: 'StepperOnline gave our team two stepper motors.', // [sponsor]
   },
   {
     name: 'NEPI by Numurus',
